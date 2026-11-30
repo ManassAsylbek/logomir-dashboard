@@ -804,7 +804,9 @@
     "format": "Формат",
     "desiredTime": "Каалаган убакыт",
     "status": "Статус",
-    "actions": "Аракеттер"
+    "actions": "Аракеттер",
+    "child": "Бала",
+    "confirmed": "Ырасталды"
   },
   "clientBooking": {
     "stepsLabel": "Жазылуу кадамдары",

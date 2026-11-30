@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -14,6 +14,14 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+
+  // The page scrolls inside <main>, not the window, so the browser doesn't
+  // reset it between routes: a new page used to open scrolled halfway down.
+  // Only on path changes — filters in the query string keep the position.
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   // Close the drawer on navigation and on Escape.
   useEffect(() => setIsDrawerOpen(false), [pathname]);
@@ -77,7 +85,7 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
           <span className="font-semibold text-gray-900">Логомир</span>
         </header>
 
-        <main className="flex-1 overflow-y-auto">
+        <main ref={mainRef} className="flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-[1440px] p-4 md:p-6 lg:p-8">
             {children}
           </div>

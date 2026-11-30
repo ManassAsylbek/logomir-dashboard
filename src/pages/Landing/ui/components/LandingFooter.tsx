@@ -91,7 +91,7 @@ export function LandingFooter() {
                     )}
                     {b.phone_number && (
                       <a
-                        className="inline-flex items-center gap-2 rounded transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70"
+                        className="inline-flex items-center gap-2 rounded transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 -my-1 py-1.5"
                         href={`tel:${b.phone_number.replace(/[^\d+]/g, "")}`}
                       >
                         <Phone

@@ -19,6 +19,8 @@ import {
   Btn,
   DataTable,
   IconTile,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
   StatusBadge,
@@ -83,6 +85,14 @@ export default function GamesPage() {
     game.name.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
+  // Shared by the table row (md+) and the phone card.
+  const rows = (filteredGames ?? []).map((game) => ({
+    game,
+    typeTone: GAME_TYPE_TONE[game.game_type as GameType] ?? "gray",
+    typeLabel: GAME_TYPE_LABELS[game.game_type as GameType] ?? game.game_type,
+    questionsCount: game.questions?.length || 0,
+  }));
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -118,81 +128,137 @@ export default function GamesPage() {
             isLoading={isLoading}
             onRetry={() => refetch()}
           >
-            <DataTable minWidth={720}>
-              <thead>
-                <tr>
-                  <Th>{t("games.gameName")}</Th>
-                  <Th>{t("games.theme")}</Th>
-                  <Th className="text-right">{t("games.questionsCount")}</Th>
-                  <Th>{t("games.gameType")}</Th>
-                  <Th className="w-px">
-                    <span className="sr-only">{t("games.actions")}</span>
-                  </Th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredGames?.map((game) => (
-                  <tr key={game.id} className={TR}>
-                    <Td>
-                      <div className="flex items-center gap-3">
-                        <IconTile size="sm" tone="brand">
-                          <Gamepad2 size={16} />
-                        </IconTile>
-                        <span className="font-medium text-ink">
-                          {game.name}
-                        </span>
-                      </div>
-                    </Td>
-                    <Td className="text-gray-500">{game.theme || "—"}</Td>
-                    <Td className="text-right tabular-nums">
-                      {game.questions?.length || 0}
-                    </Td>
-                    <Td>
-                      <StatusBadge
-                        tone={
-                          GAME_TYPE_TONE[game.game_type as GameType] ?? "gray"
-                        }
-                      >
-                        {GAME_TYPE_LABELS[game.game_type as GameType] ??
-                          game.game_type}
-                      </StatusBadge>
-                    </Td>
-                    <Td className="text-right">
-                      <Dropdown placement="bottom-end">
-                        <DropdownTrigger>
-                          <Btn
-                            isIconOnly
-                            aria-label={t("games.actions")}
-                            size="sm"
-                            tone="ghost"
-                          >
-                            <MoreVertical size={16} />
-                          </Btn>
-                        </DropdownTrigger>
-                        <DropdownMenu aria-label={t("games.actions")}>
-                          <DropdownItem
-                            key="edit"
-                            startContent={<Pencil size={16} />}
-                            onPress={() => handleEdit(game)}
-                          >
-                            {t("games.edit")}
-                          </DropdownItem>
-                          <DropdownItem
-                            key="delete"
-                            className="text-danger"
-                            color="danger"
-                            startContent={<Trash2 size={16} />}
-                            onPress={() => handleDeleteClick(game.id)}
-                          >
-                            {t("games.delete")}
-                          </DropdownItem>
-                        </DropdownMenu>
-                      </Dropdown>
-                    </Td>
+            <div className="hidden md:block">
+              <DataTable minWidth={600}>
+                <thead>
+                  <tr>
+                    <Th>{t("games.gameName")}</Th>
+                    <Th className="hidden xl:table-cell">{t("games.theme")}</Th>
+                    <Th className="whitespace-nowrap text-right">
+                      {t("games.questionsCount")}
+                    </Th>
+                    <Th className="whitespace-nowrap">{t("games.gameType")}</Th>
+                    <Th className="w-px">
+                      <span className="sr-only">{t("games.actions")}</span>
+                    </Th>
                   </tr>
-                ))}
-              </tbody>
-            </DataTable>
+                </thead>
+                <tbody>
+                  {rows.map(({ game, typeTone, typeLabel, questionsCount }) => (
+                    <tr key={game.id} className={TR}>
+                      <Td className="w-full max-w-0">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <IconTile size="sm" tone="brand">
+                            <Gamepad2 size={16} />
+                          </IconTile>
+                          <span
+                            className="truncate font-medium text-ink"
+                            title={game.name}
+                          >
+                            {game.name}
+                          </span>
+                        </div>
+                      </Td>
+                      <Td className="hidden text-gray-500 xl:table-cell">
+                        <span
+                          className="block max-w-[14rem] truncate"
+                          title={game.theme || undefined}
+                        >
+                          {game.theme || "—"}
+                        </span>
+                      </Td>
+                      <Td className="text-right tabular-nums">
+                        {questionsCount}
+                      </Td>
+                      <Td>
+                        <StatusBadge tone={typeTone}>{typeLabel}</StatusBadge>
+                      </Td>
+                      <Td className="text-right">
+                        <Dropdown placement="bottom-end">
+                          <DropdownTrigger>
+                            <Btn
+                              isIconOnly
+                              aria-label={t("games.actions")}
+                              size="sm"
+                              tone="ghost"
+                            >
+                              <MoreVertical size={16} />
+                            </Btn>
+                          </DropdownTrigger>
+                          <DropdownMenu aria-label={t("games.actions")}>
+                            <DropdownItem
+                              key="edit"
+                              startContent={<Pencil size={16} />}
+                              onPress={() => handleEdit(game)}
+                            >
+                              {t("games.edit")}
+                            </DropdownItem>
+                            <DropdownItem
+                              key="delete"
+                              className="text-danger"
+                              color="danger"
+                              startContent={<Trash2 size={16} />}
+                              onPress={() => handleDeleteClick(game.id)}
+                            >
+                              {t("games.delete")}
+                            </DropdownItem>
+                          </DropdownMenu>
+                        </Dropdown>
+                      </Td>
+                    </tr>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+
+            <MobileList className="md:hidden">
+              {rows.map(({ game, typeTone, typeLabel, questionsCount }) => (
+                <MobileCard
+                  key={game.id}
+                  actions={
+                    <>
+                      <Btn
+                        size="sm"
+                        startContent={<Pencil size={14} />}
+                        tone="outline"
+                        onPress={() => handleEdit(game)}
+                      >
+                        {t("games.edit")}
+                      </Btn>
+                      <Btn
+                        size="sm"
+                        startContent={<Trash2 size={14} />}
+                        tone="danger"
+                        onPress={() => handleDeleteClick(game.id)}
+                      >
+                        {t("games.delete")}
+                      </Btn>
+                    </>
+                  }
+                  badge={
+                    // Long type labels would squeeze the title: cap the chip width.
+                    <StatusBadge
+                      className="max-w-[8.5rem] [&>:first-child]:shrink-0"
+                      tone={typeTone}
+                    >
+                      <span className="truncate" title={typeLabel}>
+                        {typeLabel}
+                      </span>
+                    </StatusBadge>
+                  }
+                  leading={
+                    <IconTile tone="brand">
+                      <Gamepad2 size={18} />
+                    </IconTile>
+                  }
+                  meta={[
+                    { label: t("games.questionsCount"), value: questionsCount },
+                  ]}
+                  subtitle={game.theme || undefined}
+                  title={game.name}
+                />
+              ))}
+            </MobileList>
           </QueryState>
         </Panel>
 

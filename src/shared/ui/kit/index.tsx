@@ -331,7 +331,9 @@ export function Segmented<T extends string>({
             aria-selected={active}
             className={cn(
               "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors",
-              size === "md" ? "px-3.5 py-1.5 text-sm" : "px-3 py-1 text-xs",
+              size === "md"
+                ? "px-3.5 py-1.5 text-sm"
+                : "px-3 py-1.5 text-xs sm:py-1",
               active
                 ? "bg-ink text-white shadow-sm"
                 : "text-gray-600 hover:bg-black/[0.04] hover:text-ink",
@@ -477,7 +479,7 @@ export const AppModal = ({
       closeButton: "top-4 right-4",
       ...classNames,
     }}
-    placement="center"
+    placement="auto"
     scrollBehavior="inside"
     {...props}
   >
@@ -518,5 +520,87 @@ export const SectionLabel = ({
     )}
   >
     {children}
+  </div>
+);
+
+/* ─── Mobile list (tables → cards below md) ──────────────────────────── */
+
+/**
+ * Card used instead of a table row on phones. Pattern:
+ *
+ *   <div className="hidden md:block"><DataTable>…</DataTable></div>
+ *   <MobileList className="md:hidden">
+ *     {rows.map((r) => <MobileCard key={r.id} … />)}
+ *   </MobileList>
+ */
+export const MobileList = ({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <div className={cn("divide-y divide-black/[0.05]", className)}>{children}</div>
+);
+
+interface MobileCardProps {
+  /** Avatar / icon on the left. */
+  leading?: ReactNode;
+  title: ReactNode;
+  subtitle?: ReactNode;
+  /** Status badge on the right of the title. */
+  badge?: ReactNode;
+  /** Label → value pairs shown as a compact 2-column grid. */
+  meta?: { label: ReactNode; value: ReactNode }[];
+  /** Buttons row at the bottom (full-width on phones). */
+  actions?: ReactNode;
+  /** Makes the whole card a link-like button (actions stay clickable). */
+  onPress?: () => void;
+  className?: string;
+}
+
+export const MobileCard = ({
+  leading,
+  title,
+  subtitle,
+  badge,
+  meta,
+  actions,
+  onPress,
+  className,
+}: MobileCardProps) => (
+  <div className={cn("flex flex-col gap-3 px-4 py-4", className)}>
+    <div
+      className={cn("flex items-start gap-3", onPress && "cursor-pointer")}
+      role={onPress ? "button" : undefined}
+      tabIndex={onPress ? 0 : undefined}
+      onClick={onPress}
+      onKeyDown={(e) => {
+        if (onPress && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onPress();
+        }
+      }}
+    >
+      {leading}
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 truncate font-medium text-ink">{title}</div>
+          {badge && <div className="shrink-0">{badge}</div>}
+        </div>
+        {subtitle && <div className="truncate text-xs text-gray-500">{subtitle}</div>}
+      </div>
+    </div>
+    {meta && meta.length > 0 && (
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-gray-50/80 px-3 py-2.5">
+        {meta.map((m, i) => (
+          <div key={i} className="min-w-0">
+            <dt className="text-[11px] text-gray-500">{m.label}</dt>
+            <dd className="truncate text-sm text-ink tabular-nums">{m.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+    {actions && <div className="flex flex-wrap gap-2 [&>*]:flex-1">{actions}</div>}
   </div>
 );

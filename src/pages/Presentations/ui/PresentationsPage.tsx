@@ -28,8 +28,11 @@ import {
   Btn,
   DataTable,
   IconTile,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
+  StatusBadge,
   Td,
   Th,
   Toolbar,
@@ -67,6 +70,13 @@ export default function PresentationsPage() {
     [presentations, search],
   );
 
+  // Shared by the table row (md+) and the phone card.
+  const rows = filtered.map((presentation) => ({
+    presentation,
+    ext: fileExt(presentation.file),
+    createdAt: formatDate(presentation.created_at),
+  }));
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -102,32 +112,37 @@ export default function PresentationsPage() {
             isLoading={isLoading}
             onRetry={() => refetch()}
           >
-            <DataTable minWidth={720}>
-              <thead>
-                <tr>
-                  <Th>{t("presentations.name")}</Th>
-                  <Th>{t("presentations.description")}</Th>
-                  <Th>{t("presentations.createdAt")}</Th>
-                  <Th className="w-px">
-                    <span className="sr-only">
-                      {t("presentations.actions")}
-                    </span>
-                  </Th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map((presentation) => {
-                  const ext = fileExt(presentation.file);
-
-                  return (
+            <div className="hidden md:block">
+              <DataTable minWidth={520}>
+                <thead>
+                  <tr>
+                    <Th>{t("presentations.name")}</Th>
+                    <Th className="hidden xl:table-cell">
+                      {t("presentations.description")}
+                    </Th>
+                    <Th className="whitespace-nowrap">
+                      {t("presentations.createdAt")}
+                    </Th>
+                    <Th className="w-px">
+                      <span className="sr-only">
+                        {t("presentations.actions")}
+                      </span>
+                    </Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ presentation, ext, createdAt }) => (
                     <tr key={presentation.id} className={TR}>
-                      <Td>
+                      <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
                           <IconTile size="sm" tone="sky">
                             <FileText size={16} />
                           </IconTile>
                           <div className="min-w-0">
-                            <p className="truncate font-medium text-ink">
+                            <p
+                              className="truncate font-medium text-ink"
+                              title={presentation.name}
+                            >
                               {presentation.name}
                             </p>
                             {ext && (
@@ -136,13 +151,13 @@ export default function PresentationsPage() {
                           </div>
                         </div>
                       </Td>
-                      <Td>
-                        <p className="line-clamp-2 max-w-xs text-gray-500">
+                      <Td className="hidden xl:table-cell">
+                        <p className="line-clamp-2 w-72 text-gray-500">
                           {presentation.description || "—"}
                         </p>
                       </Td>
                       <Td className="whitespace-nowrap tabular-nums">
-                        {formatDate(presentation.created_at)}
+                        {createdAt}
                       </Td>
                       <Td className="text-right">
                         <div className="flex items-center justify-end gap-1">
@@ -197,10 +212,68 @@ export default function PresentationsPage() {
                         </div>
                       </Td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </DataTable>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+
+            <MobileList className="md:hidden">
+              {rows.map(({ presentation, ext, createdAt }) => (
+                <MobileCard
+                  key={presentation.id}
+                  actions={
+                    <>
+                      {presentation.file ? (
+                        <Btn
+                          as="a"
+                          href={presentation.file}
+                          rel="noopener noreferrer"
+                          size="sm"
+                          startContent={<ExternalLink size={14} />}
+                          target="_blank"
+                          tone="outline"
+                        >
+                          {t("presentations.openFile")}
+                        </Btn>
+                      ) : null}
+                      <Btn
+                        size="sm"
+                        startContent={<Pencil size={14} />}
+                        tone="outline"
+                        onPress={() => setEditPresentation(presentation)}
+                      >
+                        {t("presentations.edit")}
+                      </Btn>
+                      <Btn
+                        size="sm"
+                        startContent={<Trash2 size={14} />}
+                        tone="danger"
+                        onPress={() => setDeleteId(presentation.id)}
+                      >
+                        {t("presentations.delete")}
+                      </Btn>
+                    </>
+                  }
+                  badge={
+                    ext ? (
+                      <StatusBadge dot={false} tone="gray">
+                        {ext}
+                      </StatusBadge>
+                    ) : undefined
+                  }
+                  leading={
+                    <IconTile tone="sky">
+                      <FileText size={18} />
+                    </IconTile>
+                  }
+                  meta={[
+                    { label: t("presentations.createdAt"), value: createdAt },
+                  ]}
+                  subtitle={presentation.description || undefined}
+                  title={presentation.name}
+                />
+              ))}
+            </MobileList>
           </QueryState>
         </Panel>
 

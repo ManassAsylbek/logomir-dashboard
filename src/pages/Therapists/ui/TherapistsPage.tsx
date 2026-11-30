@@ -26,6 +26,8 @@ import { ConfirmModal } from "@/shared/ui/ConfirmModal";
 import {
   Btn,
   DataTable,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
   StatusBadge,
@@ -90,6 +92,32 @@ export default function TherapistsPage() {
     return fullName.includes(searchQuery.toLowerCase());
   });
 
+  const handleEdit = (specialist: Specialist) => {
+    setTherapistToEdit(specialist);
+    setIsModalOpen(true);
+  };
+
+  // Shared by the table row (md+) and the phone card.
+  const rows = (filteredSpecialists ?? []).map((specialist) => {
+    const phone = specialist.phone_number ? (
+      <a
+        className="inline-flex items-center gap-1.5 tabular-nums transition-colors hover:text-brand-700"
+        href={`tel:${specialist.phone_number.replace(/\s/g, "")}`}
+      >
+        <Phone className="shrink-0 text-gray-400" size={14} />
+        {specialist.phone_number}
+      </a>
+    ) : null;
+    const rating = specialist.raiting ? (
+      <StatusBadge className="tabular-nums" dot={false} tone="amber">
+        <Star className="fill-current" size={12} />
+        {specialist.raiting}
+      </StatusBadge>
+    ) : null;
+
+    return { specialist, fullName: fullNameOf(specialist), phone, rating };
+  });
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -125,67 +153,51 @@ export default function TherapistsPage() {
             isLoading={isLoading}
             onRetry={() => refetch()}
           >
-            <DataTable minWidth={720}>
-              <thead>
-                <tr>
-                  <Th>{t("therapists.fullName")}</Th>
-                  <Th>{t("therapists.phone")}</Th>
-                  <Th>{t("therapists.description")}</Th>
-                  <Th>{t("therapists.rating")}</Th>
-                  <Th className="w-px">
-                    <span className="sr-only">{t("therapists.actions")}</span>
-                  </Th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredSpecialists?.map((specialist) => {
-                  const fullName = fullNameOf(specialist);
-
-                  return (
+            <div className="hidden md:block">
+              <DataTable minWidth={560}>
+                <thead>
+                  <tr>
+                    <Th>{t("therapists.fullName")}</Th>
+                    <Th className="whitespace-nowrap">
+                      {t("therapists.phone")}
+                    </Th>
+                    <Th className="hidden xl:table-cell">
+                      {t("therapists.description")}
+                    </Th>
+                    <Th className="whitespace-nowrap">
+                      {t("therapists.rating")}
+                    </Th>
+                    <Th className="w-px">
+                      <span className="sr-only">{t("therapists.actions")}</span>
+                    </Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ specialist, fullName, phone, rating }) => (
                     <tr key={specialist.id} className={TR}>
-                      <Td>
-                        <div className="flex items-center gap-3">
+                      <Td className="w-full max-w-0">
+                        <div className="flex min-w-0 items-center gap-3">
                           <UserAvatar
                             name={fullName}
                             size="sm"
                             src={specialist.image}
                           />
-                          <span className="font-medium text-ink">
+                          <span
+                            className="truncate font-medium text-ink"
+                            title={fullName || undefined}
+                          >
                             {fullName || "—"}
                           </span>
                         </div>
                       </Td>
-                      <Td className="whitespace-nowrap">
-                        {specialist.phone_number ? (
-                          <a
-                            className="inline-flex items-center gap-1.5 tabular-nums transition-colors hover:text-brand-700"
-                            href={`tel:${specialist.phone_number.replace(/\s/g, "")}`}
-                          >
-                            <Phone className="text-gray-400" size={14} />
-                            {specialist.phone_number}
-                          </a>
-                        ) : (
-                          "—"
-                        )}
-                      </Td>
-                      <Td>
-                        <p className="line-clamp-2 max-w-xs text-gray-500">
+                      <Td className="whitespace-nowrap">{phone ?? "—"}</Td>
+                      <Td className="hidden xl:table-cell">
+                        <p className="line-clamp-2 w-72 text-gray-500">
                           {specialist.description || "—"}
                         </p>
                       </Td>
                       <Td>
-                        {specialist.raiting ? (
-                          <StatusBadge
-                            className="tabular-nums"
-                            dot={false}
-                            tone="amber"
-                          >
-                            <Star className="fill-current" size={12} />
-                            {specialist.raiting}
-                          </StatusBadge>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
+                        {rating ?? <span className="text-gray-400">—</span>}
                       </Td>
                       <Td className="text-right">
                         <Dropdown placement="bottom-end">
@@ -203,10 +215,7 @@ export default function TherapistsPage() {
                             <DropdownItem
                               key="edit"
                               startContent={<Pencil size={16} />}
-                              onPress={() => {
-                                setTherapistToEdit(specialist);
-                                setIsModalOpen(true);
-                              }}
+                              onPress={() => handleEdit(specialist)}
                             >
                               {t("therapists.edit")}
                             </DropdownItem>
@@ -223,10 +232,45 @@ export default function TherapistsPage() {
                         </Dropdown>
                       </Td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </DataTable>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+
+            <MobileList className="md:hidden">
+              {rows.map(({ specialist, fullName, phone, rating }) => (
+                <MobileCard
+                  key={specialist.id}
+                  actions={
+                    <>
+                      <Btn
+                        size="sm"
+                        startContent={<Pencil size={14} />}
+                        tone="outline"
+                        onPress={() => handleEdit(specialist)}
+                      >
+                        {t("therapists.edit")}
+                      </Btn>
+                      <Btn
+                        size="sm"
+                        startContent={<Trash2 size={14} />}
+                        tone="danger"
+                        onPress={() => handleDeleteClick(specialist.id)}
+                      >
+                        {t("therapists.delete")}
+                      </Btn>
+                    </>
+                  }
+                  badge={rating}
+                  leading={
+                    <UserAvatar name={fullName} src={specialist.image} />
+                  }
+                  meta={[{ label: t("therapists.phone"), value: phone ?? "—" }]}
+                  subtitle={specialist.description || undefined}
+                  title={fullName || "—"}
+                />
+              ))}
+            </MobileList>
           </QueryState>
         </Panel>
 

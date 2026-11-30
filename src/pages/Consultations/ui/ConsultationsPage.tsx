@@ -27,6 +27,8 @@ import { UserAvatar } from "@/shared/ui/UserAvatar";
 import {
   Btn,
   DataTable,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
   Segmented,
@@ -65,18 +67,63 @@ const formatDate = (iso: string | null | undefined) =>
       })
     : "—";
 
-function RequestRow({
-  request,
-  onOpen,
-}: {
+/** Values shared by the table row (md+) and the phone card. */
+function useRequestView(
+  request: ConsultationRequest,
+  onOpen: (r: ConsultationRequest) => void,
+) {
+  const { t } = useTranslation();
+  const hasChild = Boolean(request.child_name || request.child_age != null);
+
+  return {
+    child: hasChild
+      ? `${request.child_name ?? "—"}${
+          request.child_age != null
+            ? `, ${request.child_age} ${t("students.years")}`
+            : ""
+        }`
+      : null,
+    confirmed: request.scheduled_datetime
+      ? `${formatDateTime(request.scheduled_datetime)}${
+          request.specialist_name ? ` · ${request.specialist_name}` : ""
+        }`
+      : null,
+    desiredTime: formatDateTime(request.desired_datetime),
+    phoneLink: (
+      <a
+        className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 -ml-2 text-[13px] text-gray-700 tabular-nums transition-colors hover:bg-brand-50 hover:text-brand-700"
+        href={`tel:${request.phone}`}
+      >
+        <Phone className="text-gray-400" size={13} />
+        {displayPhone(request.phone)}
+      </a>
+    ),
+    formatBadge: (
+      <StatusBadge tone={CONSULTATION_FORMAT_TONE[request.format] ?? "gray"}>
+        {request.format_display ?? CONSULTATION_FORMAT_LABELS[request.format]}
+      </StatusBadge>
+    ),
+    statusBadge: (
+      <StatusBadge tone={CONSULTATION_STATUS_TONE[request.status] ?? "gray"}>
+        {request.status_display ?? CONSULTATION_STATUS_LABELS[request.status]}
+      </StatusBadge>
+    ),
+    openButton: (
+      <Btn size="sm" tone="soft" onPress={() => onOpen(request)}>
+        Открыть
+      </Btn>
+    ),
+  };
+}
+
+interface RequestItemProps {
   request: ConsultationRequest;
   onOpen: (r: ConsultationRequest) => void;
-}) {
-  const statusLabel =
-    request.status_display ?? CONSULTATION_STATUS_LABELS[request.status];
-  const formatLabel =
-    request.format_display ?? CONSULTATION_FORMAT_LABELS[request.format];
-  const hasChild = Boolean(request.child_name || request.child_age != null);
+}
+
+function RequestRow({ request, onOpen }: RequestItemProps) {
+  const { t } = useTranslation();
+  const v = useRequestView(request, onOpen);
 
   return (
     <tr className={TR}>
@@ -88,10 +135,9 @@ function RequestRow({
             <div className="truncate font-medium text-ink">
               {request.full_name}
             </div>
-            {hasChild && (
+            {v.child && (
               <div className="truncate text-xs text-gray-500">
-                Ребёнок: {request.child_name ?? "—"}
-                {request.child_age != null ? `, ${request.child_age} лет` : ""}
+                {t("consultations.child")}: {v.child}
               </div>
             )}
             {request.message && (
@@ -112,24 +158,12 @@ function RequestRow({
       </Td>
 
       {/* Phone */}
-      <Td className="whitespace-nowrap">
-        <a
-          className="inline-flex items-center gap-1.5 rounded-full px-2 py-1 -ml-2 text-[13px] text-gray-700 tabular-nums transition-colors hover:bg-brand-50 hover:text-brand-700"
-          href={`tel:${request.phone}`}
-        >
-          <Phone className="text-gray-400" size={13} />
-          {displayPhone(request.phone)}
-        </a>
-      </Td>
+      <Td className="whitespace-nowrap">{v.phoneLink}</Td>
 
       {/* Format + branch */}
       <Td>
         <div className="flex flex-col items-start gap-1">
-          <StatusBadge
-            tone={CONSULTATION_FORMAT_TONE[request.format] ?? "gray"}
-          >
-            {formatLabel}
-          </StatusBadge>
+          {v.formatBadge}
           {request.branch_name && (
             <span className="text-xs text-gray-500">{request.branch_name}</span>
           )}
@@ -140,31 +174,64 @@ function RequestRow({
       <Td className="whitespace-nowrap">
         <div className="flex items-center gap-1.5 text-[13px] text-gray-700 tabular-nums">
           <Clock className="text-gray-400" size={13} />
-          {formatDateTime(request.desired_datetime)}
+          {v.desiredTime}
         </div>
-        {request.scheduled_datetime && (
+        {v.confirmed && (
           <div className="mt-1 flex items-center gap-1.5 text-xs text-brand-700 tabular-nums">
             <CalendarCheck size={12} />
-            Подтверждено: {formatDateTime(request.scheduled_datetime)}
-            {request.specialist_name ? ` · ${request.specialist_name}` : ""}
+            {t("consultations.confirmed")}: {v.confirmed}
           </div>
         )}
       </Td>
 
       {/* Status */}
-      <Td>
-        <StatusBadge tone={CONSULTATION_STATUS_TONE[request.status] ?? "gray"}>
-          {statusLabel}
-        </StatusBadge>
-      </Td>
+      <Td>{v.statusBadge}</Td>
 
       {/* Action */}
-      <Td className="text-right">
-        <Btn size="sm" tone="soft" onPress={() => onOpen(request)}>
-          Открыть
-        </Btn>
-      </Td>
+      <Td className="text-right">{v.openButton}</Td>
     </tr>
+  );
+}
+
+function RequestCard({ request, onOpen }: RequestItemProps) {
+  const { t } = useTranslation();
+  const v = useRequestView(request, onOpen);
+
+  return (
+    <MobileCard
+      actions={v.openButton}
+      badge={v.statusBadge}
+      leading={<UserAvatar name={request.full_name} size="md" />}
+      meta={[
+        {
+          label: t("consultations.format"),
+          value: (
+            <>
+              {v.formatBadge}
+              {request.branch_name && (
+                <span className="ml-1.5 text-xs text-gray-500">
+                  {request.branch_name}
+                </span>
+              )}
+            </>
+          ),
+        },
+        { label: t("consultations.desiredTime"), value: v.desiredTime },
+        ...(v.child
+          ? [{ label: t("consultations.child"), value: v.child }]
+          : []),
+        ...(v.confirmed
+          ? [
+              {
+                label: t("consultations.confirmed"),
+                value: <span className="text-brand-700">{v.confirmed}</span>,
+              },
+            ]
+          : []),
+      ]}
+      subtitle={v.phoneLink}
+      title={request.full_name}
+    />
   );
 }
 
@@ -201,7 +268,9 @@ export default function ConsultationsPage() {
   const statusOptions = STATUS_TABS.map((s) => ({
     key: s,
     label: CONSULTATION_STATUS_LABELS[s],
-    count: (stats as Record<string, number | undefined> | undefined)?.[s] || undefined,
+    count:
+      (stats as Record<string, number | undefined> | undefined)?.[s] ||
+      undefined,
   }));
 
   const formatOptions = (["all", "online", "offline"] as const).map((f) => ({
@@ -260,7 +329,7 @@ export default function ConsultationsPage() {
           onRetry={() => refetch()}
         >
           <DataTable
-            className={`transition-opacity ${isFetching ? "opacity-60" : ""}`}
+            className={`hidden transition-opacity md:block ${isFetching ? "opacity-60" : ""}`}
             minWidth={880}
           >
             <thead>
@@ -281,6 +350,14 @@ export default function ConsultationsPage() {
               ))}
             </tbody>
           </DataTable>
+
+          <MobileList
+            className={`transition-opacity md:hidden ${isFetching ? "opacity-60" : ""}`}
+          >
+            {data?.results.map((r) => (
+              <RequestCard key={r.id} request={r} onOpen={setOpenRequest} />
+            ))}
+          </MobileList>
         </QueryState>
       </Panel>
 

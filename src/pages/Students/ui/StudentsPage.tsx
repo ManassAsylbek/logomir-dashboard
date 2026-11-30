@@ -2,7 +2,7 @@ import { cn } from "@heroui/theme";
 import { CalendarPlus, ChevronRight, UserPlus, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import EnrollStudentModal from "./EnrollStudentModal";
 
@@ -18,6 +18,8 @@ import {
   AccentIcon,
   Btn,
   DataTable,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
   Td,
@@ -45,6 +47,7 @@ const matches = (s: Student, q: string) => {
 
 export default function StudentsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
   const [enrollStudent, setEnrollStudent] = useState<Student | null>(null);
@@ -62,6 +65,48 @@ export default function StudentsPage() {
 
     return q ? list.filter((s) => matches(s, q)) : list;
   }, [data, search]);
+
+  /** Values shared by the table row (md+) and the phone card. */
+  const toRow = (student: Student) => {
+    const profileHref = getRouteStudentProfile(String(student.id));
+    const gender = normalizeGender(student.gender);
+
+    return {
+      student,
+      profileHref,
+      name: student.full_name || student.username,
+      phone: displayPhone(student.phone_number || student.username) || "—",
+      age: student.age ? `${student.age} ${t("students.years")}` : "—",
+      gender:
+        gender === "Male"
+          ? t("students.male")
+          : gender === "Female"
+            ? t("students.female")
+            : "—",
+      actions: (
+        <>
+          <Btn
+            size="sm"
+            startContent={<CalendarPlus size={14} />}
+            tone="outline"
+            onPress={() => setEnrollStudent(student)}
+          >
+            {t("students.enroll")}
+          </Btn>
+          <Btn
+            as={Link}
+            endContent={<ChevronRight size={14} />}
+            size="sm"
+            tone="soft"
+            {...{ to: profileHref, state: { student } }}
+          >
+            {t("students.open")}
+          </Btn>
+        </>
+      ),
+    };
+  };
+  const rows = students.map(toRow);
 
   return (
     <div className="flex flex-col gap-6">
@@ -113,7 +158,10 @@ export default function StudentsPage() {
           onRetry={() => refetch()}
         >
           <DataTable
-            className={cn("transition-opacity", isFetching && "opacity-60")}
+            className={cn(
+              "hidden transition-opacity md:block",
+              isFetching && "opacity-60",
+            )}
             minWidth={680}
           >
             <thead>
@@ -128,70 +176,66 @@ export default function StudentsPage() {
               </tr>
             </thead>
             <tbody>
-              {students.map((student) => {
-                const profileHref = getRouteStudentProfile(String(student.id));
-                const gender = normalizeGender(student.gender);
-
-                return (
-                  <tr key={student.id} className={TR}>
-                    <Td>
-                      <Link
-                        className="group flex min-w-0 items-center gap-3"
-                        state={{ student }}
-                        to={profileHref}
-                      >
-                        <UserAvatar
-                          name={student.full_name}
-                          size="sm"
-                          src={student.avatar}
-                        />
-                        <span className="truncate font-medium text-ink transition-colors group-hover:text-brand-700">
-                          {student.full_name || student.username}
-                        </span>
-                      </Link>
-                    </Td>
-                    <Td className="whitespace-nowrap tabular-nums">
-                      {displayPhone(student.phone_number || student.username) ||
-                        "—"}
-                    </Td>
-                    <Td className="whitespace-nowrap tabular-nums">
-                      {student.age
-                        ? `${student.age} ${t("students.years")}`
-                        : "—"}
-                    </Td>
-                    <Td>
-                      {gender === "Male"
-                        ? t("students.male")
-                        : gender === "Female"
-                          ? t("students.female")
-                          : "—"}
-                    </Td>
-                    <Td>
-                      <div className="flex justify-end gap-2">
-                        <Btn
-                          size="sm"
-                          startContent={<CalendarPlus size={14} />}
-                          tone="outline"
-                          onPress={() => setEnrollStudent(student)}
-                        >
-                          {t("students.enroll")}
-                        </Btn>
-                        <Btn
-                          as={Link}
-                          endContent={<ChevronRight size={14} />}
-                          size="sm"
-                          tone="soft"
-                          {...{ to: profileHref, state: { student } }}
-                        >
-                          {t("students.open")}
-                        </Btn>
-                      </div>
-                    </Td>
-                  </tr>
-                );
-              })}
+              {rows.map((row) => (
+                <tr key={row.student.id} className={TR}>
+                  <Td>
+                    <Link
+                      className="group flex min-w-0 items-center gap-3"
+                      state={{ student: row.student }}
+                      to={row.profileHref}
+                    >
+                      <UserAvatar
+                        name={row.student.full_name}
+                        size="sm"
+                        src={row.student.avatar}
+                      />
+                      <span className="truncate font-medium text-ink transition-colors group-hover:text-brand-700">
+                        {row.name}
+                      </span>
+                    </Link>
+                  </Td>
+                  <Td className="whitespace-nowrap tabular-nums">
+                    {row.phone}
+                  </Td>
+                  <Td className="whitespace-nowrap tabular-nums">{row.age}</Td>
+                  <Td>{row.gender}</Td>
+                  <Td>
+                    <div className="flex justify-end gap-2">{row.actions}</div>
+                  </Td>
+                </tr>
+              ))}
             </tbody>
           </DataTable>
+
+          <MobileList
+            className={cn(
+              "transition-opacity md:hidden",
+              isFetching && "opacity-60",
+            )}
+          >
+            {rows.map((row) => (
+              <MobileCard
+                key={row.student.id}
+                actions={row.actions}
+                leading={
+                  <UserAvatar
+                    name={row.student.full_name}
+                    size="md"
+                    src={row.student.avatar}
+                  />
+                }
+                meta={[
+                  { label: t("students.age"), value: row.age },
+                  { label: t("students.gender"), value: row.gender },
+                ]}
+                subtitle={<span className="tabular-nums">{row.phone}</span>}
+                title={row.name}
+                onPress={() =>
+                  navigate(row.profileHref, { state: { student: row.student } })
+                }
+              />
+            ))}
+          </MobileList>
         </QueryState>
       </Panel>
 

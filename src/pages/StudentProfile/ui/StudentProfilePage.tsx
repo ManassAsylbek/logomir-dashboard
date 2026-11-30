@@ -1,4 +1,5 @@
 import type { Lesson } from "@/shared/api/lessons/types";
+import type { ChildHistoryItem } from "@/shared/api/students/types";
 import type { ReactNode } from "react";
 
 import { cn } from "@heroui/theme";
@@ -47,6 +48,8 @@ import {
   Btn,
   DataTable,
   IconTile,
+  MobileCard,
+  MobileList,
   Panel,
   StatCard,
   StatusBadge,
@@ -91,31 +94,60 @@ function InfoItem({
   );
 }
 
-function LessonTableRow({ lesson }: { lesson: Lesson }) {
+/** Values shared by the lesson table row (md+) and the phone card. */
+function useLessonView(lesson: Lesson) {
   const { t } = useTranslation();
   const status = lesson.lesson_status ?? "";
   const isOnline = lesson.lesson_type === "online";
 
+  return {
+    date: formatWeekdayDate(lesson.start_time) || "—",
+    time: formatTimeRange(lesson.start_time, lesson.end_time),
+    title: lesson.name || `${t("lessons.lesson")} #${lesson.id}`,
+    people: [lesson.specialist_name, lesson.branch_name]
+      .filter(Boolean)
+      .join(" · "),
+    formatBadge: (
+      <StatusBadge dot={false} tone={isOnline ? "violet" : "orange"}>
+        {isOnline ? <Video size={12} /> : <Building2 size={12} />}
+        {isOnline ? t("lessons.onlineShort") : t("lessons.offlineShort")}
+      </StatusBadge>
+    ),
+    statusBadge: status ? (
+      <StatusBadge tone={STATUS_TONE[status] ?? "gray"}>
+        {t(`lessons.status.${status}`, { defaultValue: status })}
+      </StatusBadge>
+    ) : null,
+    meetButton:
+      isOnline && lesson.meet_link ? (
+        <Btn
+          as="a"
+          href={lesson.meet_link}
+          rel="noopener noreferrer"
+          size="sm"
+          startContent={<Video size={14} />}
+          target="_blank"
+          tone="soft"
+        >
+          Meet
+        </Btn>
+      ) : null,
+  };
+}
+
+function LessonTableRow({ lesson }: { lesson: Lesson }) {
+  const v = useLessonView(lesson);
+
   return (
     <tr className={TR}>
       <Td className="whitespace-nowrap">
-        <div className="font-medium capitalize text-ink">
-          {formatWeekdayDate(lesson.start_time) || "—"}
-        </div>
-        <div className="text-xs text-gray-500 tabular-nums">
-          {formatTimeRange(lesson.start_time, lesson.end_time)}
-        </div>
+        <div className="font-medium capitalize text-ink">{v.date}</div>
+        <div className="text-xs text-gray-500 tabular-nums">{v.time}</div>
       </Td>
       <Td className="max-w-[280px]">
-        <div className="truncate text-ink">
-          {lesson.name || `${t("lessons.lesson")} #${lesson.id}`}
-        </div>
-        {(lesson.branch_name || lesson.specialist_name) && (
-          <div className="truncate text-xs text-gray-500">
-            {[lesson.specialist_name, lesson.branch_name]
-              .filter(Boolean)
-              .join(" · ")}
-          </div>
+        <div className="truncate text-ink">{v.title}</div>
+        {v.people && (
+          <div className="truncate text-xs text-gray-500">{v.people}</div>
         )}
         {lesson.description && (
           <div className="mt-1 flex gap-1.5 text-xs text-gray-600">
@@ -126,39 +158,63 @@ function LessonTableRow({ lesson }: { lesson: Lesson }) {
           </div>
         )}
       </Td>
-      <Td>
-        <StatusBadge dot={false} tone={isOnline ? "violet" : "orange"}>
-          {isOnline ? <Video size={12} /> : <Building2 size={12} />}
-          {isOnline ? t("lessons.onlineShort") : t("lessons.offlineShort")}
-        </StatusBadge>
-      </Td>
-      <Td>
-        {status ? (
-          <StatusBadge tone={STATUS_TONE[status] ?? "gray"}>
-            {t(`lessons.status.${status}`, { defaultValue: status })}
-          </StatusBadge>
-        ) : (
-          <span className="text-gray-400">—</span>
-        )}
-      </Td>
-      <Td className="text-right">
-        {isOnline && lesson.meet_link ? (
-          <Btn
-            as="a"
-            href={lesson.meet_link}
-            rel="noopener noreferrer"
-            size="sm"
-            startContent={<Video size={14} />}
-            target="_blank"
-            tone="soft"
-          >
-            Meet
-          </Btn>
-        ) : null}
-      </Td>
+      <Td>{v.formatBadge}</Td>
+      <Td>{v.statusBadge ?? <span className="text-gray-400">—</span>}</Td>
+      <Td className="text-right">{v.meetButton}</Td>
     </tr>
   );
 }
+
+function LessonCard({ lesson }: { lesson: Lesson }) {
+  const { t } = useTranslation();
+  const v = useLessonView(lesson);
+
+  return (
+    <MobileCard
+      actions={v.meetButton ?? undefined}
+      badge={v.statusBadge ?? undefined}
+      leading={
+        <IconTile size="sm" tone="sky">
+          <CalendarDays size={15} />
+        </IconTile>
+      }
+      meta={[
+        { label: t("students.format"), value: v.formatBadge },
+        ...(lesson.specialist_name
+          ? [
+              {
+                label: t("students.enrollModal.specialist"),
+                value: lesson.specialist_name,
+              },
+            ]
+          : []),
+        ...(lesson.branch_name
+          ? [
+              {
+                label: t("students.enrollModal.branch"),
+                value: lesson.branch_name,
+              },
+            ]
+          : []),
+      ]}
+      subtitle={
+        <>
+          <span className="capitalize">{v.date}</span>
+          {v.time && <span className="tabular-nums"> · {v.time}</span>}
+        </>
+      }
+      title={v.title}
+    />
+  );
+}
+
+/** Purchase values shared by the table row (md+) and the phone card. */
+const purchaseView = (h: ChildHistoryItem) => ({
+  date: formatDate(h.date) || h.date,
+  amount: Number(h.amount_som)
+    ? `${Math.round(Number(h.amount_som)).toLocaleString("ru-RU")} сом`
+    : h.amount_som,
+});
 
 export default function StudentProfilePage() {
   const { t } = useTranslation();
@@ -377,7 +433,7 @@ export default function StudentProfilePage() {
               >
                 <DataTable
                   className={cn(
-                    "transition-opacity",
+                    "hidden transition-opacity md:block",
                     lessons.isFetching && "opacity-60",
                   )}
                   minWidth={640}
@@ -399,6 +455,16 @@ export default function StudentProfilePage() {
                     ))}
                   </tbody>
                 </DataTable>
+                <MobileList
+                  className={cn(
+                    "transition-opacity md:hidden",
+                    lessons.isFetching && "opacity-60",
+                  )}
+                >
+                  {lessons.data?.results.map((l) => (
+                    <LessonCard key={l.id} lesson={l} />
+                  ))}
+                </MobileList>
               </QueryState>
             </Panel>
             <Pager
@@ -430,7 +496,7 @@ export default function StudentProfilePage() {
               >
                 <DataTable
                   className={cn(
-                    "transition-opacity",
+                    "hidden transition-opacity md:block",
                     history.isFetching && "opacity-60",
                   )}
                   minWidth={360}
@@ -445,21 +511,54 @@ export default function StudentProfilePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {history.data?.results.map((h) => (
-                      <tr key={h.id} className={TR}>
-                        <Td className="whitespace-nowrap">
-                          {formatDate(h.date) || h.date}
-                        </Td>
-                        <Td className="tabular-nums">{h.lessons_count}</Td>
-                        <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
-                          {Number(h.amount_som)
-                            ? `${Math.round(Number(h.amount_som)).toLocaleString("ru-RU")} сом`
-                            : h.amount_som}
-                        </Td>
-                      </tr>
-                    ))}
+                    {history.data?.results.map((h) => {
+                      const v = purchaseView(h);
+
+                      return (
+                        <tr key={h.id} className={TR}>
+                          <Td className="whitespace-nowrap">{v.date}</Td>
+                          <Td className="tabular-nums">{h.lessons_count}</Td>
+                          <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
+                            {v.amount}
+                          </Td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </DataTable>
+                <MobileList
+                  className={cn(
+                    "transition-opacity md:hidden",
+                    history.isFetching && "opacity-60",
+                  )}
+                >
+                  {history.data?.results.map((h) => {
+                    const v = purchaseView(h);
+
+                    return (
+                      <MobileCard
+                        key={h.id}
+                        leading={
+                          <IconTile size="sm" tone="brand">
+                            <Receipt size={15} />
+                          </IconTile>
+                        }
+                        meta={[
+                          { label: t("students.purchaseDate"), value: v.date },
+                          {
+                            label: t("students.purchaseLessons"),
+                            value: h.lessons_count,
+                          },
+                        ]}
+                        title={
+                          <span className="font-semibold tabular-nums">
+                            {v.amount}
+                          </span>
+                        }
+                      />
+                    );
+                  })}
+                </MobileList>
               </QueryState>
             </Panel>
             <Pager

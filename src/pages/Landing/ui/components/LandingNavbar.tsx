@@ -90,8 +90,9 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
       onMenuOpenChange={setIsMenuOpen}
     >
       {/* Mobile toggle */}
-      <NavbarContent className="md:!hidden" justify="start">
+      <NavbarContent className="lg:!hidden" justify="start">
         <NavbarMenuToggle
+          className="h-11 w-11 -ml-2 rounded-full"
           aria-label={
             isMenuOpen ? t("landing.nav.closeMenu") : t("landing.nav.openMenu")
           }
@@ -108,7 +109,8 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
       </NavbarBrand>
 
       {/* Desktop nav links */}
-      <NavbarContent className="hidden md:flex gap-1 lg:gap-2" justify="center">
+      {/* lg+: at 768–1023px links + language + both buttons don't fit. */}
+      <NavbarContent className="hidden lg:flex gap-1 xl:gap-2" justify="center">
         {menuItems.map((item) => (
           <NavbarItem key={item.href}>
             <Link
@@ -131,7 +133,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
               <button
                 key={lang}
                 aria-pressed={i18n.language === lang}
-                className={`h-7 min-w-8 rounded-full px-2 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] ${
+                className={`h-8 min-w-9 rounded-full px-2.5 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] ${
                   i18n.language === lang
                     ? "bg-ink text-white shadow-sm"
                     : "text-ink/70 hover:text-ink"
@@ -160,7 +162,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
             </Button>
           </NavbarItem>
         )}
-        <NavbarItem className={onBook ? "hidden md:flex" : undefined}>
+        <NavbarItem className={onBook ? "hidden lg:flex" : undefined}>
           {isLoggedIn ? (
             <Button
               disableRipple

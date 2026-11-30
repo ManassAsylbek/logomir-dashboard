@@ -227,7 +227,7 @@ export default function MainPage() {
                       {monthly.map((d) => (
                         <span
                           key={d.month}
-                          className="flex-1 truncate text-center text-[10px] text-white/40"
+                          className="flex-1 truncate text-center text-[11px] text-white/40"
                         >
                           {monthLabel(d.month)}
                         </span>

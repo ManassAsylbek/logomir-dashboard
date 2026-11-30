@@ -807,7 +807,9 @@
     "format": "Формат",
     "desiredTime": "Желаемое время",
     "status": "Статус",
-    "actions": "Действия"
+    "actions": "Действия",
+    "child": "Ребёнок",
+    "confirmed": "Подтверждено"
   },
   "clientBooking": {
     "stepsLabel": "Шаги записи",

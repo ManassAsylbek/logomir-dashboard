@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { getAccessToken } from "@/shared/api/axios";
 import { getRememberedRole } from "@/shared/lib/session";
+import { useDocumentTitle } from "@/shared/lib/useDocumentTitle";
 import { AccentIcon, Btn, SURFACE } from "@/shared/ui/kit";
 
 interface ErrorPageProps {
@@ -58,6 +59,10 @@ export const ErrorPage = ({
 }: ErrorPageProps) => {
   const { t } = useTranslation();
   const isNotFound = variant === "notFound";
+
+  useDocumentTitle(
+    isNotFound ? t("errors.notFoundTitle") : t("errors.crashTitle"),
+  );
   const isChunk = !isNotFound && isChunkLoadError(error);
   const home = homeHref ?? getHomeHref();
   const canGoBack = typeof window !== "undefined" && window.history.length > 1;

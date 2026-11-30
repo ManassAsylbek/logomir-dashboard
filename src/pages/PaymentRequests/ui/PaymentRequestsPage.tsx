@@ -6,7 +6,6 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
-
 import { usePayments } from "@/shared/services/payments/usePayments";
 import { useUpdatePayment } from "@/shared/services/payments/useUpdatePayment";
 import { formatDayTime } from "@/shared/lib/date";
@@ -18,6 +17,8 @@ import { UserAvatar } from "@/shared/ui/UserAvatar";
 import {
   Btn,
   DataTable,
+  MobileCard,
+  MobileList,
   Panel,
   SearchInput,
   Segmented,
@@ -124,6 +125,74 @@ export default function PaymentRequestsPage() {
     );
   };
 
+  /** Values shared by the table row (md+) and the phone card. */
+  const toRow = (payment: Payment) => {
+    const canDecide = isAwaiting(payment.status);
+
+    return {
+      payment,
+      name:
+        payment.user_name ||
+        (payment.user ? `${t("payments.clientId")} #${payment.user}` : "—"),
+      avatarName: payment.user_name || String(payment.user ?? "?"),
+      details:
+        [payment.user_phone, payment.tariff_name].filter(Boolean).join(" · ") ||
+        `${t("payments.request")} #${payment.id}`,
+      createdAt: formatDayTime(payment.created_at) || "—",
+      amount: formatAmount(payment.amount),
+      lessonType:
+        payment.lesson_type === "online" ? (
+          <StatusBadge tone="violet">{t("payments.online")}</StatusBadge>
+        ) : payment.lesson_type === "offline" ? (
+          <StatusBadge tone="orange">{t("payments.offline")}</StatusBadge>
+        ) : (
+          <span className="text-gray-400">—</span>
+        ),
+      receipt: payment.receipt ? (
+        <a
+          className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium text-brand-700 transition-colors hover:bg-brand-50"
+          href={payment.receipt}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          <Receipt size={14} />
+          {t("payments.openReceipt")}
+          <ExternalLink className="opacity-60" size={12} />
+        </a>
+      ) : (
+        <span className="text-xs text-gray-400">{t("payments.noReceipt")}</span>
+      ),
+      statusBadge: (
+        <StatusBadge tone={STATUS_TONE[payment.status ?? ""] ?? "gray"}>
+          {statusLabel(payment.status)}
+        </StatusBadge>
+      ),
+      actions: canDecide ? (
+        <>
+          <Btn
+            isDisabled={isPending}
+            size="sm"
+            startContent={<Check size={14} />}
+            tone="brand"
+            onPress={() => setPendingAction({ payment, status: "success" })}
+          >
+            {t("payments.approve")}
+          </Btn>
+          <Btn
+            isDisabled={isPending}
+            size="sm"
+            startContent={<X size={14} />}
+            tone="danger"
+            onPress={() => setPendingAction({ payment, status: "failed" })}
+          >
+            {t("payments.reject")}
+          </Btn>
+        </>
+      ) : null,
+    };
+  };
+  const rows = payments.map(toRow);
+
   const FILTERS: { key: StatusFilter; label: string }[] = [
     { key: "awaiting", label: t("payments.filterAwaiting") },
     { key: "success", label: t("payments.paid") },
@@ -171,7 +240,7 @@ export default function PaymentRequestsPage() {
             onRetry={() => refetch()}
           >
             <DataTable
-              className={`transition-opacity ${isFetching ? "opacity-60" : ""}`}
+              className={`hidden transition-opacity md:block ${isFetching ? "opacity-60" : ""}`}
               minWidth={760}
             >
               <thead>
@@ -188,124 +257,74 @@ export default function PaymentRequestsPage() {
                 </tr>
               </thead>
               <tbody>
-                {payments.map((payment) => {
-                  const name =
-                    payment.user_name ||
-                    (payment.user
-                      ? `${t("payments.clientId")} #${payment.user}`
-                      : "—");
-                  const canDecide = isAwaiting(payment.status);
-
-                  return (
-                    <tr key={payment.id} className={TR}>
-                      <Td>
-                        <div className="flex items-center gap-3">
-                          <UserAvatar
-                            name={
-                              payment.user_name || String(payment.user ?? "?")
-                            }
-                            size="sm"
-                          />
-                          <div className="min-w-0">
-                            <div className="truncate font-medium text-ink">
-                              {name}
-                            </div>
-                            <div className="truncate text-xs text-gray-500">
-                              {[payment.user_phone, payment.tariff_name]
-                                .filter(Boolean)
-                                .join(" · ") ||
-                                `${t("payments.request")} #${payment.id}`}
-                            </div>
+                {rows.map((row) => (
+                  <tr key={row.payment.id} className={TR}>
+                    <Td>
+                      <div className="flex items-center gap-3">
+                        <UserAvatar name={row.avatarName} size="sm" />
+                        <div className="min-w-0">
+                          <div className="truncate font-medium text-ink">
+                            {row.name}
+                          </div>
+                          <div className="truncate text-xs text-gray-500">
+                            {row.details}
                           </div>
                         </div>
-                      </Td>
-                      <Td className="whitespace-nowrap tabular-nums">
-                        {formatDayTime(payment.created_at) || "—"}
-                      </Td>
-                      <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
-                        {formatAmount(payment.amount)}
-                      </Td>
-                      <Td className="hidden xl:table-cell">
-                        {payment.lesson_type === "online" ? (
-                          <StatusBadge tone="violet">
-                            {t("payments.online")}
-                          </StatusBadge>
-                        ) : payment.lesson_type === "offline" ? (
-                          <StatusBadge tone="orange">
-                            {t("payments.offline")}
-                          </StatusBadge>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
-                      </Td>
-                      <Td>
-                        {payment.receipt ? (
-                          <a
-                            className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[13px] font-medium text-brand-700 transition-colors hover:bg-brand-50"
-                            href={payment.receipt}
-                            rel="noopener noreferrer"
-                            target="_blank"
-                          >
-                            <Receipt size={14} />
-                            {t("payments.openReceipt")}
-                            <ExternalLink className="opacity-60" size={12} />
-                          </a>
-                        ) : (
-                          <span className="text-xs text-gray-400">
-                            {t("payments.noReceipt")}
-                          </span>
-                        )}
-                      </Td>
-                      <Td>
-                        <StatusBadge
-                          tone={STATUS_TONE[payment.status ?? ""] ?? "gray"}
-                        >
-                          {statusLabel(payment.status)}
-                        </StatusBadge>
-                      </Td>
-                      <Td>
-                        {canDecide ? (
-                          <div className="flex justify-end gap-2">
-                            <Btn
-                              isDisabled={isPending}
-                              size="sm"
-                              startContent={<Check size={14} />}
-                              tone="brand"
-                              onPress={() =>
-                                setPendingAction({
-                                  payment,
-                                  status: "success",
-                                })
-                              }
-                            >
-                              {t("payments.approve")}
-                            </Btn>
-                            <Btn
-                              isDisabled={isPending}
-                              size="sm"
-                              startContent={<X size={14} />}
-                              tone="danger"
-                              onPress={() =>
-                                setPendingAction({
-                                  payment,
-                                  status: "failed",
-                                })
-                              }
-                            >
-                              {t("payments.reject")}
-                            </Btn>
-                          </div>
-                        ) : (
-                          <div className="text-right text-xs text-gray-400">
-                            {t("payments.processed")}
-                          </div>
-                        )}
-                      </Td>
-                    </tr>
-                  );
-                })}
+                      </div>
+                    </Td>
+                    <Td className="whitespace-nowrap tabular-nums">
+                      {row.createdAt}
+                    </Td>
+                    <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
+                      {row.amount}
+                    </Td>
+                    <Td className="hidden xl:table-cell">{row.lessonType}</Td>
+                    <Td>{row.receipt}</Td>
+                    <Td>{row.statusBadge}</Td>
+                    <Td>
+                      {row.actions ? (
+                        <div className="flex justify-end gap-2">
+                          {row.actions}
+                        </div>
+                      ) : (
+                        <div className="text-right text-xs text-gray-400">
+                          {t("payments.processed")}
+                        </div>
+                      )}
+                    </Td>
+                  </tr>
+                ))}
               </tbody>
             </DataTable>
+
+            <MobileList
+              className={`transition-opacity md:hidden ${isFetching ? "opacity-60" : ""}`}
+            >
+              {rows.map((row) => (
+                <MobileCard
+                  key={row.payment.id}
+                  actions={row.actions ?? undefined}
+                  badge={row.statusBadge}
+                  leading={<UserAvatar name={row.avatarName} size="md" />}
+                  meta={[
+                    {
+                      label: t("payments.amountShort"),
+                      value: (
+                        <span className="font-semibold">{row.amount}</span>
+                      ),
+                    },
+                    { label: t("payments.createdAt"), value: row.createdAt },
+                    { label: t("payments.lessonType"), value: row.lessonType },
+                    {
+                      label: t("payments.receipt"),
+                      value: <span className="-ml-2.5">{row.receipt}</span>,
+                    },
+                  ]}
+                  subtitle={row.details}
+                  title={row.name}
+                />
+              ))}
+            </MobileList>
           </QueryState>
         </Panel>
 

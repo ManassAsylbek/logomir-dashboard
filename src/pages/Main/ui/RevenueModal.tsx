@@ -115,7 +115,7 @@ export function RevenueModal({ open, onClose, payments }: RevenueModalProps) {
                       height: `${Math.max((d.som / maxSom) * 88, 3)}%`,
                     }}
                   />
-                  <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-1.5 py-0.5 text-[10px] text-white opacity-0 shadow-pop transition-opacity group-hover:opacity-100">
+                  <div className="pointer-events-none absolute -top-1 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-1.5 py-0.5 text-[11px] text-white opacity-0 shadow-pop transition-opacity group-hover:opacity-100">
                     {(d.som / 1000).toFixed(0)}k сом
                   </div>
                 </div>
@@ -126,7 +126,7 @@ export function RevenueModal({ open, onClose, payments }: RevenueModalProps) {
             {monthly.map((d) => (
               <div
                 key={d.month}
-                className="flex-1 text-center text-[10px] text-gray-400"
+                className="flex-1 text-center text-[11px] text-gray-400"
               >
                 {monthLabel(d.month)}
               </div>
