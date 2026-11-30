@@ -1,7 +1,9 @@
+export type PaymentStatus = "pay_pending" | "pending" | "success" | "failed";
+
 export interface Payment {
   id: number;
   amount?: string;
-  status?: "pay_pending" | "pending" | "success" | "failed";
+  status?: PaymentStatus;
   receipt?: string;
   created_at: string;
   updated_at: string;
@@ -10,6 +12,13 @@ export interface Payment {
   tariff?: number;
   specialist?: number;
   first_slot?: number;
+  /** Expected from the backend (see docs/BACKEND_PROMPT.md); optional until then. */
+  user_name?: string | null;
+  user_phone?: string | null;
+  tariff_name?: string | null;
+  specialist_name?: string | null;
+  branch_name?: string | null;
+  status_display?: string | null;
 }
 
 export interface PaymentListResponse {
@@ -20,7 +29,7 @@ export interface PaymentListResponse {
 }
 
 export interface UpdatePaymentRequest {
-  status?: "pay_pending" | "pending" | "success" | "failed";
+  status?: PaymentStatus;
   receipt?: File | null;
 }
 
@@ -29,9 +38,11 @@ export interface CreatePaymentRequest {
   tariff: number;
   specialist: number;
   first_slot: number;
+  /** Ignored by the updated backend (it uses tariff.price). */
   amount: number;
   lesson_type: "online" | "offline";
   status?: "pending";
+  branch?: number;
 }
 
 export interface ConfirmPaymentResponse {

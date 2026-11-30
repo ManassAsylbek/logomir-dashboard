@@ -1,18 +1,22 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
 import { Input, Textarea } from "@heroui/input";
-import { Upload, Plus, X } from "lucide-react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
-import { useUpdateGame } from "@/shared/services/games/useUpdateGame";
+import { cn } from "@heroui/theme";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect } from "react";
-import { Game, GameType, GAME_TYPE_LABELS, Word } from "@/shared/api/games/types";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+
+import { GameMediaField } from "./GameMediaField";
+
 import { buildQuestionsData } from "@/pages/Games/lib/buildGamePayload";
+import {
+  Game,
+  GAME_TYPE_LABELS,
+  GameType,
+  Word,
+} from "@/shared/api/games/types";
+import { useUpdateGame } from "@/shared/services/games/useUpdateGame";
+import { AppModal, Btn, Segmented } from "@/shared/ui/kit";
 
 interface Answer {
   id?: string;
@@ -27,6 +31,9 @@ interface Question {
   question: string;
   image: File | null;
   audio: File | null;
+  /** Media already on the server — kept unless a new file is chosen. */
+  existingImage?: string | null;
+  existingAudio?: string | null;
   answers: Answer[];
 }
 
@@ -43,7 +50,16 @@ interface EditGameModalProps {
   game: Game | null;
 }
 
+const GAME_TYPE_OPTIONS = [
+  { key: GameType.Quiz, label: GAME_TYPE_LABELS[GameType.Quiz] },
+  {
+    key: GameType.AudioSentenceOrdering,
+    label: GAME_TYPE_LABELS[GameType.AudioSentenceOrdering],
+  },
+];
+
 export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -95,6 +111,8 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
           question: q.name,
           image: null,
           audio: null,
+          existingImage: q.image ?? null,
+          existingAudio: q.sentence?.audio ?? null,
           answers: (q.answers ?? []).map((a) => ({
             id: a.id,
             text: a.name,
@@ -125,7 +143,8 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
     const hasEmptyQuestion = data.questions.some((q) => !q.question.trim());
 
     if (hasEmptyQuestion) {
-      alert("Заполните текст для каждого вопроса");
+      toast.error("Заполните текст для каждого вопроса");
+
       return;
     }
 
@@ -137,18 +156,23 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
       );
 
       if (hasInvalidAnswers) {
-        alert(
+        toast.error(
           "Заполните все варианты ответов и выберите правильный ответ для каждого вопроса",
         );
+
         return;
       }
     }
 
     if (data.gameType === GameType.AudioSentenceOrdering) {
-      const hasMissingAudio = data.questions.some((q) => !q.audio);
+      // Only questions without audio on the server need a new file.
+      const hasMissingAudio = data.questions.some(
+        (q) => !q.audio && !q.existingAudio,
+      );
 
       if (hasMissingAudio) {
-        alert("Добавьте аудио файл для каждого вопроса");
+        toast.error("Добавьте аудио файл для каждого нового вопроса");
+
         return;
       }
     }
@@ -189,320 +213,248 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
   };
 
   return (
-    <Modal
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={onClose}>
+            {t("common.cancel")}
+          </Btn>
+          <Btn
+            isLoading={isPending}
+            tone="dark"
+            onPress={() => handleSubmit(onSubmit)()}
+          >
+            {t("common.save")}
+          </Btn>
+        </>
+      }
+      icon={<Pencil size={20} />}
       isOpen={isOpen}
+      size="4xl"
+      subtitle={t("games.editModal.subtitle")}
+      title={t("games.editModal.title")}
       onClose={onClose}
-      size="5xl"
-      scrollBehavior="inside"
-      classNames={{
-        base: "max-h-[90vh]",
-      }}
     >
-      <ModalContent>
-        {(onClose) => (
-          <>
-            <ModalHeader className="flex items-center justify-between px-8 py-6 border-b">
-              <span className="text-2xl font-medium">Редактирование игры</span>
-            </ModalHeader>
+      <div className="flex flex-col gap-5">
+        {/* Game meta */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Controller
+            control={control}
+            name="name"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.name?.message}
+                isInvalid={!!errors.name}
+                label={t("games.createModal.gameName")}
+                labelPlacement="outside"
+                placeholder="Игра 1"
+                variant="bordered"
+              />
+            )}
+            rules={{ required: "Название обязательно" }}
+          />
 
-            <ModalBody className="px-8 py-6">
-              {/* Game Title */}
-              <div className="mb-6">
-                <label className="block text-base font-medium mb-2">
-                  Название игры
-                </label>
-                <Controller
-                  name="name"
-                  control={control}
-                  rules={{ required: "Название обязательно" }}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Игра 1"
-                      size="lg"
-                      isInvalid={!!errors.name}
-                      errorMessage={errors.name?.message}
-                      classNames={{
-                        inputWrapper: "bg-white border border-gray-300",
-                      }}
-                    />
-                  )}
+          <Controller
+            control={control}
+            name="theme"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.theme?.message}
+                isInvalid={!!errors.theme}
+                label={t("games.theme")}
+                labelPlacement="outside"
+                placeholder="Введите тему"
+                variant="bordered"
+              />
+            )}
+            rules={{ required: "Тема обязательна" }}
+          />
+
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <span className="text-sm font-medium text-ink">
+              {t("games.gameType")}
+            </span>
+            <Controller
+              control={control}
+              name="gameType"
+              render={({ field: gameTypeField }) => (
+                <Segmented
+                  className="self-start"
+                  options={GAME_TYPE_OPTIONS}
+                  value={gameTypeField.value}
+                  onChange={gameTypeField.onChange}
                 />
-              </div>
+              )}
+              rules={{ required: "Тип игры обязателен" }}
+            />
+          </div>
+        </div>
 
-              {/* Theme */}
-              <div className="mb-6">
-                <label className="block text-base font-medium mb-2">Тема</label>
-                <Controller
-                  name="theme"
-                  control={control}
-                  rules={{ required: "Тема обязательна" }}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Введите тему"
-                      size="lg"
-                      isInvalid={!!errors.theme}
-                      errorMessage={errors.theme?.message}
-                      classNames={{
-                        inputWrapper: "bg-white border border-gray-300",
-                      }}
-                    />
-                  )}
-                />
+        {/* Questions */}
+        {fields.map((field, index) => (
+          <section
+            key={field.id}
+            className="flex flex-col gap-4 rounded-2xl border border-black/[0.06] bg-gray-50/70 p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white tabular-nums">
+                  {index + 1}
+                </span>
+                <h3 className="text-[15px] font-semibold text-ink">
+                  {t("games.createModal.question")}
+                </h3>
               </div>
-
-              {/* Questions */}
-              {fields.map((field, index) => (
-                <div
-                  key={field.id}
-                  className="mb-8 p-6 bg-[#f0fdf4] rounded-lg relative"
+              {fields.length > 1 && (
+                <Btn
+                  isIconOnly
+                  aria-label={t("games.createModal.removeQuestion")}
+                  size="sm"
+                  tone="ghost"
+                  onPress={() => remove(index)}
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-medium">Вопрос №{index + 1}</h3>
-                    {fields.length > 1 && (
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="light"
-                        type="button"
-                        onPress={() => remove(index)}
-                      >
-                        <X size={18} />
-                      </Button>
-                    )}
-                  </div>
+                  <Trash2 size={16} />
+                </Btn>
+              )}
+            </div>
 
-                  {index === 0 && (
-                    <div className="mb-4">
-                      <label className="block text-sm font-medium mb-2">
-                        Тип игры
-                      </label>
-                      <Controller
-                        name="gameType"
-                        control={control}
-                        rules={{ required: "Тип игры обязателен" }}
-                        render={({ field: gameTypeField }) => (
-                          <select
-                            {...gameTypeField}
-                            className="w-full h-10 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                          >
-                            <option value={GameType.Quiz}>
-                              {GAME_TYPE_LABELS[GameType.Quiz]}
-                            </option>
-                            <option value={GameType.AudioSentenceOrdering}>
-                              {GAME_TYPE_LABELS[GameType.AudioSentenceOrdering]}
-                            </option>
-                          </select>
-                        )}
-                      />
-                    </div>
-                  )}
+            {selectedGameType === GameType.Quiz ? (
+              <Controller
+                control={control}
+                name={`questions.${index}.image`}
+                render={({ field: { onChange, value } }) => (
+                  <GameMediaField
+                    existingHint="Текущая картинка"
+                    existingUrl={watch(`questions.${index}.existingImage`)}
+                    file={value as File | null}
+                    hint="Файл должен весить не более 100 МБ"
+                    kind="image"
+                    replaceLabel={t("games.media.replaceImage")}
+                    title="Загрузите картинку"
+                    onFile={onChange}
+                  />
+                )}
+              />
+            ) : (
+              <Controller
+                control={control}
+                name={`questions.${index}.audio`}
+                render={({ field: { onChange, value } }) => (
+                  <GameMediaField
+                    existingHint="Аудио уже загружено"
+                    existingUrl={watch(`questions.${index}.existingAudio`)}
+                    file={value as File | null}
+                    hint="Поддерживаются mp3, wav, ogg"
+                    kind="audio"
+                    replaceLabel={t("games.media.replaceAudio")}
+                    title="Загрузите аудио"
+                    onFile={onChange}
+                  />
+                )}
+              />
+            )}
 
-                  {selectedGameType === GameType.Quiz ? (
-                    <Controller
-                      name={`questions.${index}.image`}
-                      control={control}
-                      render={({ field: { onChange, value } }) => (
-                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center gap-3 mb-4 bg-white">
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0] ?? null;
-                              onChange(file);
-                            }}
-                            className="hidden"
-                            id={`image-file-${field.id}`}
-                          />
-                          <label
-                            htmlFor={`image-file-${field.id}`}
-                            className="cursor-pointer flex flex-col items-center"
-                          >
-                            <div className="w-12 h-12 rounded-full bg-success flex items-center justify-center mb-2">
-                              <Upload className="w-6 h-6 text-white" />
-                            </div>
-                            {value ? (
-                              <p className="text-sm font-medium text-success">
-                                {(value as File).name}
-                              </p>
-                            ) : (
-                              <>
-                                <p className="text-sm font-medium">
-                                  Загрузите картинку
-                                </p>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  Файл должен весить не более 100 МБ
-                                </p>
-                              </>
-                            )}
-                          </label>
-                        </div>
-                      )}
-                    />
-                  ) : (
-                    <Controller
-                      name={`questions.${index}.audio`}
-                      control={control}
-                      render={({ field: { onChange, value } }) => (
-                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center gap-3 mb-4 bg-white">
-                          <input
-                            type="file"
-                            accept="audio/*"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0] ?? null;
-                              onChange(file);
-                            }}
-                            className="hidden"
-                            id={`audio-file-${field.id}`}
-                          />
-                          <label
-                            htmlFor={`audio-file-${field.id}`}
-                            className="cursor-pointer flex flex-col items-center"
-                          >
-                            <div className="w-12 h-12 rounded-full bg-success flex items-center justify-center mb-2">
-                              <Upload className="w-6 h-6 text-white" />
-                            </div>
-                            {value ? (
-                              <p className="text-sm font-medium text-success">
-                                {(value as File).name}
-                              </p>
-                            ) : (
-                              <>
-                                <p className="text-sm font-medium">
-                                  Загрузите аудио
-                                </p>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  Поддерживаются mp3, wav, ogg
-                                </p>
-                              </>
-                            )}
-                          </label>
-                        </div>
-                      )}
-                    />
-                  )}
+            {/* Question Input */}
+            <Controller
+              control={control}
+              name={`questions.${index}.question`}
+              render={({ field: fieldProps }) => (
+                <Textarea
+                  {...fieldProps}
+                  errorMessage={errors.questions?.[index]?.question?.message}
+                  isInvalid={!!errors.questions?.[index]?.question}
+                  label={
+                    selectedGameType === GameType.Quiz
+                      ? t("games.createModal.question")
+                      : "Фраза"
+                  }
+                  labelPlacement="outside"
+                  minRows={2}
+                  placeholder="Введите вопрос"
+                  variant="bordered"
+                />
+              )}
+              rules={{ required: "Вопрос обязателен" }}
+            />
 
-                  {/* Question Input */}
-                  <div className="mb-4">
-                    <label className="block text-sm font-medium mb-2">
-                      {selectedGameType === GameType.Quiz ? "Вопрос" : "Фраза"}
-                    </label>
-                    <Controller
-                      name={`questions.${index}.question`}
-                      control={control}
-                      rules={{ required: "Вопрос обязателен" }}
-                      render={({ field: fieldProps }) => (
-                        <Textarea
-                          {...fieldProps}
-                          placeholder="Введите вопрос"
-                          minRows={3}
-                          isInvalid={!!errors.questions?.[index]?.question}
-                          errorMessage={
-                            errors.questions?.[index]?.question?.message
-                          }
-                          classNames={{
-                            inputWrapper: "bg-white border border-gray-300",
-                          }}
+            {selectedGameType === GameType.Quiz && (
+              <div className="flex flex-col gap-3">
+                <p className="text-sm font-medium text-ink">
+                  Напишите ответы на вопросы, и выберите правильный
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[0, 1, 2, 3].map((ansIndex) => {
+                    const isCorrect = watch(
+                      `questions.${index}.answers.${ansIndex}.isCorrect`,
+                    );
+
+                    return (
+                      <div key={ansIndex} className="flex items-start gap-2.5">
+                        <Controller
+                          control={control}
+                          name={`questions.${index}.answers.${ansIndex}.isCorrect`}
+                          render={({ field: { value } }) => (
+                            <input
+                              aria-label={t("games.createModal.correctAnswer")}
+                              checked={value}
+                              className="mt-3 h-4 w-4 shrink-0 cursor-pointer accent-brand-500"
+                              name={`question-${index}`}
+                              type="radio"
+                              onChange={() => {
+                                [0, 1, 2, 3].forEach((i) => {
+                                  setValue(
+                                    `questions.${index}.answers.${i}.isCorrect`,
+                                    i === ansIndex,
+                                  );
+                                });
+                              }}
+                            />
+                          )}
                         />
-                      )}
-                    />
-                  </div>
-
-                  {selectedGameType === GameType.Quiz && (
-                    <div>
-                      <p className="text-sm font-medium mb-3">
-                        Напишите ответы на вопросы, и выберите правильный
-                      </p>
-                      <div className="grid grid-cols-2 gap-3">
-                        {[0, 1, 2, 3].map((ansIndex) => (
-                          <div
-                            key={ansIndex}
-                            className="flex items-center gap-2"
-                          >
-                            <Controller
-                              name={`questions.${index}.answers.${ansIndex}.isCorrect`}
-                              control={control}
-                              render={({ field: { value } }) => (
-                                <input
-                                  type="radio"
-                                  name={`question-${index}`}
-                                  checked={value}
-                                  onChange={() => {
-                                    [0, 1, 2, 3].forEach((i) => {
-                                      setValue(
-                                        `questions.${index}.answers.${i}.isCorrect`,
-                                        i === ansIndex,
-                                      );
-                                    });
-                                  }}
-                                  className="w-4 h-4 cursor-pointer"
-                                />
-                              )}
+                        <Controller
+                          control={control}
+                          name={`questions.${index}.answers.${ansIndex}.text`}
+                          render={({ field: fieldProps }) => (
+                            <Input
+                              {...fieldProps}
+                              aria-label={`${ansIndex + 1} вариант`}
+                              classNames={{
+                                inputWrapper: cn(
+                                  "bg-white",
+                                  isCorrect &&
+                                    "border-brand-400 bg-brand-50/60 data-[hover=true]:border-brand-500",
+                                ),
+                              }}
+                              isInvalid={
+                                !!errors.questions?.[index]?.answers?.[ansIndex]
+                                  ?.text
+                              }
+                              placeholder={`${ansIndex + 1} вариант`}
+                              variant="bordered"
                             />
-                            <Controller
-                              name={`questions.${index}.answers.${ansIndex}.text`}
-                              control={control}
-                              rules={{ required: "Ответ обязателен" }}
-                              render={({ field: fieldProps }) => (
-                                <Input
-                                  {...fieldProps}
-                                  placeholder={`${ansIndex + 1} вариант`}
-                                  size="sm"
-                                  isInvalid={
-                                    !!errors.questions?.[index]?.answers?.[
-                                      ansIndex
-                                    ]?.text
-                                  }
-                                  classNames={{
-                                    inputWrapper:
-                                      "bg-white border border-gray-300",
-                                  }}
-                                />
-                              )}
-                            />
-                          </div>
-                        ))}
+                          )}
+                          rules={{ required: "Ответ обязателен" }}
+                        />
                       </div>
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
-              ))}
-            </ModalBody>
-
-            <ModalFooter className="px-8 pb-6 border-t flex justify-between">
-              <Button
-                variant="light"
-                type="button"
-                className="text-gray-600 border border-gray-300 px-6 rounded-full"
-                startContent={<Plus size={18} />}
-                onPress={addQuestion}
-              >
-                Добавить вопрос
-              </Button>
-
-              <div className="flex gap-3">
-                <Button
-                  variant="light"
-                  type="button"
-                  className="text-gray-600 px-6 rounded-full"
-                  onPress={onClose}
-                >
-                  Отмена
-                </Button>
-                <Button
-                  type="button"
-                  className="bg-[#2d2d2d] text-white px-8 rounded-full"
-                  isLoading={isPending}
-                  onPress={() => handleSubmit(onSubmit)()}
-                >
-                  Сохранить изменения
-                </Button>
               </div>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+            )}
+          </section>
+        ))}
+
+        <button
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-black/10 py-4 text-sm font-medium text-gray-500 transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+          type="button"
+          onClick={addQuestion}
+        >
+          <Plus size={18} />
+          {t("games.createModal.addQuestion")}
+        </button>
+      </div>
+    </AppModal>
   );
 }

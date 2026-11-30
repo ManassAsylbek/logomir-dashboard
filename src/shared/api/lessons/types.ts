@@ -19,6 +19,12 @@ export interface Lesson {
   branch: number | null;
   branch_name: string | null;
   specialist_id: number | null;
+  /** Expected from the backend (see docs/BACKEND_PROMPT.md); optional until then. */
+  user_name?: string | null;
+  specialist_name?: string | null;
+  user_phone?: string | null;
+  lessons_used?: number | null;
+  lessons_total?: number | null;
   meet_link?: string | null;
   start_time: string | null;
   end_time: string | null;
@@ -72,6 +78,8 @@ export interface LessonsListParams {
   time_slot__specialist?: number;
   time_slot__start_time__gte?: string;
   time_slot__start_time__lte?: string;
+  ordering?: string;
+  search?: string;
 }
 
 export interface LessonsListResponse {

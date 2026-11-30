@@ -1,6 +1,19 @@
+import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
 import { AppSection } from "./AppSection";
+import {
+  CARD,
+  CARD_HOVER,
+  Eyebrow,
+  ICON_TILE,
+  INNER,
+  SECTION,
+  SHEET,
+  SUBHEADING,
+  SectionHeading,
+  TITLE,
+} from "./landingUi";
 
 const splitLines = (text: string) =>
   text
@@ -93,109 +106,111 @@ export function AboutSection() {
   );
 
   return (
-    <section className="p-7 md:p-16 max-w-6xl mx-auto" id="about">
-      <div className="max-w-5xl mx-auto grid gap-14">
-        {/* Story */}
-        <div className="bg-white rounded-4xl p-8 md:p-12 shadow-sm">
-          <div className="text-center mb-6">
-            <h2 className="text-3xl md:text-5xl font-bold mb-2">
-              {t("landing.about.storyTitle")}
-            </h2>
-          </div>
-          <div className="space-y-4 text-gray-500 text-md md:text-lg leading-relaxed max-w-4xl mx-auto text-center">
-            <p>{t("landing.about.storyPara1")}</p>
-            <p>{t("landing.about.storyPara2")}</p>
-            <p>{t("landing.about.storyPara3")}</p>
-          </div>
-        </div>
-
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 text-center">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-white rounded-4xl p-6 shadow-sm">
-              <div className="text-4xl md:text-6xl font-bold text-[#3cb96a] leading-none">
-                {s.value}
-              </div>
-              <div className="text-sm md:text-base text-gray-600 mt-2 leading-tight">
-                {s.label}
-              </div>
+    <section className={cn(SECTION, "scroll-mt-24")} id="about">
+      <div className={cn(INNER, "grid gap-16 md:gap-24")}>
+        {/* Story + stats */}
+        <div className="grid gap-4 md:gap-5">
+          <div className={cn(CARD, "p-7 sm:p-10 md:p-14")}>
+            <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+              <Eyebrow>{t("landing.about.storyEyebrow")}</Eyebrow>
+              <h2 className={TITLE}>{t("landing.about.storyTitle")}</h2>
             </div>
-          ))}
+            <div className="mx-auto mt-6 max-w-3xl space-y-4 text-center text-base leading-relaxed text-gray-500 text-pretty md:mt-8 md:text-lg">
+              <p>{t("landing.about.storyPara1")}</p>
+              <p>{t("landing.about.storyPara2")}</p>
+              <p>{t("landing.about.storyPara3")}</p>
+            </div>
+          </div>
+
+          {/* Stats: a row on sm+, stacked rows on phones (no overflow at 375px) */}
+          <div
+            className={cn(
+              CARD,
+              "grid grid-cols-1 divide-y divide-gray-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0",
+            )}
+          >
+            {stats.map((s) => (
+              <div
+                key={s.label}
+                className="flex min-w-0 items-center gap-4 px-6 py-5 sm:flex-col sm:justify-center sm:gap-2 sm:px-4 sm:py-8 sm:text-center"
+              >
+                <p className="w-24 shrink-0 text-4xl font-bold leading-none tracking-tight text-[#15803d] tabular-nums sm:w-auto md:text-5xl lg:text-6xl">
+                  {s.value}
+                </p>
+                <p className="min-w-0 text-sm leading-snug text-gray-600 md:text-base">
+                  {s.label}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <div id="app">
-          <AppSection />
-        </div>
+        <AppSection />
 
         {/* Conditions */}
-        <div className="mt-2 p-7 md:p-16 max-w-6xl mx-auto rounded-4xl md:rounded-[48px] bg-white grid  gap-10 relative z-10 -mt-8 ">
-          <div className="text-center mb-8">
-            <h2 className="text-3xl md:text-5xl font-bold mb-2">
-              {t("landing.about.conditionsTitle")}
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-5 mb-6">
+        <div className={cn(SHEET, "px-5 py-10 sm:px-8 md:p-14")}>
+          <SectionHeading title={t("landing.about.conditionsTitle")} />
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5 md:gap-5">
             {conditions.map((c, i) => {
               const bg = TILE_BGS[i % TILE_BGS.length];
 
               return (
-                <div
+                <li
                   key={c}
-                  className={`${bg} rounded-4xl shadow-sm flex flex-col h-full`}
+                  className={cn(
+                    bg,
+                    "flex h-full flex-col overflow-hidden rounded-3xl ring-1 ring-black/5",
+                    CARD_HOVER,
+                  )}
                 >
-                  <div className="rounded-2xl rounded-b-none overflow-hidden bg-white/40">
+                  <div className="bg-white/40">
                     <img
-                      alt={c}
-                      className="w-full aspect-square object-contain"
+                      alt=""
+                      aria-hidden="true"
+                      className="aspect-square w-full object-contain"
+                      decoding="async"
+                      loading="lazy"
                       src={`/whom_we_help/${i + 1}.png`}
                     />
                   </div>
-                  <div className="flex-1 flex items-center justify-center p-4">
-                    <p className="font-bold text-center text-md md:text-lg text-gray-800 leading-snug">
+                  <div className="flex flex-1 items-center justify-center p-3 sm:p-4">
+                    <p className="text-center text-sm font-bold leading-snug text-gray-800 sm:text-base md:text-lg">
                       {c}
                     </p>
                   </div>
-                </div>
+                </li>
               );
             })}
-          </div>
-          <p className="text-center text-gray-600 text-md md:text-lg italic">
+          </ul>
+          <p className="mx-auto mt-8 max-w-2xl text-center text-base italic leading-relaxed text-gray-500 md:mt-10 md:text-lg">
             {t("landing.about.conditionsClosing")}
           </p>
         </div>
 
         {/* Mission */}
-        <div className="relative bg-gradient-to-br from-[#d4efe3] via-white to-[#FEF9C3] rounded-3xl p-10 md:p-16 text-center overflow-hidden">
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-white rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-sm">
+        <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#d4efe3] via-white to-[#FEF9C3] px-6 py-12 text-center ring-1 ring-black/5 md:rounded-[48px] md:p-16">
+          <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-white shadow-card ring-1 ring-black/5 md:h-20 md:w-20">
             <img
               alt="Logomir"
-              className="w-12 h-12 md:w-16 md:h-16 object-contain"
+              className="h-12 w-12 object-contain md:h-16 md:w-16"
+              decoding="async"
+              loading="lazy"
               src="/logo.png"
             />
           </div>
-          <p className="text-gray-500 text-md md:text-xl leading-relaxed whitespace-pre-line max-w-3xl mx-auto">
+          <p className="mx-auto max-w-3xl whitespace-pre-line text-lg leading-relaxed text-gray-600 text-pretty md:text-2xl">
             {t("landing.about.missionText")}
           </p>
         </div>
 
         {/* Main directions */}
         <div>
-          <div className="text-center mb-10">
-            <span className="inline-flex items-center gap-2 mb-4 text-xs font-semibold uppercase tracking-wider text-[#127546] bg-white px-3.5 py-1.5 rounded-full shadow-sm ring-1 ring-[#3cb96a]/25">
-              <span
-                aria-hidden="true"
-                className="w-1.5 h-1.5 rounded-full bg-[#22bb79]"
-              />
-              {t("landing.about.mainDirectionsEyebrow")}
-            </span>
-            <h2 className="text-3xl md:text-5xl font-bold mb-2">
-              {t("landing.about.mainDirectionsTitle")}
-            </h2>
-            <p className="text-sm md:text-xl font-medium text-gray-600 max-w-2xl mx-auto">
-              {t("landing.about.mainDirectionsSubtitle")}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6">
+          <SectionHeading
+            eyebrow={t("landing.about.mainDirectionsEyebrow")}
+            subtitle={t("landing.about.mainDirectionsSubtitle")}
+            title={t("landing.about.mainDirectionsTitle")}
+          />
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
             {mainDirections.map((d, i) => {
               const meta = MAIN_DIRECTIONS_META[i];
 
@@ -204,13 +219,20 @@ export function AboutSection() {
               return (
                 <div
                   key={d.value}
-                  className={`group relative flex flex-col overflow-hidden bg-white rounded-4xl p-7 md:p-9 shadow-sm shadow-black/5 ring-1 ring-black/5 transition-all duration-300 hover:shadow-xl motion-safe:hover:-translate-y-1.5 motion-reduce:transition-none ${meta.hover}`}
+                  // Plain concatenation: tailwind-merge would drop the custom
+                  // hover shadow in favour of the tinted shadow colour.
+                  className={`${CARD} ${CARD_HOVER} group relative flex flex-col overflow-hidden p-7 md:p-9 ${meta.hover}`}
                 >
                   <div
                     className={`pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${meta.glow}`}
                   />
                   <div
-                    className={`relative flex h-14 w-14 md:h-16 md:w-16 items-center justify-center rounded-2xl ring-1 ring-black/5 transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none ${meta.tile} ${meta.accent}`}
+                    className={cn(
+                      ICON_TILE,
+                      "relative h-14 w-14 transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-16 md:w-16",
+                      meta.tile,
+                      meta.accent,
+                    )}
                   >
                     <svg
                       aria-hidden="true"
@@ -225,10 +247,10 @@ export function AboutSection() {
                       {meta.icon}
                     </svg>
                   </div>
-                  <h3 className="relative mt-5 text-xl md:text-2xl font-bold text-gray-900 leading-snug">
+                  <h3 className="relative mt-5 text-xl font-bold leading-snug text-ink md:text-2xl">
                     {d.value}
                   </h3>
-                  <p className="relative mt-2 flex-1 text-gray-500 text-sm md:text-base leading-relaxed">
+                  <p className="relative mt-2 flex-1 text-[15px] leading-relaxed text-gray-500 md:text-base">
                     {d.label}
                   </p>
                   <div
@@ -242,46 +264,57 @@ export function AboutSection() {
 
         {/* Services */}
         <div>
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold mb-2 text-gray-700">
-              {t("landing.about.servicesTitle")}
-            </h2>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
+          <h2 className={cn(SUBHEADING, "mb-8 text-center md:mb-10")}>
+            {t("landing.about.servicesTitle")}
+          </h2>
+          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
             {services.map((s, i) => {
               const bg = TILE_BGS[i % TILE_BGS.length];
 
               return (
-                <div
+                <li
                   key={s}
-                  className={`${bg} rounded-2xl p-5 flex flex-col items-center text-center gap-3`}
+                  className={cn(
+                    bg,
+                    "flex flex-col items-center gap-3 rounded-3xl p-5 text-center ring-1 ring-black/5",
+                    CARD_HOVER,
+                  )}
                 >
                   <img
-                    alt={s}
-                    className="w-16 h-16 md:w-20 md:h-20 object-contain"
+                    alt=""
+                    aria-hidden="true"
+                    className="h-16 w-16 object-contain md:h-20 md:w-20"
+                    decoding="async"
+                    loading="lazy"
                     src={`/napravleniya/${i + 1}.svg`}
                   />
-                  <p className="font-bold text-sm md:text-md text-gray-800 leading-snug">
+                  <p className="text-sm font-bold leading-snug text-gray-800 md:text-base">
                     {s}
                   </p>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
 
         {/* Closing */}
-        <div className="text-center max-w-3xl mx-auto">
-          <div className="text-7xl md:text-8xl font-serif leading-none text-[#3cb96a]/40 select-none">
+        <figure className="mx-auto max-w-3xl text-center">
+          <div
+            aria-hidden="true"
+            className="select-none font-serif text-7xl leading-none text-[#3cb96a]/40 md:text-8xl"
+          >
             «
           </div>
-          <p className="text-xl md:text-2xl font-bold text-gray-800 leading-snug italic -mt-2">
+          <blockquote className="-mt-2 text-xl font-bold italic leading-snug text-gray-800 text-balance md:text-2xl">
             {t("landing.about.closingTag")}
-          </p>
-          <div className="text-7xl md:text-8xl font-serif leading-none text-[#3cb96a]/40 select-none mt-1">
+          </blockquote>
+          <div
+            aria-hidden="true"
+            className="mt-1 select-none font-serif text-7xl leading-none text-[#3cb96a]/40 md:text-8xl"
+          >
             »
           </div>
-        </div>
+        </figure>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+
 import {
   AppRoutes,
   getRouteAuth,
@@ -20,18 +21,26 @@ import {
 } from "@/shared/const/router";
 import { AppRoutesProps } from "@/shared/types/router";
 import { DefaultLayout } from "@/shared/layouts";
+import { RouteErrorBoundary } from "@/app/providers/ErrorBoundary";
 import { PageLoader } from "@/widgets/PageLoader";
 
 /** Оборачивает lazy-страницу в Suspense без DefaultLayout */
 const withSuspense = (element: React.ReactElement) => (
-  <Suspense fallback={<PageLoader />}>{element}</Suspense>
+  <RouteErrorBoundary embedded={false}>
+    <Suspense fallback={<PageLoader />}>{element}</Suspense>
+  </RouteErrorBoundary>
 );
 
 /** Оборачивает lazy-страницу в Suspense + DefaultLayout.
- *  Sidebar и layout рендерятся сразу, мигает только контент внутри. */
+ *  Sidebar и layout рендерятся сразу, мигает только контент внутри.
+ *  Ошибка страницы показывается внутри лейаута и сбрасывается при переходе. */
 const withLayout = (element: React.ReactElement) => (
   <DefaultLayout>
-    <Suspense fallback={<PageLoader />}>{element}</Suspense>
+    <RouteErrorBoundary>
+      <Suspense fallback={<PageLoader className="min-h-[60vh]" />}>
+        {element}
+      </Suspense>
+    </RouteErrorBoundary>
   </DefaultLayout>
 );
 

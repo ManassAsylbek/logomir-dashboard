@@ -1,11 +1,20 @@
 import { useState } from "react";
+import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
-import { Newspaper, ArrowRight } from "lucide-react";
+import { Newspaper, ArrowRight, CalendarDays } from "lucide-react";
+
+import { NewsDetailModal } from "./NewsDetailModal";
+import {
+  CARD,
+  CARD_HOVER,
+  FOCUS_RING,
+  INNER,
+  SECTION,
+  SectionHeading,
+} from "./landingUi";
 
 import { News } from "@/shared/api/news/types";
 import { useNews } from "@/shared/services/news/useNews";
-
-import { NewsDetailModal } from "./NewsDetailModal";
 
 const formatDate = (iso: string | null | undefined) =>
   iso
@@ -16,47 +25,55 @@ const formatDate = (iso: string | null | undefined) =>
       })
     : "";
 
-function NewsCard({
-  news,
-  onOpen,
-}: {
-  news: News;
-  onOpen: (n: News) => void;
-}) {
+function NewsCard({ news, onOpen }: { news: News; onOpen: (n: News) => void }) {
   const { t } = useTranslation();
 
   return (
     <button
+      className={cn(
+        CARD,
+        CARD_HOVER,
+        FOCUS_RING,
+        "group flex h-full flex-col overflow-hidden text-left",
+      )}
       type="button"
       onClick={() => onOpen(news)}
-      className="bg-white rounded-3xl shadow-sm overflow-hidden text-left flex flex-col h-full transition-transform hover:-translate-y-1"
     >
-      <div className="w-full aspect-[16/10] bg-gray-100 overflow-hidden flex items-center justify-center">
+      <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-gray-100">
         {news.image ? (
           <img
-            src={news.image}
             alt={news.name}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04] motion-reduce:transition-none"
+            decoding="async"
+            loading="lazy"
+            src={news.image}
           />
         ) : (
-          <Newspaper size={48} className="text-gray-300" />
+          <Newspaper aria-hidden="true" className="text-gray-300" size={48} />
         )}
       </div>
-      <div className="p-5 flex flex-col gap-2 flex-1">
-        <div className="text-xs text-gray-400">
-          {formatDate(news.created_at)}
-        </div>
-        <h3 className="font-bold text-gray-900 leading-snug line-clamp-2">
+      <div className="flex flex-1 flex-col gap-2 p-5 md:p-6">
+        {news.created_at && (
+          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-500">
+            <CalendarDays aria-hidden="true" size={14} />
+            {formatDate(news.created_at)}
+          </div>
+        )}
+        <h3 className="line-clamp-2 text-lg font-bold leading-snug text-ink">
           {news.name}
         </h3>
         {news.decription && (
-          <p className="text-sm text-gray-500 leading-snug line-clamp-3">
+          <p className="line-clamp-3 text-sm leading-relaxed text-gray-500">
             {news.decription}
           </p>
         )}
-        <span className="mt-auto pt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#3cb96a]">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-[#15803d]">
           {t("landing.news.readMore")}
-          <ArrowRight size={14} />
+          <ArrowRight
+            aria-hidden="true"
+            className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5"
+            size={16}
+          />
         </span>
       </div>
     </button>
@@ -67,7 +84,7 @@ export function NewsSection() {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<News | null>(null);
 
-  const { data, isLoading, isError } = useNews(1);
+  const { data, isLoading, isError } = useNews(1, { isPublic: true });
   const items = data?.results ?? [];
 
   // Render nothing when there is no data and the request failed —
@@ -77,26 +94,29 @@ export function NewsSection() {
   }
 
   return (
-    <section id="news" className="p-7 md:p-16 max-w-6xl mx-auto">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-5xl font-bold mb-2">
-            {t("landing.news.title")}
-          </h2>
-          <p className="text-sm md:text-2xl font-medium text-gray-500">
-            {t("landing.news.subtitle")}
-          </p>
-        </div>
+    <section className={cn(SECTION, "scroll-mt-24")} id="news">
+      <div className={INNER}>
+        <SectionHeading
+          eyebrow={t("landing.nav.news")}
+          subtitle={t("landing.news.subtitle")}
+          title={t("landing.news.title")}
+        />
 
         {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div
+            aria-busy="true"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3"
+          >
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="bg-white rounded-3xl shadow-sm overflow-hidden animate-pulse"
+                className={cn(
+                  CARD,
+                  "overflow-hidden motion-safe:animate-pulse",
+                )}
               >
                 <div className="w-full aspect-[16/10] bg-gray-100" />
-                <div className="p-5 space-y-3">
+                <div className="p-5 space-y-3 md:p-6">
                   <div className="h-3 bg-gray-100 rounded w-1/3" />
                   <div className="h-4 bg-gray-200 rounded w-3/4" />
                   <div className="h-3 bg-gray-100 rounded w-full" />
@@ -106,7 +126,7 @@ export function NewsSection() {
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-3">
             {items.slice(0, 6).map((news) => (
               <NewsCard key={news.id} news={news} onOpen={setSelected} />
             ))}

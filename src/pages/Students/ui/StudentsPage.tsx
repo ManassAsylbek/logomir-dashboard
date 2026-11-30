@@ -1,156 +1,258 @@
-import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { User } from "@heroui/user";
-import { Spinner } from "@heroui/spinner";
-import { Search } from "lucide-react";
-import { Link } from "react-router-dom";
-import { useState } from "react";
-import { useStudents } from "@/shared/services/students/useStudents";
+import { cn } from "@heroui/theme";
+import { CalendarPlus, ChevronRight, UserPlus, Users } from "lucide-react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { Student } from "@/shared/api/students/types";
+import { Link, useNavigate } from "react-router-dom";
+
 import EnrollStudentModal from "./EnrollStudentModal";
+
+import { normalizeGender, type Student } from "@/shared/api/students/types";
+import {
+  getRouteClientBooking,
+  getRouteStudentProfile,
+} from "@/shared/const/router";
+import { displayPhone } from "@/shared/lib/phone";
+import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
+import { useStudents } from "@/shared/services/students/useStudents";
+import {
+  AccentIcon,
+  Btn,
+  DataTable,
+  MobileCard,
+  MobileList,
+  Panel,
+  SearchInput,
+  Td,
+  Th,
+  Toolbar,
+  TR,
+} from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pager } from "@/shared/ui/Pager";
+import { QueryState } from "@/shared/ui/QueryState";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+
+/** Name substring, or 3+ digits anywhere in the phone/login. */
+const matches = (s: Student, q: string) => {
+  const digits = q.replace(/\D/g, "");
+
+  return [s.full_name, s.username, s.phone_number]
+    .filter(Boolean)
+    .some(
+      (v) =>
+        v.toLowerCase().includes(q) ||
+        (digits.length >= 3 && v.replace(/\D/g, "").includes(digits)),
+    );
+};
 
 export default function StudentsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [enrollStudent, setEnrollStudent] = useState<Student | null>(null);
-  const { data, isLoading, isError } = useStudents(1);
+  const search = useDebouncedValue(searchQuery.trim());
 
-  const filteredStudents = data?.results?.filter((s) =>
-    s.full_name?.toLowerCase().includes(searchQuery.toLowerCase()),
+  const { data, isLoading, isError, isFetching, refetch } = useStudents(
+    page,
+    search || undefined,
   );
+
+  // Also filter locally, in case the backend ignores `search`.
+  const students = useMemo(() => {
+    const list = data?.results ?? [];
+    const q = search.toLowerCase();
+
+    return q ? list.filter((s) => matches(s, q)) : list;
+  }, [data, search]);
+
+  /** Values shared by the table row (md+) and the phone card. */
+  const toRow = (student: Student) => {
+    const profileHref = getRouteStudentProfile(String(student.id));
+    const gender = normalizeGender(student.gender);
+
+    return {
+      student,
+      profileHref,
+      name: student.full_name || student.username,
+      phone: displayPhone(student.phone_number || student.username) || "—",
+      age: student.age ? `${student.age} ${t("students.years")}` : "—",
+      gender:
+        gender === "Male"
+          ? t("students.male")
+          : gender === "Female"
+            ? t("students.female")
+            : "—",
+      actions: (
+        <>
+          <Btn
+            size="sm"
+            startContent={<CalendarPlus size={14} />}
+            tone="outline"
+            onPress={() => setEnrollStudent(student)}
+          >
+            {t("students.enroll")}
+          </Btn>
+          <Btn
+            as={Link}
+            endContent={<ChevronRight size={14} />}
+            size="sm"
+            tone="soft"
+            {...{ to: profileHref, state: { student } }}
+          >
+            {t("students.open")}
+          </Btn>
+        </>
+      ),
+    };
+  };
+  const rows = students.map(toRow);
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Filters */}
-      <div className="flex items-center justify-between gap-4">
-        <Input
-          placeholder={t("students.search")}
-          startContent={<Search className="text-default-400" size={20} />}
-          className="max-w-4xl"
-          classNames={{ inputWrapper: "bg-white" }}
-          variant="bordered"
-          size="lg"
-          radius="full"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
+      <PageHeader
+        actions={
+          <Btn
+            as={Link}
+            endContent={
+              <AccentIcon>
+                <UserPlus size={15} />
+              </AccentIcon>
+            }
+            tone="dark"
+            // Btn is typed as a button; `as={Link}` forwards `to`.
+            {...{ to: getRouteClientBooking() }}
+          >
+            {t("nav.clientBooking")}
+          </Btn>
+        }
+        subtitle={
+          typeof data?.count === "number"
+            ? t("common.totalItems", { count: data.count })
+            : undefined
+        }
+        title={t("students.title")}
+      />
 
-      {/* Students Table */}
-      <Card className="p-4" radius="lg">
-        <CardHeader>
-          <h3 className="text-3xl font-medium">Ученики</h3>
-        </CardHeader>
-        <CardBody>
-          {isLoading ? (
-            <div className="flex justify-center items-center py-20">
-              <Spinner size="lg" />
-            </div>
-          ) : isError ? (
-            <div className="py-8 text-center text-danger-500">
-              {t("students.loadError")}
-            </div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-y">
-                    <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                      {t("students.name")}
-                    </th>
-                    <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                      {t("students.age")}
-                    </th>
-                    <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                      {t("students.phone")}
-                    </th>
-                    <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                      {t("students.gender")}
-                    </th>
-                    <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                      {t("students.status")}
-                    </th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredStudents && filteredStudents.length > 0 ? (
-                    filteredStudents.map((student) => (
-                      <tr
-                        key={student.id}
-                        className="border-b border-default-200 hover:bg-default-50"
-                      >
-                        <td className="py-3 px-4">
-                          <User
-                            name={student.full_name}
-                            // description={student.username}
-                            avatarProps={{
-                              src: student.avatar ?? undefined,
-                              size: "sm",
-                            }}
-                          />
-                        </td>
-                        <td className="py-3 px-4 text-sm">
-                          {student.age} {t("students.years")}
-                        </td>
-                        <td className="py-3 px-4 text-sm">
-                          {student.phone_number || "—"}
-                        </td>
-                        <td className="py-3 px-4 text-sm">
-                          {student.gender === "Male"
-                            ? t("students.male")
-                            : t("students.female")}
-                        </td>
-                        <td className="py-3 px-4">
-                          <span className="text-xs px-2 py-1 bg-success-100 text-success-700 rounded">
-                            {t("students.active")}
-                          </span>
-                        </td>
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              size="sm"
-                              variant="bordered"
-                              onPress={() => setEnrollStudent(student)}
-                            >
-                              {t("students.enroll")}
-                            </Button>
-                            <Button
-                              as={Link}
-                              to={`/students/${student.id}`}
-                              size="sm"
-                              color="success"
-                              variant="flat"
-                            >
-                              {t("students.open")}
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  ) : (
-                    <tr>
-                      <td
-                        colSpan={6}
-                        className="py-8 text-center text-gray-500"
-                      >
-                        {t("students.notFound")}
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </CardBody>
-      </Card>
+      <Toolbar>
+        <SearchInput
+          aria-label={t("students.searchPlaceholder")}
+          className="lg:max-w-sm"
+          placeholder={t("students.searchPlaceholder")}
+          value={searchQuery}
+          onClear={() => setSearchQuery("")}
+          onValueChange={(v) => {
+            setSearchQuery(v);
+            setPage(1);
+          }}
+        />
+      </Toolbar>
+
+      <Panel flush>
+        <QueryState
+          emptyIcon={<Users size={22} />}
+          emptyTitle={t("students.notFound")}
+          isEmpty={students.length === 0}
+          isError={isError}
+          isLoading={isLoading}
+          onRetry={() => refetch()}
+        >
+          <DataTable
+            className={cn(
+              "hidden transition-opacity md:block",
+              isFetching && "opacity-60",
+            )}
+            minWidth={680}
+          >
+            <thead>
+              <tr>
+                <Th>{t("students.name")}</Th>
+                <Th>{t("students.phone")}</Th>
+                <Th>{t("students.age")}</Th>
+                <Th>{t("students.gender")}</Th>
+                <Th>
+                  <span className="sr-only">{t("students.open")}</span>
+                </Th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.student.id} className={TR}>
+                  <Td>
+                    <Link
+                      className="group flex min-w-0 items-center gap-3"
+                      state={{ student: row.student }}
+                      to={row.profileHref}
+                    >
+                      <UserAvatar
+                        name={row.student.full_name}
+                        size="sm"
+                        src={row.student.avatar}
+                      />
+                      <span className="truncate font-medium text-ink transition-colors group-hover:text-brand-700">
+                        {row.name}
+                      </span>
+                    </Link>
+                  </Td>
+                  <Td className="whitespace-nowrap tabular-nums">
+                    {row.phone}
+                  </Td>
+                  <Td className="whitespace-nowrap tabular-nums">{row.age}</Td>
+                  <Td>{row.gender}</Td>
+                  <Td>
+                    <div className="flex justify-end gap-2">{row.actions}</div>
+                  </Td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+
+          <MobileList
+            className={cn(
+              "transition-opacity md:hidden",
+              isFetching && "opacity-60",
+            )}
+          >
+            {rows.map((row) => (
+              <MobileCard
+                key={row.student.id}
+                actions={row.actions}
+                leading={
+                  <UserAvatar
+                    name={row.student.full_name}
+                    size="md"
+                    src={row.student.avatar}
+                  />
+                }
+                meta={[
+                  { label: t("students.age"), value: row.age },
+                  { label: t("students.gender"), value: row.gender },
+                ]}
+                subtitle={<span className="tabular-nums">{row.phone}</span>}
+                title={row.name}
+                onPress={() =>
+                  navigate(row.profileHref, { state: { student: row.student } })
+                }
+              />
+            ))}
+          </MobileList>
+        </QueryState>
+      </Panel>
+
+      <Pager
+        hasNext={Boolean(data?.next)}
+        hasPrev={Boolean(data?.previous)}
+        isFetching={isFetching}
+        page={page}
+        pageItems={data?.results?.length}
+        total={data?.count}
+        onPageChange={setPage}
+      />
 
       <EnrollStudentModal
         isOpen={enrollStudent !== null}
-        onClose={() => setEnrollStudent(null)}
         student={enrollStudent}
+        onClose={() => setEnrollStudent(null)}
       />
     </div>
   );

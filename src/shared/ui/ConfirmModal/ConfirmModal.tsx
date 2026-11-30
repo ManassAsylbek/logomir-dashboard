@@ -1,12 +1,11 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
-import { AlertTriangle } from "lucide-react";
+import type { BtnTone, Tone } from "@/shared/ui/kit";
+
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { AppModal, Btn } from "@/shared/ui/kit";
+
+type ConfirmType = "danger" | "warning" | "info" | "success";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -17,88 +16,58 @@ interface ConfirmModalProps {
   confirmText?: string;
   cancelText?: string;
   isLoading?: boolean;
-  type?: "danger" | "warning" | "info" | "success";
+  type?: ConfirmType;
 }
 
+/** Icon, tile tint and confirm-button tone per confirmation type. */
+const LOOK: Record<
+  ConfirmType,
+  { icon: typeof AlertTriangle; tone: Tone; button: BtnTone }
+> = {
+  danger: { icon: AlertTriangle, tone: "rose", button: "danger" },
+  warning: { icon: AlertTriangle, tone: "amber", button: "dark" },
+  info: { icon: Info, tone: "sky", button: "dark" },
+  success: { icon: CheckCircle2, tone: "brand", button: "brand" },
+};
+
+/** Yes/no dialog in the shared AppModal look. Props API is used app-wide. */
 export function ConfirmModal({
   isOpen,
   onClose,
   onConfirm,
-  title = "Подтверждение действия",
-  message = "Вы уверены, что хотите выполнить это действие?",
-  confirmText = "Подтвердить",
-  cancelText = "Отмена",
+  title,
+  message,
+  confirmText,
+  cancelText,
   isLoading = false,
   type = "danger",
 }: ConfirmModalProps) {
-  const handleConfirm = () => {
-    onConfirm();
-  };
-
-  const getIconColor = () => {
-    switch (type) {
-      case "danger":
-        return "text-danger";
-      case "warning":
-        return "text-warning";
-      case "info":
-        return "text-primary";
-      case "success":
-        return "text-success";
-      default:
-        return "text-danger";
-    }
-  };
-
-  const getButtonColor = () => {
-    switch (type) {
-      case "danger":
-        return "bg-danger";
-      case "warning":
-        return "bg-warning";
-      case "info":
-        return "bg-primary";
-      case "success":
-        return "bg-success";
-      default:
-        return "bg-danger";
-    }
-  };
+  const { t } = useTranslation();
+  const look = LOOK[type] ?? LOOK.danger;
+  const Icon = look.icon;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="md">
-      <ModalContent>
-        {(onClose) => (
-          <>
-            <ModalHeader className="flex flex-col gap-1">{title}</ModalHeader>
-            <ModalBody>
-              <div className="flex items-start gap-3">
-                <div className={`mt-1 ${getIconColor()}`}>
-                  <AlertTriangle size={24} />
-                </div>
-                <p className="text-gray-700">{message}</p>
-              </div>
-            </ModalBody>
-            <ModalFooter>
-              <Button
-                variant="light"
-                onPress={onClose}
-                disabled={isLoading}
-                className="rounded-full"
-              >
-                {cancelText}
-              </Button>
-              <Button
-                className={`${getButtonColor()} text-white rounded-full`}
-                onPress={handleConfirm}
-                isLoading={isLoading}
-              >
-                {confirmText}
-              </Button>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+    <AppModal
+      footer={
+        <>
+          <Btn isDisabled={isLoading} tone="ghost" onPress={onClose}>
+            {cancelText ?? t("common.cancel")}
+          </Btn>
+          <Btn isLoading={isLoading} tone={look.button} onPress={onConfirm}>
+            {confirmText ?? t("common.confirm")}
+          </Btn>
+        </>
+      }
+      icon={<Icon size={20} />}
+      iconTone={look.tone}
+      isOpen={isOpen}
+      size="md"
+      title={title ?? t("common.confirmTitle")}
+      onClose={onClose}
+    >
+      <p className="text-sm leading-relaxed text-gray-600">
+        {message ?? t("common.confirmMessage")}
+      </p>
+    </AppModal>
   );
 }

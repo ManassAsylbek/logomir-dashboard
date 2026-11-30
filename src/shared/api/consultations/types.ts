@@ -65,6 +65,8 @@ export interface UpdateConsultationRequest {
   status?: ConsultationStatus;
   specialist?: number | null;
   scheduled_datetime?: string | null;
+  /** Updated backend: books this slot (specialist/time are taken from it). */
+  time_slot?: number;
   note?: string;
 }
 

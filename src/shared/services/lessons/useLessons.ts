@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { getLessons } from "../../api/lessons/getLessons";
 import { LessonsListParams } from "../../api/lessons/types";
@@ -10,6 +10,7 @@ export const useLessons = (params: LessonsListParams | number = {}) => {
 
   return useQuery({
     queryKey: [KEYS_LESSONS.lessons, normalized],
+    placeholderData: keepPreviousData,
     queryFn: async () => {
       const response = await getLessons(normalized);
 

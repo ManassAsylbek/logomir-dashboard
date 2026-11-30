@@ -1,32 +1,69 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Input } from "@heroui/input";
-import { Button } from "@heroui/button";
-import { ArrowRight, Search, Trash2, Edit } from "lucide-react";
-import { useState } from "react";
-import CreateTherapistModal from "./CreateTherapistModal";
-import { ConfirmModal } from "@/shared/ui/ConfirmModal";
-import { useSpecialists } from "@/shared/services/specialists/useSpecialists";
-import { useDeleteSpecialist } from "@/shared/services/specialists/useDeleteSpecialist";
-import { Spinner } from "@heroui/spinner";
+import type { Specialist } from "@/shared/api/specialists/types";
+
 import {
   Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
   DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
 } from "@heroui/dropdown";
+import {
+  MoreVertical,
+  Pencil,
+  Phone,
+  Plus,
+  Star,
+  Trash2,
+  Users,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import CreateTherapistModal from "./CreateTherapistModal";
+
+import { useDeleteSpecialist } from "@/shared/services/specialists/useDeleteSpecialist";
+import { useSpecialists } from "@/shared/services/specialists/useSpecialists";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+import {
+  Btn,
+  DataTable,
+  MobileCard,
+  MobileList,
+  Panel,
+  SearchInput,
+  StatusBadge,
+  Td,
+  Th,
+  Toolbar,
+  TR,
+} from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pager } from "@/shared/ui/Pager";
+import { QueryState } from "@/shared/ui/QueryState";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+
+const fullNameOf = (s: Specialist) =>
+  `${s.name || ""} ${s.last_name || ""}`.trim();
 
 export default function TherapistsPage() {
   const { t } = useTranslation();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [therapistToEdit, setTherapistToEdit] = useState<Specialist | null>(
+    null,
+  );
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [therapistToDelete, setTherapistToDelete] = useState<number | null>(
     null,
   );
   const [searchQuery, setSearchQuery] = useState("");
-  const [page] = useState(1);
+  const [page, setPage] = useState(1);
 
-  const { data: specialistsData, isLoading } = useSpecialists(page);
+  const {
+    data: specialistsData,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useSpecialists(page);
   const { mutate: deleteSpecialist, isPending: isDeleting } =
     useDeleteSpecialist();
 
@@ -37,190 +74,239 @@ export default function TherapistsPage() {
 
   const handleConfirmDelete = () => {
     if (therapistToDelete) {
-      deleteSpecialist(therapistToDelete);
-      setTherapistToDelete(null);
+      deleteSpecialist(therapistToDelete, {
+        onSuccess: () => {
+          setIsConfirmDeleteOpen(false);
+          setTherapistToDelete(null);
+          if (page > 1 && (specialistsData?.results?.length ?? 0) <= 1)
+            setPage(page - 1);
+        },
+      });
     }
   };
 
   const filteredSpecialists = specialistsData?.results?.filter((specialist) => {
     const fullName =
       `${specialist.name || ""} ${specialist.last_name || ""}`.toLowerCase();
+
     return fullName.includes(searchQuery.toLowerCase());
+  });
+
+  const handleEdit = (specialist: Specialist) => {
+    setTherapistToEdit(specialist);
+    setIsModalOpen(true);
+  };
+
+  // Shared by the table row (md+) and the phone card.
+  const rows = (filteredSpecialists ?? []).map((specialist) => {
+    const phone = specialist.phone_number ? (
+      <a
+        className="inline-flex items-center gap-1.5 tabular-nums transition-colors hover:text-brand-700"
+        href={`tel:${specialist.phone_number.replace(/\s/g, "")}`}
+      >
+        <Phone className="shrink-0 text-gray-400" size={14} />
+        {specialist.phone_number}
+      </a>
+    ) : null;
+    const rating = specialist.raiting ? (
+      <StatusBadge className="tabular-nums" dot={false} tone="amber">
+        <Star className="fill-current" size={12} />
+        {specialist.raiting}
+      </StatusBadge>
+    ) : null;
+
+    return { specialist, fullName: fullNameOf(specialist), phone, rating };
   });
 
   return (
     <>
       <div className="flex flex-col gap-6">
-        {/* Filters */}
-        <div className="flex items-center justify-between gap-4">
-          <Input
+        <PageHeader
+          actions={
+            <Btn
+              startContent={<Plus size={18} />}
+              tone="dark"
+              onPress={() => setIsModalOpen(true)}
+            >
+              {t("therapists.createNew")}
+            </Btn>
+          }
+          subtitle={t("therapists.subtitle")}
+          title={t("therapists.title")}
+        />
+
+        <Toolbar>
+          <SearchInput
             placeholder={t("therapists.search")}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            startContent={<Search className="text-default-400" size={20} />}
-            className="max-w-4xl"
-            classNames={{ inputWrapper: "bg-white" }}
-            variant="bordered"
-            size="lg"
-            radius="full"
+            onValueChange={setSearchQuery}
           />
-          <Button
-            radius="full"
-            size="lg"
-            className="bg-[#2d2d2d] text-white w-fit pr-2"
-            endContent={
-              <div className=" right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-gray-800" />
-              </div>
-            }
-            onPress={() => setIsModalOpen(true)}
-          >
-            {t("therapists.createNew")}
-          </Button>
-        </div>
+        </Toolbar>
 
-        {/* Therapists Table */}
-        <Card className="p-4" radius="lg">
-          <CardHeader>
-            <h3 className="text-3xl font-medium">{t("therapists.title")}</h3>
-          </CardHeader>
-          <CardBody>
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <Spinner size="lg" />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-y">
-                      <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                        {t("therapists.fullName")}
-                      </th>
-                      <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                        {t("therapists.phone")}
-                      </th>
-                      <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                        {t("therapists.description")}
-                      </th>
-                      <th className="text-left py-2 px-4 text-sm font-medium text-gray-600">
-                        {t("therapists.rating")}
-                      </th>
-                      <th className="text-left py-2 px-4 text-sm font-medium text-gray-600"></th>
+        <Panel flush>
+          <QueryState
+            emptyIcon={<Users size={22} />}
+            emptyText={!searchQuery ? t("therapists.emptyText") : undefined}
+            emptyTitle={t("therapists.notFound")}
+            isEmpty={!filteredSpecialists || filteredSpecialists.length === 0}
+            isError={isError}
+            isLoading={isLoading}
+            onRetry={() => refetch()}
+          >
+            <div className="hidden md:block">
+              <DataTable minWidth={560}>
+                <thead>
+                  <tr>
+                    <Th>{t("therapists.fullName")}</Th>
+                    <Th className="whitespace-nowrap">
+                      {t("therapists.phone")}
+                    </Th>
+                    <Th className="hidden xl:table-cell">
+                      {t("therapists.description")}
+                    </Th>
+                    <Th className="whitespace-nowrap">
+                      {t("therapists.rating")}
+                    </Th>
+                    <Th className="w-px">
+                      <span className="sr-only">{t("therapists.actions")}</span>
+                    </Th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ specialist, fullName, phone, rating }) => (
+                    <tr key={specialist.id} className={TR}>
+                      <Td className="w-full max-w-0">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <UserAvatar
+                            name={fullName}
+                            size="sm"
+                            src={specialist.image}
+                          />
+                          <span
+                            className="truncate font-medium text-ink"
+                            title={fullName || undefined}
+                          >
+                            {fullName || "—"}
+                          </span>
+                        </div>
+                      </Td>
+                      <Td className="whitespace-nowrap">{phone ?? "—"}</Td>
+                      <Td className="hidden xl:table-cell">
+                        <p className="line-clamp-2 w-72 text-gray-500">
+                          {specialist.description || "—"}
+                        </p>
+                      </Td>
+                      <Td>
+                        {rating ?? <span className="text-gray-400">—</span>}
+                      </Td>
+                      <Td className="text-right">
+                        <Dropdown placement="bottom-end">
+                          <DropdownTrigger>
+                            <Btn
+                              isIconOnly
+                              aria-label={t("therapists.actions")}
+                              size="sm"
+                              tone="ghost"
+                            >
+                              <MoreVertical size={16} />
+                            </Btn>
+                          </DropdownTrigger>
+                          <DropdownMenu aria-label={t("therapists.actions")}>
+                            <DropdownItem
+                              key="edit"
+                              startContent={<Pencil size={16} />}
+                              onPress={() => handleEdit(specialist)}
+                            >
+                              {t("therapists.edit")}
+                            </DropdownItem>
+                            <DropdownItem
+                              key="delete"
+                              className="text-danger"
+                              color="danger"
+                              startContent={<Trash2 size={16} />}
+                              onPress={() => handleDeleteClick(specialist.id)}
+                            >
+                              {t("therapists.delete")}
+                            </DropdownItem>
+                          </DropdownMenu>
+                        </Dropdown>
+                      </Td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {filteredSpecialists && filteredSpecialists.length > 0 ? (
-                      filteredSpecialists.map((specialist) => (
-                        <tr
-                          key={specialist.id}
-                          className="border-b border-default-200 hover:bg-default-50"
-                        >
-                          <td className="py-3 px-4 text-sm">
-                            {specialist.name || ""} {specialist.last_name || ""}
-                          </td>
-                          <td className="py-3 px-4 text-sm">
-                            {specialist.phone_number || "—"}
-                          </td>
-                          <td className="py-3 px-4 text-sm max-w-xs truncate">
-                            {specialist.description || "—"}
-                          </td>
-                          <td className="py-3 px-4 text-sm">
-                            {specialist.raiting || "—"}
-                          </td>
-                          <td className="py-3 px-4 relative">
-                            <Dropdown>
-                              <DropdownTrigger>
-                                <button className="p-1 hover:bg-gray-200 rounded">
-                                  <svg
-                                    width="4"
-                                    height="16"
-                                    viewBox="0 0 4 16"
-                                    fill="none"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                  >
-                                    <circle
-                                      cx="2"
-                                      cy="2"
-                                      r="2"
-                                      fill="#6B7280"
-                                    />
-                                    <circle
-                                      cx="2"
-                                      cy="8"
-                                      r="2"
-                                      fill="#6B7280"
-                                    />
-                                    <circle
-                                      cx="2"
-                                      cy="14"
-                                      r="2"
-                                      fill="#6B7280"
-                                    />
-                                  </svg>
-                                </button>
-                              </DropdownTrigger>
-                              <DropdownMenu
-                                aria-label={t("therapists.actions")}
-                              >
-                                <DropdownItem
-                                  key="edit"
-                                  startContent={<Edit size={16} />}
-                                >
-                                  {t("therapists.edit")}
-                                </DropdownItem>
-                                <DropdownItem
-                                  key="delete"
-                                  className="text-danger"
-                                  color="danger"
-                                  startContent={<Trash2 size={16} />}
-                                  onPress={() =>
-                                    handleDeleteClick(specialist.id)
-                                  }
-                                >
-                                  {t("therapists.delete")}
-                                </DropdownItem>
-                              </DropdownMenu>
-                            </Dropdown>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="py-8 text-center text-gray-500"
-                        >
-                          {t("therapists.notFound")}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardBody>
-        </Card>
+                  ))}
+                </tbody>
+              </DataTable>
+            </div>
+
+            <MobileList className="md:hidden">
+              {rows.map(({ specialist, fullName, phone, rating }) => (
+                <MobileCard
+                  key={specialist.id}
+                  actions={
+                    <>
+                      <Btn
+                        size="sm"
+                        startContent={<Pencil size={14} />}
+                        tone="outline"
+                        onPress={() => handleEdit(specialist)}
+                      >
+                        {t("therapists.edit")}
+                      </Btn>
+                      <Btn
+                        size="sm"
+                        startContent={<Trash2 size={14} />}
+                        tone="danger"
+                        onPress={() => handleDeleteClick(specialist.id)}
+                      >
+                        {t("therapists.delete")}
+                      </Btn>
+                    </>
+                  }
+                  badge={rating}
+                  leading={
+                    <UserAvatar name={fullName} src={specialist.image} />
+                  }
+                  meta={[{ label: t("therapists.phone"), value: phone ?? "—" }]}
+                  subtitle={specialist.description || undefined}
+                  title={fullName || "—"}
+                />
+              ))}
+            </MobileList>
+          </QueryState>
+        </Panel>
+
+        <Pager
+          hasNext={Boolean(specialistsData?.next)}
+          hasPrev={Boolean(specialistsData?.previous)}
+          isFetching={isFetching}
+          page={page}
+          pageItems={specialistsData?.results?.length}
+          total={specialistsData?.count}
+          onPageChange={setPage}
+        />
       </div>
 
       <CreateTherapistModal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        specialist={therapistToEdit}
+        onClose={() => {
+          setIsModalOpen(false);
+          setTherapistToEdit(null);
+        }}
       />
 
       <ConfirmModal
+        cancelText={t("therapists.cancel")}
+        confirmText={t("therapists.deleteConfirm")}
+        isLoading={isDeleting}
         isOpen={isConfirmDeleteOpen}
+        message={t("therapists.deleteMessage")}
+        title={t("therapists.deleteTitle")}
+        type="danger"
         onClose={() => {
           setIsConfirmDeleteOpen(false);
           setTherapistToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title={t("therapists.deleteTitle")}
-        message={t("therapists.deleteMessage")}
-        confirmText={t("therapists.deleteConfirm")}
-        cancelText={t("therapists.cancel")}
-        isLoading={isDeleting}
-        type="danger"
       />
     </>
   );

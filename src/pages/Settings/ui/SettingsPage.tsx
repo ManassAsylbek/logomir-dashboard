@@ -1,269 +1,285 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
+import type { ReactNode } from "react";
+import type { Tone } from "@/shared/ui/kit";
+
 import { Input } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
-import { User } from "@heroui/user";
-import { Button } from "@heroui/button";
+import { Spinner } from "@heroui/spinner";
+import { CalendarCheck, Check, Globe, UserRound } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+
+import { getStaffRoleLabelKey } from "@/shared/lib/session";
+
 import { useUser } from "@/shared/services/user/useUser";
 import { useUpdateProfile } from "@/shared/services/user/useUpdateProfile";
 import { useStartGoogleOauth } from "@/shared/services/google/useStartGoogleOauth";
-import { useState } from "react";
-import { Spinner } from "@heroui/spinner";
-import { useTranslation } from "react-i18next";
-import i18n from "@/shared/config/i18n";
+import { useGoogleStatus } from "@/shared/services/google/useGoogleStatus";
 import {
   PHONE_COUNTRY_CODE,
+  displayPhone,
   isValidPhone,
   normalizePhone,
 } from "@/shared/lib/phone";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+import {
+  AccentIcon,
+  Btn,
+  IconTile,
+  Segmented,
+  SURFACE,
+  StatusBadge,
+} from "@/shared/ui/kit";
+
+const LANGUAGES = [
+  { key: "ru", label: "Русский" },
+  { key: "kg", label: "Кыргызча" },
+] as const;
+
+type LangKey = (typeof LANGUAGES)[number]["key"];
+
+const FIELD_CLASSES = {
+  label: "text-sm font-medium text-gray-700",
+  inputWrapper:
+    "bg-white border-black/10 data-[hover=true]:border-black/20 group-data-[focus=true]:border-brand-500",
+};
+
+/**
+ * Settings row: title + description on the left (wraps freely, unlike the
+ * Panel header which truncates), controls on the right; stacks on phones.
+ */
+function Section({
+  icon,
+  tone = "gray",
+  title,
+  description,
+  children,
+}: {
+  icon: ReactNode;
+  tone?: Tone;
+  title: string;
+  description?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={`${SURFACE} grid gap-5 p-5 md:grid-cols-[260px_1fr] md:gap-8 md:p-6`}
+    >
+      <div className="flex items-start gap-3">
+        <IconTile size="sm" tone={tone}>
+          {icon}
+        </IconTile>
+        <div className="min-w-0">
+          <h2 className="text-[15px] font-semibold text-ink">{title}</h2>
+          {description && (
+            <p className="mt-1 text-[13px] leading-relaxed text-gray-500">
+              {description}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
 
 const SettingsPage = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { data: user, isLoading } = useUser();
   const { mutate: updateProfile, isPending } = useUpdateProfile();
   const { mutate: startGoogle, isPending: isGooglePending } =
     useStartGoogleOauth();
+  const { data: googleStatus } = useGoogleStatus();
 
-  const [formData, setFormData] = useState({
-    full_name: user?.full_name || "",
-    phone_number: normalizePhone(user?.phone_number || ""),
-    email: user?.username || "",
-    whatsapp: normalizePhone(user?.phone_number || ""),
-    telegram: "",
-  });
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState(PHONE_COUNTRY_CODE);
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
-  const handleSubmit = () => {
-    if (!isValidPhone(formData.phone_number)) {
-      alert("Введите телефон в формате +996 XXX XXX XXX");
+  // Keep the form in sync with the loaded profile (the old version captured
+  // `user` once on first render and could save stale/empty values).
+  useEffect(() => {
+    if (!user) return;
+    setFullName(user.full_name ?? "");
+    setPhone(normalizePhone(user.phone_number ?? ""));
+  }, [user]);
+
+  const isDirty =
+    !!user &&
+    (fullName.trim() !== (user.full_name ?? "") ||
+      phone !== normalizePhone(user.phone_number ?? ""));
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (fullName.trim().length < 2) {
+      toast.error(t("settings.nameTooShort"));
 
       return;
     }
-    updateProfile({
-      full_name: formData.full_name,
-      phone_number: formData.phone_number,
-    });
-  };
+    if (!isValidPhone(phone)) {
+      setPhoneError(t("settings.phoneInvalid"));
 
-  const languages = [
-    { key: "ru", label: "Русский" },
-    { key: "kg", label: "Кыргызча" },
-  ];
+      return;
+    }
+    setPhoneError(null);
+    updateProfile({ full_name: fullName.trim(), phone_number: phone });
+  };
 
   if (isLoading) {
     return (
-      <div className="flex justify-center items-center h-96">
-        <Spinner size="lg" />
+      <div className="flex h-96 items-center justify-center">
+        <Spinner color="primary" size="lg" />
       </div>
     );
   }
 
+  const displayName = user?.full_name || user?.username || "";
+
   return (
-    <div className="space-y-6">
-      {/* Profile Section */}
-      <Card className="bg-[#3d3d3d] border-none">
-        <CardHeader className="pb-0">
-          <h3 className="text-sm text-gray-400">{t("settings.profile")}</h3>
-        </CardHeader>
-        <CardBody>
-          <div className="flex items-center justify-between">
-            <User
-              name={user?.full_name || user?.username || "User"}
-              description={user?.username || ""}
-              avatarProps={{
-                src:
-                  user?.avatar ||
-                  "https://i.pravatar.cc/150?u=a042581f4e29026024d",
-                size: "lg",
-              }}
-              classNames={{
-                name: "text-white text-xl font-medium",
-                description: "text-gray-400",
+    <div className="flex max-w-4xl flex-col gap-6">
+      <PageHeader
+        subtitle={t("settings.subtitle")}
+        title={t("settings.title")}
+      />
+
+      {/* Profile summary */}
+      <section
+        className={`${SURFACE} relative flex items-center gap-4 overflow-hidden p-5 md:p-6`}
+      >
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-brand-50 to-transparent"
+        />
+        <UserAvatar
+          className="relative ring-4 ring-brand-50"
+          name={displayName}
+          size="lg"
+          src={user?.avatar}
+        />
+        <div className="relative min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-400">
+            {t("settings.profile")}
+          </p>
+          <div className="truncate text-lg font-semibold text-ink md:text-xl">
+            {displayName}
+          </div>
+          <div className="truncate text-sm text-gray-500 tabular-nums">
+            {displayPhone(user?.username)}
+          </div>
+        </div>
+        <StatusBadge className="relative hidden sm:inline-flex" tone="brand">
+          {t(getStaffRoleLabelKey(user))}
+        </StatusBadge>
+      </section>
+
+      <Section
+        description={t("settings.personalInfoHint")}
+        icon={<UserRound size={16} />}
+        title={t("settings.personalInfo")}
+        tone="brand"
+      >
+        <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
+            <Input
+              isRequired
+              classNames={FIELD_CLASSES}
+              label={t("settings.fullName")}
+              labelPlacement="outside"
+              placeholder=" "
+              value={fullName}
+              variant="bordered"
+              onValueChange={setFullName}
+            />
+            <Input
+              classNames={FIELD_CLASSES}
+              errorMessage={phoneError}
+              inputMode="tel"
+              isInvalid={!!phoneError}
+              label={t("settings.phone")}
+              labelPlacement="outside"
+              placeholder="+996 700 000 000"
+              type="tel"
+              value={phone}
+              variant="bordered"
+              onValueChange={(v) => {
+                setPhone(normalizePhone(v));
+                setPhoneError(null);
               }}
             />
-            <button className="p-2 hover:bg-gray-700 rounded-full transition-colors">
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 20 20"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="text-gray-400"
-              >
-                <path
-                  d="M14.166 2.5C14.3849 2.28113 14.6447 2.10752 14.9307 1.98906C15.2167 1.87061 15.5232 1.80969 15.8327 1.80969C16.1422 1.80969 16.4487 1.87061 16.7347 1.98906C17.0206 2.10752 17.2805 2.28113 17.4993 2.5C17.7182 2.71887 17.8918 2.97871 18.0103 3.26468C18.1287 3.55064 18.1897 3.85714 18.1897 4.16667C18.1897 4.47619 18.1287 4.78269 18.0103 5.06866C17.8918 5.35462 17.7182 5.61446 17.4993 5.83333L6.24935 17.0833L1.66602 18.3333L2.91602 13.75L14.166 2.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
+            <Input
+              isReadOnly
+              classNames={{
+                ...FIELD_CLASSES,
+                inputWrapper: "bg-gray-50 border-black/[0.06]",
+                input: "text-gray-500",
+              }}
+              description={t("settings.loginHint")}
+              label={t("settings.login")}
+              labelPlacement="outside"
+              value={user?.username ?? ""}
+              variant="bordered"
+            />
           </div>
-        </CardBody>
-      </Card>
-
-      {/* Language Section */}
-      <Card>
-        <CardHeader>
-          <h3 className="text-xl font-medium">{t("settings.language")}</h3>
-        </CardHeader>
-        <CardBody>
-          <Select
-            placeholder={t("settings.selectLanguage")}
-            radius="full"
-            size="lg"
-            defaultSelectedKeys={[i18n.language || "ru"]}
-            onChange={(e) => i18n.changeLanguage(e.target.value)}
-            classNames={{
-              trigger: "border-1 border-default-200 bg-transparent h-12",
-              value: "text-base",
-            }}
-          >
-            {languages.map((lang) => (
-              <SelectItem key={lang.key}>{lang.label}</SelectItem>
-            ))}
-          </Select>
-        </CardBody>
-      </Card>
-
-      {/* Google Calendar Integration */}
-      <Card className="bg-white border-none">
-        <CardHeader className="flex-col items-start pb-2">
-          <h3 className="text-xl font-medium">{t("settings.googleTitle")}</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            {t("settings.googleDescription")}
-          </p>
-        </CardHeader>
-        <CardBody className="pt-4">
-          <Button
-            color="primary"
-            size="lg"
-            radius="full"
-            isLoading={isGooglePending}
-            onPress={() => startGoogle()}
-            className="w-fit"
-          >
-            {t("settings.googleConnect")}
-          </Button>
-        </CardBody>
-      </Card>
-
-      {/* Contacts Section */}
-      <Card className="bg-white border-none">
-        <CardHeader className="flex-col items-start pb-2">
-          <h3 className="text-xl font-medium">{t("settings.contacts")}</h3>
-          <p className="text-sm text-gray-600 mt-1">
-            Increase conversion rates and add school contacts. Students will be
-            able to ask you questions about the course or payment.
-          </p>
-        </CardHeader>
-        <CardBody className="pt-4">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                {t("settings.email")}
-              </label>
-              <Input
-                type="email"
-                placeholder="logo@"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData({ ...formData, email: e.target.value })
-                }
-                classNames={{
-                  input: "text-base",
-                  inputWrapper: "bg-white border-1 border-gray-300",
-                }}
-                isDisabled
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                {t("settings.phone")}
-              </label>
-              <Input
-                type="tel"
-                inputMode="tel"
-                placeholder="+996 700 000 000"
-                value={formData.phone_number}
-                onFocus={() => {
-                  if (!formData.phone_number) {
-                    setFormData({
-                      ...formData,
-                      phone_number: PHONE_COUNTRY_CODE,
-                    });
-                  }
-                }}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    phone_number: normalizePhone(e.target.value),
-                  })
-                }
-                classNames={{
-                  input: "text-base",
-                  inputWrapper: "bg-white border-1 border-gray-300",
-                }}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                {t("settings.whatsapp")}
-              </label>
-              <Input
-                type="tel"
-                inputMode="tel"
-                placeholder="+996 700 000 000"
-                value={formData.whatsapp}
-                onFocus={() => {
-                  if (!formData.whatsapp) {
-                    setFormData({
-                      ...formData,
-                      whatsapp: PHONE_COUNTRY_CODE,
-                    });
-                  }
-                }}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    whatsapp: normalizePhone(e.target.value),
-                  })
-                }
-                classNames={{
-                  input: "text-base",
-                  inputWrapper: "bg-white border-1 border-gray-300",
-                }}
-              />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-2 block">
-                {t("settings.telegram")}
-              </label>
-              <Input
-                type="text"
-                placeholder="@logo"
-                value={formData.telegram}
-                onChange={(e) =>
-                  setFormData({ ...formData, telegram: e.target.value })
-                }
-                classNames={{
-                  input: "text-base",
-                  inputWrapper: "bg-white border-1 border-gray-300",
-                }}
-              />
-            </div>
-          </div>
-          <div className="mt-6 flex justify-end">
-            <Button
-              color="primary"
-              size="lg"
-              onPress={handleSubmit}
+          <div className="flex justify-end border-t border-black/[0.06] pt-4">
+            <Btn
+              className="w-full sm:w-auto"
+              endContent={
+                !isPending && (
+                  <AccentIcon>
+                    <Check size={14} />
+                  </AccentIcon>
+                )
+              }
+              isDisabled={!isDirty}
               isLoading={isPending}
+              tone="dark"
+              type="submit"
             >
               {t("settings.save")}
-            </Button>
+            </Btn>
           </div>
-        </CardBody>
-      </Card>
+        </form>
+      </Section>
+
+      <Section
+        description={t("settings.languageHint")}
+        icon={<Globe size={16} />}
+        title={t("settings.language")}
+        tone="sky"
+      >
+        <Segmented<LangKey>
+          options={LANGUAGES.map((l) => ({ key: l.key, label: l.label }))}
+          value={i18n.language as LangKey}
+          onChange={(key) => i18n.changeLanguage(key)}
+        />
+      </Section>
+
+      <Section
+        description={t("settings.googleDescription")}
+        icon={<CalendarCheck size={16} />}
+        title={t("settings.googleTitle")}
+        tone="violet"
+      >
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          {googleStatus?.connected && (
+            <StatusBadge tone="brand">
+              {googleStatus.email
+                ? t("settings.googleConnectedAs", { email: googleStatus.email })
+                : t("settings.googleConnected")}
+            </StatusBadge>
+          )}
+          <Btn
+            className="w-full sm:w-auto"
+            isLoading={isGooglePending}
+            startContent={!isGooglePending && <CalendarCheck size={16} />}
+            tone={googleStatus?.connected ? "ghost" : "outline"}
+            onPress={() => startGoogle()}
+          >
+            {googleStatus?.connected
+              ? t("settings.googleReconnect")
+              : t("settings.googleConnect")}
+          </Btn>
+        </div>
+      </Section>
     </div>
   );
 };

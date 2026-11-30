@@ -1,17 +1,16 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
-import { Upload, Plus, X } from "lucide-react";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
-import { useCreateGame } from "@/shared/services/games/useCreateGame";
+import { cn } from "@heroui/theme";
+import { AlertCircle, Gamepad2, Plus, Shuffle, Trash2 } from "lucide-react";
 import { useEffect } from "react";
-import { GameType, GAME_TYPE_LABELS } from "@/shared/api/games/types";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "react-i18next";
+
+import { GameMediaField } from "./GameMediaField";
+
+import { GAME_TYPE_LABELS, GameType } from "@/shared/api/games/types";
+import { useCreateGame } from "@/shared/services/games/useCreateGame";
+import { AppModal, Btn, Segmented, SectionLabel } from "@/shared/ui/kit";
 
 interface Answer {
   text: string;
@@ -44,7 +43,16 @@ interface CreateGameModalProps {
   onClose: () => void;
 }
 
+const GAME_TYPE_OPTIONS = [
+  { key: GameType.Quiz, label: GAME_TYPE_LABELS[GameType.Quiz] },
+  {
+    key: GameType.AudioSentenceOrdering,
+    label: GAME_TYPE_LABELS[GameType.AudioSentenceOrdering],
+  },
+];
+
 export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -128,6 +136,23 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
   };
 
   const onSubmit = (data: GameFormData) => {
+    // A quiz question without a correct answer can't be played in the app.
+    if (data.gameType === GameType.Quiz) {
+      const invalid = data.questions.some(
+        (q) =>
+          q.answers.some((a) => !a.text.trim()) ||
+          !q.answers.some((a) => a.isCorrect),
+      );
+
+      if (invalid) {
+        toast.error(
+          "Заполните все варианты ответов и отметьте правильный ответ в каждом вопросе",
+        );
+
+        return;
+      }
+    }
+
     const questionsData = data.questions.map((q) => {
       if (data.gameType === GameType.Quiz) {
         return {
@@ -170,11 +195,13 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
           onClose();
         },
       });
+
       return;
     }
 
     // Send as multipart/form-data — поле data (JSON строка) + файлы
     const formData = new FormData();
+
     formData.append("data", JSON.stringify(gameJson));
 
     data.questions.forEach((question, index) => {
@@ -195,531 +222,396 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
   };
 
   return (
-    <Modal
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={onClose}>
+            {t("common.cancel")}
+          </Btn>
+          <Btn
+            isLoading={isPending}
+            tone="dark"
+            onPress={() => handleSubmit(onSubmit)()}
+          >
+            {t("games.createModal.submit")}
+          </Btn>
+        </>
+      }
+      icon={<Gamepad2 size={20} />}
       isOpen={isOpen}
+      size="4xl"
+      subtitle={t("games.createModal.subtitle")}
+      title={t("games.createModal.title")}
       onClose={onClose}
-      size="5xl"
-      scrollBehavior="inside"
-      classNames={{
-        base: "max-h-[90vh]",
-      }}
     >
-      <ModalContent>
-        {(onClose) => (
-          <>
-            <ModalHeader className="flex items-center justify-between px-8 py-6 border-b">
-              <span className="text-2xl font-medium">Создание игры</span>
-            </ModalHeader>
+      <div className="flex flex-col gap-5">
+        {/* Game meta */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Controller
+            control={control}
+            name="name"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.name?.message}
+                isInvalid={!!errors.name}
+                label={t("games.createModal.gameName")}
+                labelPlacement="outside"
+                placeholder="Игра 1"
+                variant="bordered"
+              />
+            )}
+            rules={{ required: "Название обязательно" }}
+          />
 
-            <ModalBody className="px-8 py-6">
-              {/* Game Title */}
-              <div className="mb-6">
-                <label className="block text-base font-medium mb-2">
-                  Название игры
-                </label>
-                <Controller
-                  name="name"
-                  control={control}
-                  rules={{ required: "Название обязательно" }}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Игра 1"
-                      size="lg"
-                      isInvalid={!!errors.name}
-                      errorMessage={errors.name?.message}
-                      classNames={{
-                        inputWrapper: "bg-white border border-gray-300",
-                      }}
-                    />
-                  )}
+          <Controller
+            control={control}
+            name="theme"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.theme?.message}
+                isInvalid={!!errors.theme}
+                label={t("games.theme")}
+                labelPlacement="outside"
+                placeholder="Введите тему"
+                variant="bordered"
+              />
+            )}
+            rules={{ required: "Тема обязательна" }}
+          />
+
+          <div className="flex flex-col gap-1.5 md:col-span-2">
+            <span className="text-sm font-medium text-ink">
+              {t("games.gameType")}
+            </span>
+            <Controller
+              control={control}
+              name="gameType"
+              render={({ field }) => (
+                <Segmented
+                  className="self-start"
+                  options={GAME_TYPE_OPTIONS}
+                  value={field.value}
+                  onChange={handleGameTypeChange}
                 />
-              </div>
+              )}
+            />
+          </div>
+        </div>
 
-              {/* Theme */}
-              <div className="mb-6">
-                <label className="block text-base font-medium mb-2">Тема</label>
-                <Controller
-                  name="theme"
-                  control={control}
-                  rules={{ required: "Тема обязательна" }}
-                  render={({ field }) => (
-                    <Input
-                      {...field}
-                      placeholder="Введите тему"
-                      size="lg"
-                      isInvalid={!!errors.theme}
-                      errorMessage={errors.theme?.message}
-                      classNames={{
-                        inputWrapper: "bg-white border border-gray-300",
-                      }}
-                    />
-                  )}
-                />
+        {/* Questions */}
+        {fields.map((field, index) => (
+          <section
+            key={field.id}
+            className="flex flex-col gap-4 rounded-2xl border border-black/[0.06] bg-gray-50/70 p-4 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white tabular-nums">
+                  {index + 1}
+                </span>
+                <h3 className="text-[15px] font-semibold text-ink">
+                  {t("games.createModal.question")}
+                </h3>
               </div>
-
-              {/* Game Type */}
-              <div className="mb-6">
-                <label className="block text-base font-medium mb-2">
-                  Тип игры
-                </label>
-                <Controller
-                  name="gameType"
-                  control={control}
-                  render={({ field }) => (
-                    <select
-                      value={field.value}
-                      onChange={(e) =>
-                        handleGameTypeChange(e.target.value as GameType)
-                      }
-                      className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                    >
-                      <option value={GameType.Quiz}>
-                        {GAME_TYPE_LABELS[GameType.Quiz]}
-                      </option>
-                      <option value={GameType.AudioSentenceOrdering}>
-                        {GAME_TYPE_LABELS[GameType.AudioSentenceOrdering]}
-                      </option>
-                    </select>
-                  )}
-                />
-              </div>
-
-              {/* Questions */}
-              {fields.map((field, index) => (
-                <div
-                  key={field.id}
-                  className="mb-8 p-6 bg-[#f0fdf4] rounded-lg relative"
+              {fields.length > 1 && (
+                <Btn
+                  isIconOnly
+                  aria-label={t("games.createModal.removeQuestion")}
+                  size="sm"
+                  tone="ghost"
+                  onPress={() => remove(index)}
                 >
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-medium">Вопрос №{index + 1}</h3>
-                    {fields.length > 1 && (
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="light"
-                        type="button"
-                        onPress={() => remove(index)}
-                      >
-                        <X size={18} />
-                      </Button>
-                    )}
-                  </div>
+                  <Trash2 size={16} />
+                </Btn>
+              )}
+            </div>
 
-                  {selectedGameType === GameType.Quiz ? (
-                    <Controller
-                      name={`questions.${index}.image`}
-                      control={control}
-                      render={({ field: { onChange, value } }) => {
-                        const hasError = !!errors.questions?.[index]?.image;
-                        return (
-                          <div className="mb-4">
-                            <div
-                              className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-3 bg-white transition-colors ${
-                                hasError
-                                  ? "border-danger-400 bg-danger-50"
-                                  : value
-                                    ? "border-success-400 bg-success-50"
-                                    : "border-gray-300"
-                              }`}
-                            >
-                              <input
-                                type="file"
-                                accept="image/*"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0] ?? null;
-                                  onChange(file);
-                                }}
-                                className="hidden"
-                                id={`image-file-${field.id}`}
-                              />
-                              <label
-                                htmlFor={`image-file-${field.id}`}
-                                className="cursor-pointer flex flex-col items-center"
-                              >
-                                <div
-                                  className={`w-12 h-12 rounded-full flex items-center justify-center mb-2 ${
-                                    hasError ? "bg-danger" : "bg-success"
-                                  }`}
-                                >
-                                  <Upload className="w-6 h-6 text-white" />
-                                </div>
-                                {value ? (
-                                  <p className="text-sm font-medium text-success-600">
-                                    {(value as File).name}
-                                  </p>
-                                ) : (
-                                  <>
-                                    <p className="text-sm font-medium">
-                                      Загрузите картинку
-                                    </p>
-                                    <p className="text-xs text-gray-500 mt-1">
-                                      Файл должен весить не более 100 МБ
-                                    </p>
-                                  </>
-                                )}
-                              </label>
-                            </div>
-                            {hasError && (
-                              <p className="text-danger text-xs mt-1 flex items-center gap-1">
-                                <span>⚠</span> Загрузите изображение для
-                                вопроса
-                              </p>
-                            )}
-                          </div>
-                        );
-                      }}
-                    />
-                  ) : (
-                    <Controller
-                      name={`questions.${index}.audio`}
-                      control={control}
-                      rules={{
-                        validate: (v) =>
-                          !!v || "Загрузите аудио файл для вопроса",
-                      }}
-                      render={({ field: { onChange, value } }) => {
-                        const hasError = !!errors.questions?.[index]?.audio;
-                        return (
-                          <div className="mb-4">
-                            <div
-                              className={`border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center gap-3 bg-white transition-colors ${
-                                hasError
-                                  ? "border-danger-400 bg-danger-50"
-                                  : value
-                                    ? "border-success-400 bg-success-50"
-                                    : "border-gray-300"
-                              }`}
-                            >
-                              <input
-                                type="file"
-                                accept="audio/*"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0] ?? null;
-                                  onChange(file);
-                                }}
-                                className="hidden"
-                                id={`audio-file-${field.id}`}
-                              />
-                              <label
-                                htmlFor={`audio-file-${field.id}`}
-                                className="cursor-pointer flex flex-col items-center"
-                              >
-                                <div
-                                  className={`w-12 h-12 rounded-full flex items-center justify-center mb-2 ${
-                                    hasError ? "bg-danger" : "bg-success"
-                                  }`}
-                                >
-                                  <Upload className="w-6 h-6 text-white" />
-                                </div>
-                                {value ? (
-                                  <p className="text-sm font-medium text-success-600">
-                                    {(value as File).name}
-                                  </p>
-                                ) : (
-                                  <>
-                                    <p className="text-sm font-medium">
-                                      Загрузите аудио
-                                    </p>
-                                    <p className="text-xs text-gray-500 mt-1">
-                                      Поддерживаются mp3, wav, ogg
-                                    </p>
-                                  </>
-                                )}
-                              </label>
-                            </div>
-                            {hasError && (
-                              <p className="text-danger text-xs mt-1 flex items-center gap-1">
-                                <span>⚠</span> Загрузите аудио файл для вопроса
-                              </p>
-                            )}
-                          </div>
-                        );
-                      }}
-                    />
-                  )}
+            {selectedGameType === GameType.Quiz ? (
+              <Controller
+                control={control}
+                name={`questions.${index}.image`}
+                render={({ field: { onChange, value } }) => {
+                  const hasError = !!errors.questions?.[index]?.image;
 
-                  {/* Question Input — only for Quiz */}
-                  {selectedGameType === GameType.Quiz && (
-                    <div className="mb-4">
-                      <label className="block text-sm font-medium mb-2">
-                        Вопрос
-                      </label>
-                      <Controller
-                        name={`questions.${index}.question`}
-                        control={control}
-                        rules={{ required: "Вопрос обязателен" }}
-                        render={({ field: fieldProps }) => (
-                          <Input
-                            {...fieldProps}
-                            placeholder="Введите вопрос"
-                            size="lg"
-                            isInvalid={!!errors.questions?.[index]?.question}
-                            errorMessage={
-                              errors.questions?.[index]?.question?.message
-                            }
-                            classNames={{
-                              inputWrapper: "bg-white border border-gray-300",
-                            }}
-                          />
-                        )}
+                  return (
+                    <div className="flex flex-col gap-1">
+                      <GameMediaField
+                        file={value as File | null}
+                        hint="Файл должен весить не более 100 МБ"
+                        invalid={hasError}
+                        kind="image"
+                        replaceLabel={t("games.media.replaceImage")}
+                        title="Загрузите картинку"
+                        onFile={onChange}
                       />
+                      {hasError && (
+                        <p className="flex items-center gap-1 text-xs text-rose-600">
+                          <AlertCircle size={13} /> Загрузите изображение для
+                          вопроса
+                        </p>
+                      )}
                     </div>
-                  )}
+                  );
+                }}
+              />
+            ) : (
+              <Controller
+                control={control}
+                name={`questions.${index}.audio`}
+                render={({ field: { onChange, value } }) => {
+                  const hasError = !!errors.questions?.[index]?.audio;
 
-                  {selectedGameType === GameType.AudioSentenceOrdering && (
-                    <>
-                      {/* Sentence text */}
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium mb-2">
-                          Полный текст фразы
-                        </label>
+                  return (
+                    <div className="flex flex-col gap-1">
+                      <GameMediaField
+                        file={value as File | null}
+                        hint="Поддерживаются mp3, wav, ogg"
+                        invalid={hasError}
+                        kind="audio"
+                        replaceLabel={t("games.media.replaceAudio")}
+                        title="Загрузите аудио"
+                        onFile={onChange}
+                      />
+                      {hasError && (
+                        <p className="flex items-center gap-1 text-xs text-rose-600">
+                          <AlertCircle size={13} /> Загрузите аудио файл для
+                          вопроса
+                        </p>
+                      )}
+                    </div>
+                  );
+                }}
+                rules={{
+                  validate: (v) => !!v || "Загрузите аудио файл для вопроса",
+                }}
+              />
+            )}
+
+            {/* Question Input — only for Quiz */}
+            {selectedGameType === GameType.Quiz && (
+              <Controller
+                control={control}
+                name={`questions.${index}.question`}
+                render={({ field: fieldProps }) => (
+                  <Input
+                    {...fieldProps}
+                    errorMessage={errors.questions?.[index]?.question?.message}
+                    isInvalid={!!errors.questions?.[index]?.question}
+                    label={t("games.createModal.question")}
+                    labelPlacement="outside"
+                    placeholder="Введите вопрос"
+                    variant="bordered"
+                  />
+                )}
+                rules={{ required: "Вопрос обязателен" }}
+              />
+            )}
+
+            {selectedGameType === GameType.AudioSentenceOrdering && (
+              <>
+                {/* Sentence text */}
+                <Controller
+                  control={control}
+                  name={`questions.${index}.sentenceText`}
+                  render={({ field: sf }) => {
+                    const wordCount = sf.value
+                      .trim()
+                      .split(/\s+/)
+                      .filter(Boolean).length;
+                    const atLimit = wordCount >= 6 && sf.value.endsWith(" ");
+                    const hasError = !!errors.questions?.[index]?.sentenceText;
+
+                    return (
+                      <Input
+                        {...sf}
+                        description={
+                          <span className={cn(atLimit && "text-rose-500")}>
+                            {wordCount}/6 слов
+                            {atLimit && " — достигнут максимум"}
+                          </span>
+                        }
+                        errorMessage={
+                          hasError
+                            ? errors.questions?.[index]?.sentenceText?.message
+                            : undefined
+                        }
+                        isInvalid={hasError}
+                        label="Полный текст фразы"
+                        labelPlacement="outside"
+                        placeholder="Hello world"
+                        variant="bordered"
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          // Ограничиваем ввод 6 словами
+                          const words = raw.split(/\s+/).filter(Boolean);
+                          const limited =
+                            words.length > 6
+                              ? words.slice(0, 6).join(" ")
+                              : raw;
+
+                          sf.onChange(limited);
+                          setValue(`questions.${index}.question`, limited);
+                          const parsed = limited
+                            .trim()
+                            .split(/\s+/)
+                            .filter(Boolean)
+                            .slice(0, 6)
+                            .map((t, i) => ({
+                              text: t,
+                              position: i + 1,
+                            }));
+                          const shuffled = [...parsed].sort(
+                            () => Math.random() - 0.5,
+                          );
+
+                          setValue(
+                            `questions.${index}.words`,
+                            parsed.length > 0
+                              ? shuffled
+                              : [{ text: "", position: 1 }],
+                          );
+                        }}
+                      />
+                    );
+                  }}
+                  rules={{ required: "Фраза обязательна" }}
+                />
+
+                {/* Words — read only preview */}
+                {(watch(`questions.${index}.words`) ?? []).some(
+                  (w) => w.text,
+                ) && (
+                  <div className="flex flex-col gap-3 rounded-xl border border-black/[0.06] bg-white p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <SectionLabel>Слова и порядок</SectionLabel>
+                      <Btn
+                        size="sm"
+                        startContent={<Shuffle size={14} />}
+                        tone="outline"
+                        onPress={() => {
+                          const cur = watch(`questions.${index}.words`);
+                          const reshuffled = [...cur].sort(
+                            () => Math.random() - 0.5,
+                          );
+
+                          setValue(`questions.${index}.words`, reshuffled);
+                        }}
+                      >
+                        Перемешать
+                      </Btn>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {(watch(`questions.${index}.words`) ?? []).map(
+                        (w, wIdx) => (
+                          <span
+                            key={wIdx}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-black/10 bg-gray-50 px-3 py-1.5"
+                          >
+                            <span className="text-xs font-medium text-gray-400 tabular-nums">
+                              {w.position}.
+                            </span>
+                            <span className="text-sm font-semibold text-ink">
+                              {w.text}
+                            </span>
+                          </span>
+                        ),
+                      )}
+                    </div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {selectedGameType === GameType.Quiz && (
+              <div className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-medium text-ink">
+                    Напишите ответы и выберите правильный
+                  </p>
+                  {(watch(`questions.${index}.answers`) ?? []).every(
+                    (a) => !a.isCorrect,
+                  ) &&
+                    errors.questions?.[index] && (
+                      <p className="flex items-center gap-1 text-xs text-rose-600">
+                        <AlertCircle size={13} /> Выберите правильный ответ
+                      </p>
+                    )}
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[0, 1, 2, 3].map((ansIndex) => {
+                    const isCorrect = watch(
+                      `questions.${index}.answers.${ansIndex}.isCorrect`,
+                    );
+                    const hasAnswerError =
+                      !!errors.questions?.[index]?.answers?.[ansIndex]?.text;
+
+                    return (
+                      <div key={ansIndex} className="flex items-start gap-2.5">
                         <Controller
-                          name={`questions.${index}.sentenceText`}
                           control={control}
-                          rules={{ required: "Фраза обязательна" }}
-                          render={({ field: sf }) => {
-                            const wordCount = sf.value
-                              .trim()
-                              .split(/\s+/)
-                              .filter(Boolean).length;
-                            const atLimit =
-                              wordCount >= 6 && sf.value.endsWith(" ");
-                            const hasError =
-                              !!errors.questions?.[index]?.sentenceText;
-                            return (
-                              <div>
-                                <Input
-                                  {...sf}
-                                  placeholder="Hello world"
-                                  size="lg"
-                                  isInvalid={hasError}
-                                  errorMessage={
-                                    hasError
-                                      ? errors.questions?.[index]?.sentenceText
-                                          ?.message
-                                      : undefined
-                                  }
-                                  classNames={{
-                                    inputWrapper:
-                                      "bg-white border border-gray-300",
-                                  }}
-                                  onChange={(e) => {
-                                    const raw = e.target.value;
-                                    // Ограничиваем ввод 6 словами
-                                    const words = raw
-                                      .split(/\s+/)
-                                      .filter(Boolean);
-                                    const limited =
-                                      words.length > 6
-                                        ? words.slice(0, 6).join(" ")
-                                        : raw;
-                                    sf.onChange(limited);
-                                    setValue(
-                                      `questions.${index}.question`,
-                                      limited,
-                                    );
-                                    const parsed = limited
-                                      .trim()
-                                      .split(/\s+/)
-                                      .filter(Boolean)
-                                      .slice(0, 6)
-                                      .map((t, i) => ({
-                                        text: t,
-                                        position: i + 1,
-                                      }));
-                                    const shuffled = [...parsed].sort(
-                                      () => Math.random() - 0.5,
-                                    );
-                                    setValue(
-                                      `questions.${index}.words`,
-                                      parsed.length > 0
-                                        ? shuffled
-                                        : [{ text: "", position: 1 }],
-                                    );
-                                  }}
-                                />
-                                <p
-                                  className={`text-xs mt-1 ${atLimit ? "text-danger-500" : "text-gray-400"}`}
-                                >
-                                  {wordCount}/6 слов
-                                  {atLimit && " — достигнут максимум"}
-                                </p>
-                              </div>
-                            );
-                          }}
+                          name={`questions.${index}.answers.${ansIndex}.isCorrect`}
+                          render={({ field: { value } }) => (
+                            <input
+                              aria-label={t("games.createModal.correctAnswer")}
+                              checked={value}
+                              className="mt-3 h-4 w-4 shrink-0 cursor-pointer accent-brand-500"
+                              name={`question-${index}`}
+                              type="radio"
+                              onChange={() => {
+                                [0, 1, 2, 3].forEach((i) => {
+                                  setValue(
+                                    `questions.${index}.answers.${i}.isCorrect`,
+                                    i === ansIndex,
+                                  );
+                                });
+                              }}
+                            />
+                          )}
+                        />
+                        <Controller
+                          control={control}
+                          name={`questions.${index}.answers.${ansIndex}.text`}
+                          render={({ field: fieldProps }) => (
+                            <Input
+                              {...fieldProps}
+                              aria-label={`${ansIndex + 1} вариант`}
+                              classNames={{
+                                inputWrapper: cn(
+                                  "bg-white",
+                                  isCorrect &&
+                                    "border-brand-400 bg-brand-50/60 data-[hover=true]:border-brand-500",
+                                ),
+                              }}
+                              errorMessage={
+                                hasAnswerError ? "Заполните вариант" : undefined
+                              }
+                              isInvalid={hasAnswerError}
+                              placeholder={`${ansIndex + 1} вариант`}
+                              variant="bordered"
+                            />
+                          )}
+                          rules={{ required: true }}
                         />
                       </div>
-
-                      {/* Words — read only preview */}
-                      {(watch(`questions.${index}.words`) ?? []).some(
-                        (w) => w.text,
-                      ) && (
-                        <div className="mb-2">
-                          <div className="flex items-center justify-between mb-3">
-                            <p className="text-sm font-medium">
-                              Слова и порядок
-                            </p>
-                            <Button
-                              size="sm"
-                              variant="bordered"
-                              type="button"
-                              className="rounded-full text-gray-600 border-gray-300 text-xs px-3"
-                              onPress={() => {
-                                const cur = watch(`questions.${index}.words`);
-                                const reshuffled = [...cur].sort(
-                                  () => Math.random() - 0.5,
-                                );
-                                setValue(
-                                  `questions.${index}.words`,
-                                  reshuffled,
-                                );
-                              }}
-                            >
-                              🔀 Перемешать
-                            </Button>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {(watch(`questions.${index}.words`) ?? []).map(
-                              (w, wIdx) => (
-                                <div
-                                  key={wIdx}
-                                  className="flex items-center gap-1.5 bg-white border border-gray-300 rounded-xl px-4 py-2 shadow-sm"
-                                >
-                                  <span className="text-xs text-gray-400 font-medium">
-                                    {w.position}.
-                                  </span>
-                                  <span className="text-base font-semibold text-gray-800">
-                                    {w.text}
-                                  </span>
-                                </div>
-                              ),
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-
-                  {selectedGameType === GameType.Quiz && (
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <p className="text-sm font-medium">
-                          Напишите ответы и выберите правильный
-                        </p>
-                        {(watch(`questions.${index}.answers`) ?? []).every(
-                          (a) => !a.isCorrect,
-                        ) &&
-                          errors.questions?.[index] && (
-                            <p className="text-danger text-xs flex items-center gap-1">
-                              <span>⚠</span> Выберите правильный ответ
-                            </p>
-                          )}
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        {[0, 1, 2, 3].map((ansIndex) => {
-                          const isCorrect = watch(
-                            `questions.${index}.answers.${ansIndex}.isCorrect`,
-                          );
-                          const hasAnswerError =
-                            !!errors.questions?.[index]?.answers?.[ansIndex]
-                              ?.text;
-                          return (
-                            <div
-                              key={ansIndex}
-                              className={`flex items-center gap-2 rounded-xl px-3 py-1 border transition-colors ${
-                                isCorrect
-                                  ? "border-success-400 bg-success-50"
-                                  : hasAnswerError
-                                    ? "border-danger-300 bg-danger-50"
-                                    : "border-transparent bg-transparent"
-                              }`}
-                            >
-                              <Controller
-                                name={`questions.${index}.answers.${ansIndex}.isCorrect`}
-                                control={control}
-                                render={({ field: { value } }) => (
-                                  <input
-                                    type="radio"
-                                    name={`question-${index}`}
-                                    checked={value}
-                                    onChange={() => {
-                                      [0, 1, 2, 3].forEach((i) => {
-                                        setValue(
-                                          `questions.${index}.answers.${i}.isCorrect`,
-                                          i === ansIndex,
-                                        );
-                                      });
-                                    }}
-                                    className="w-4 h-4 cursor-pointer accent-green-500"
-                                  />
-                                )}
-                              />
-                              <Controller
-                                name={`questions.${index}.answers.${ansIndex}.text`}
-                                control={control}
-                                rules={{ required: true }}
-                                render={({ field: fieldProps }) => (
-                                  <Input
-                                    {...fieldProps}
-                                    placeholder={`${ansIndex + 1} вариант`}
-                                    size="sm"
-                                    isInvalid={hasAnswerError}
-                                    errorMessage={
-                                      hasAnswerError
-                                        ? "Заполните вариант"
-                                        : undefined
-                                    }
-                                    classNames={{
-                                      inputWrapper:
-                                        "bg-white border border-gray-300",
-                                    }}
-                                  />
-                                )}
-                              />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
+                    );
+                  })}
                 </div>
-              ))}
-            </ModalBody>
-
-            <ModalFooter className="px-8 pb-6 border-t flex justify-between">
-              <Button
-                variant="light"
-                type="button"
-                className="text-gray-600 border border-gray-300 px-6 rounded-full"
-                startContent={<Plus size={18} />}
-                onPress={addQuestion}
-              >
-                Добавить вопрос
-              </Button>
-
-              <div className="flex gap-3">
-                <Button
-                  variant="light"
-                  type="button"
-                  className="text-gray-600 px-6 rounded-full"
-                  onPress={onClose}
-                >
-                  Отмена
-                </Button>
-                <Button
-                  type="button"
-                  className="bg-[#2d2d2d] text-white px-8 rounded-full"
-                  isLoading={isPending}
-                  onPress={() => handleSubmit(onSubmit)()}
-                >
-                  Сохранить игру
-                </Button>
               </div>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+            )}
+          </section>
+        ))}
+
+        <button
+          className="flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-black/10 py-4 text-sm font-medium text-gray-500 transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+          type="button"
+          onClick={addQuestion}
+        >
+          <Plus size={18} />
+          {t("games.createModal.addQuestion")}
+        </button>
+      </div>
+    </AppModal>
   );
 }

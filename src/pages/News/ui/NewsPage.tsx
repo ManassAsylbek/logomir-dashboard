@@ -1,22 +1,117 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Input } from "@heroui/input";
-import { Button } from "@heroui/button";
-import { ArrowRight, Search, Trash2, Edit } from "lucide-react";
-import { useState } from "react";
-import CreateNewsModal from "./CreateNewsModal";
-import EditNewsModal from "./EditNewsModal";
-import { ConfirmModal } from "@/shared/ui/ConfirmModal";
-import { useNews } from "@/shared/services/news/useNews";
-import { useDeleteNews } from "@/shared/services/news/useDeleteNews";
-import { Spinner } from "@heroui/spinner";
 import {
   Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
   DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
 } from "@heroui/dropdown";
-import { News } from "@/shared/api/news/types";
+import { cn } from "@heroui/theme";
+import {
+  CalendarDays,
+  MoreVertical,
+  Newspaper,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import CreateNewsModal from "./CreateNewsModal";
+import EditNewsModal from "./EditNewsModal";
+
+import { News } from "@/shared/api/news/types";
+import { formatDate } from "@/shared/lib/date";
+import { useDeleteNews } from "@/shared/services/news/useDeleteNews";
+import { useNews } from "@/shared/services/news/useNews";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+import { Btn, SearchInput, SURFACE, Toolbar } from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pager } from "@/shared/ui/Pager";
+import { QueryState } from "@/shared/ui/QueryState";
+
+const NewsCard = ({
+  news,
+  onEdit,
+  onDelete,
+}: {
+  news: News;
+  onEdit: (news: News) => void;
+  onDelete: (id: number) => void;
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <article
+      className={cn(
+        SURFACE,
+        "group flex flex-col overflow-hidden transition-shadow hover:shadow-card-hover",
+      )}
+    >
+      <div className="aspect-video overflow-hidden bg-gray-50">
+        {news.image ? (
+          <img
+            alt={news.name}
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            loading="lazy"
+            src={news.image}
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center">
+            <img
+              alt=""
+              className="h-14 w-auto object-contain opacity-40"
+              loading="lazy"
+              src="/logo.png"
+            />
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
+        <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-ink">
+          {news.name}
+        </h3>
+        <p className="line-clamp-2 text-sm text-gray-500">{news.decription}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+          <span className="inline-flex items-center gap-1.5 text-xs text-gray-400 tabular-nums">
+            <CalendarDays size={14} />
+            {formatDate(news.created_at)}
+          </span>
+          <Dropdown placement="bottom-end">
+            <DropdownTrigger>
+              <Btn
+                isIconOnly
+                aria-label={t("news.actions")}
+                className="-mr-2"
+                size="sm"
+                tone="ghost"
+              >
+                <MoreVertical size={16} />
+              </Btn>
+            </DropdownTrigger>
+            <DropdownMenu aria-label={t("news.actions")}>
+              <DropdownItem
+                key="edit"
+                startContent={<Pencil size={16} />}
+                onPress={() => onEdit(news)}
+              >
+                {t("news.edit")}
+              </DropdownItem>
+              <DropdownItem
+                key="delete"
+                className="text-danger"
+                color="danger"
+                startContent={<Trash2 size={16} />}
+                onPress={() => onDelete(news.id)}
+              >
+                {t("news.delete")}
+              </DropdownItem>
+            </DropdownMenu>
+          </Dropdown>
+        </div>
+      </div>
+    </article>
+  );
+};
 
 export default function NewsPage() {
   const { t } = useTranslation();
@@ -26,9 +121,15 @@ export default function NewsPage() {
   const [newsToDelete, setNewsToDelete] = useState<number | null>(null);
   const [newsToEdit, setNewsToEdit] = useState<News | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [page] = useState(1);
+  const [page, setPage] = useState(1);
 
-  const { data: newsData, isLoading } = useNews(page);
+  const {
+    data: newsData,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useNews(page);
   const { mutate: deleteNews, isPending: isDeleting } = useDeleteNews();
 
   const handleDeleteClick = (id: number) => {
@@ -43,127 +144,94 @@ export default function NewsPage() {
 
   const handleConfirmDelete = () => {
     if (newsToDelete) {
-      deleteNews(newsToDelete);
-      setNewsToDelete(null);
+      deleteNews(newsToDelete, {
+        onSuccess: () => {
+          setIsConfirmDeleteOpen(false);
+          setNewsToDelete(null);
+          // Deleting the last card on a page → step back instead of an empty page.
+          if (page > 1 && (newsData?.results?.length ?? 0) <= 1)
+            setPage(page - 1);
+        },
+      });
     }
   };
 
   const filteredNews = newsData?.results?.filter((news) =>
     news.name?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  const isEmpty = !filteredNews || filteredNews.length === 0;
+  // Loading / error / empty states sit on a white card; the grid sits on the canvas.
+  const showState = isLoading || isError || isEmpty;
 
   return (
     <>
       <div className="flex flex-col gap-6">
-        {/* Filters */}
-        <div className="flex items-center justify-between gap-4">
-          <Input
+        <PageHeader
+          actions={
+            <Btn
+              startContent={<Plus size={18} />}
+              tone="dark"
+              onPress={() => setIsModalOpen(true)}
+            >
+              {t("news.addNews")}
+            </Btn>
+          }
+          subtitle={t("news.subtitle")}
+          title={t("news.title")}
+        />
+
+        <Toolbar>
+          <SearchInput
             placeholder={t("news.search")}
-            startContent={<Search className="text-default-400" size={20} />}
-            className="max-w-4xl"
-            classNames={{ inputWrapper: "bg-white" }}
-            variant="bordered"
-            size="lg"
-            radius="full"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onValueChange={setSearchQuery}
           />
-          <Button
-            radius="full"
-            size="lg"
-            className="bg-[#2d2d2d] text-white w-fit pr-2"
-            endContent={
-              <div className=" right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-gray-800" />
-              </div>
+        </Toolbar>
+
+        <div className={cn(showState && SURFACE)}>
+          <QueryState
+            emptyAction={
+              !searchQuery ? (
+                <Btn
+                  size="sm"
+                  startContent={<Plus size={16} />}
+                  tone="dark"
+                  onPress={() => setIsModalOpen(true)}
+                >
+                  {t("news.addNews")}
+                </Btn>
+              ) : undefined
             }
-            onPress={() => setIsModalOpen(true)}
+            emptyIcon={<Newspaper size={22} />}
+            emptyText={!searchQuery ? t("news.emptyText") : undefined}
+            emptyTitle={t("news.notFound")}
+            isEmpty={isEmpty}
+            isError={isError}
+            isLoading={isLoading}
+            onRetry={() => refetch()}
           >
-            {t("news.addNews")}
-          </Button>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+              {filteredNews?.map((news) => (
+                <NewsCard
+                  key={news.id}
+                  news={news}
+                  onDelete={handleDeleteClick}
+                  onEdit={handleEditClick}
+                />
+              ))}
+            </div>
+          </QueryState>
         </div>
 
-        {/* News Grid */}
-        <Card className="p-4" radius="lg">
-          <CardHeader>
-            <h3 className="text-3xl font-medium">{t("news.title")}</h3>
-          </CardHeader>
-          <CardBody>
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <Spinner size="lg" />
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                {filteredNews && filteredNews.length > 0 ? (
-                  filteredNews.map((news) => (
-                    <Card
-                      key={news.id}
-                      className="relative group border-none shadow-sm"
-                    >
-                      <CardBody className="p-0">
-                        <div className="relative">
-                          <img
-                            src={
-                              news.image ||
-                              "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=400&h=300&fit=crop"
-                            }
-                            alt={news.name}
-                            className="w-full h-48 object-cover rounded-t-lg"
-                          />
-                          <div className="absolute top-2 right-2">
-                            <Dropdown>
-                              <DropdownTrigger>
-                                <Button
-                                  size="sm"
-                                  variant="light"
-                                  isIconOnly
-                                  className="bg-white/90 backdrop-blur-sm rounded-full shadow-md hover:bg-white"
-                                >
-                                  ⋮
-                                </Button>
-                              </DropdownTrigger>
-                              <DropdownMenu aria-label="actions">
-                                <DropdownItem
-                                  key="edit"
-                                  startContent={<Edit size={16} />}
-                                  onPress={() => handleEditClick(news)}
-                                >
-                                  {t("news.edit")}
-                                </DropdownItem>
-                                <DropdownItem
-                                  key="delete"
-                                  className="text-danger"
-                                  color="danger"
-                                  startContent={<Trash2 size={16} />}
-                                  onPress={() => handleDeleteClick(news.id)}
-                                >
-                                  {t("news.delete")}
-                                </DropdownItem>
-                              </DropdownMenu>
-                            </Dropdown>
-                          </div>
-                        </div>
-                        <div className="p-4 bg-white">
-                          <h4 className="text-base font-medium mb-2 line-clamp-2 min-h-[3rem]">
-                            {news.name}
-                          </h4>
-                          <p className="text-sm text-gray-600 line-clamp-2 min-h-[2.5rem]">
-                            {news.decription}
-                          </p>
-                        </div>
-                      </CardBody>
-                    </Card>
-                  ))
-                ) : (
-                  <div className="col-span-full py-8 text-center text-gray-500">
-                    {t("news.notFound")}
-                  </div>
-                )}
-              </div>
-            )}
-          </CardBody>
-        </Card>
+        <Pager
+          hasNext={Boolean(newsData?.next)}
+          hasPrev={Boolean(newsData?.previous)}
+          isFetching={isFetching}
+          page={page}
+          pageItems={newsData?.results?.length}
+          total={newsData?.count}
+          onPageChange={setPage}
+        />
       </div>
 
       <CreateNewsModal
@@ -173,26 +241,26 @@ export default function NewsPage() {
 
       <EditNewsModal
         isOpen={isEditModalOpen}
+        news={newsToEdit}
         onClose={() => {
           setIsEditModalOpen(false);
           setNewsToEdit(null);
         }}
-        news={newsToEdit}
       />
 
       <ConfirmModal
+        cancelText={t("news.cancel")}
+        confirmText={t("news.deleteConfirm")}
+        isLoading={isDeleting}
         isOpen={isConfirmDeleteOpen}
+        message={t("news.deleteMessage")}
+        title={t("news.deleteTitle")}
+        type="danger"
         onClose={() => {
           setIsConfirmDeleteOpen(false);
           setNewsToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title={t("news.deleteTitle")}
-        message={t("news.deleteMessage")}
-        confirmText={t("news.deleteConfirm")}
-        cancelText={t("news.cancel")}
-        isLoading={isDeleting}
-        type="danger"
       />
     </>
   );

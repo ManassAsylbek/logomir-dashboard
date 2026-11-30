@@ -1,73 +1,116 @@
+import { MapPin, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
+import { useBranches } from "@/shared/services/branches/useBranches";
+import { displayPhone } from "@/shared/lib/phone";
+
+const FOOTER_LINK =
+  "-mx-2 rounded-lg px-2 py-1 text-green-50 transition-colors outline-none hover:text-white hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-white/70";
+
+const STORE_BADGE =
+  "h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
 
 export function LandingFooter() {
   const { t } = useTranslation();
+  // Real contacts come from the branches in the admin panel (the footer used
+  // to show a template Dubai address and non-clickable WhatsApp/Email labels).
+  const { data: branchesData } = useBranches(undefined, { isPublic: true });
+  const branches = (branchesData?.results ?? []).filter(
+    (b) => b.address || b.phone_number,
+  );
+
   return (
-    <footer className="bg-[#3a7d44] text-white w-full  p-7 md:p-16 md:pb-7 max-w-6xl mx-auto rounded-t-4xl md:rounded-t-[48px]">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row justify-between gap-10 mb-8">
+    <footer className="mx-auto w-full max-w-6xl rounded-t-[32px] bg-[#3a7d44] px-5 pt-12 pb-7 text-white sm:px-8 md:rounded-t-[48px] md:px-16 md:pt-16">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-10 flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-sm">
-            <div className="w-16 h-16 bg-[#CFF2E8] rounded-2xl flex items-center justify-center md:justify-start mb-4 shadow-sm">
-              <img src="/logo.png" alt="Logomir" className="h-15 w-auto" />
+            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#CFF2E8] shadow-sm ring-1 ring-black/5">
+              <img
+                alt="Logomir"
+                className="h-15 w-auto"
+                decoding="async"
+                loading="lazy"
+                src="/logo.png"
+              />
             </div>
-            <p className="text-white text-md mb-4">
+            <p className="mb-5 text-base leading-relaxed text-white">
               {t("landing.footer.desc")}
             </p>
             <div className="flex gap-3">
-              <button className="cursor-pointer h-8 md:h-10 transition-transform hover:scale-105 active:scale-95">
+              <button className={STORE_BADGE} type="button">
                 <img
-                  src="/app/apple.png"
                   alt="App Store"
                   className="h-full w-auto object-contain"
+                  decoding="async"
+                  loading="lazy"
+                  src="/app/apple.png"
                 />
               </button>
-              <button className="cursor-pointer h-8 md:h-10 transition-transform hover:scale-105 active:scale-95">
+              <button className={STORE_BADGE} type="button">
                 <img
-                  src="/app/google.png"
                   alt="Google Play"
                   className="h-full w-auto object-contain"
+                  decoding="async"
+                  loading="lazy"
+                  src="/app/google.png"
                 />
               </button>
             </div>
           </div>
-          <div className="flex gap-16 text-md">
-            <div className="flex flex-col gap-2 text-green-200">
-              <a href="#app" className="hover:text-white transition-colors">
+          <div className="flex flex-col gap-10 text-base sm:flex-row sm:gap-16">
+            <nav className="flex flex-col gap-1">
+              <a className={FOOTER_LINK} href="#app">
                 {t("landing.footer.appMobile")}
               </a>
-              <a href="#formats" className="hover:text-white transition-colors">
+              <a className={FOOTER_LINK} href="#formats">
                 {t("landing.footer.tariffs")}
               </a>
-              <a href="#why" className="hover:text-white transition-colors">
+              <a className={FOOTER_LINK} href="#why">
                 {t("landing.footer.whyUs")}
               </a>
-            </div>
-            <div className="flex flex-col gap-2 text-green-200">
-              <span className="text-white font-semibold mb-1">
-                {t("landing.footer.phone")}
-              </span>
-              <span className="hover:text-white cursor-pointer transition-colors">
-                WhatsApp
-              </span>
-              <span className="hover:text-white cursor-pointer transition-colors">
-                Telegram
-              </span>
-              <span className="hover:text-white cursor-pointer transition-colors">
-                Email
-              </span>
-            </div>
+            </nav>
+            {branches.length > 0 && (
+              <div className="flex max-w-xs flex-col gap-4 text-green-50">
+                <span className="text-sm font-semibold uppercase tracking-wider text-white">
+                  {t("landing.footer.contacts")}
+                </span>
+                {branches.map((b) => (
+                  <div key={b.id} className="flex flex-col gap-1.5 text-sm">
+                    {b.name && (
+                      <span className="font-semibold text-white">{b.name}</span>
+                    )}
+                    {b.address && (
+                      <span className="inline-flex items-start gap-2">
+                        <MapPin
+                          aria-hidden="true"
+                          className="mt-0.5 shrink-0"
+                          size={14}
+                        />
+                        {[b.city, b.address].filter(Boolean).join(", ")}
+                      </span>
+                    )}
+                    {b.phone_number && (
+                      <a
+                        className="inline-flex items-center gap-2 rounded transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 -my-1 py-1.5"
+                        href={`tel:${b.phone_number.replace(/[^\d+]/g, "")}`}
+                      >
+                        <Phone
+                          aria-hidden="true"
+                          className="shrink-0"
+                          size={14}
+                        />
+                        {displayPhone(b.phone_number)}
+                      </a>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
-        <div className="border-t border-green-600 pt-6 flex flex-col md:flex-row justify-between items-start gap-4">
-          <span className="text-green-100 text-xs">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 md:flex-row">
+          <span className="text-xs text-green-50">
             {t("landing.footer.copyright")}
-          </span>
-          <span className="text-green-100 text-xs">
-            Dubai Silicon Oasis, DDP,
-            <br />
-            Building A2, 341041 Dubai, UAE
-            <br />
-            Mon-Fri 10:00 am - 7:00 pm (GST)
           </span>
         </div>
       </div>

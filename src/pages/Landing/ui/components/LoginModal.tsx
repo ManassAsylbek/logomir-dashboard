@@ -1,6 +1,16 @@
-import React, { useState } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import React, { useId, useState } from "react";
+import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+
+import {
+  FIELD_LABEL,
+  INPUT,
+  LandingModal,
+  ModalHeader,
+  btn,
+} from "./landingUi";
+
 import { useAuth } from "@/shared/services/auth/useAuth";
 import { getRouteMain, getRouteLessons } from "@/shared/const/router";
 
@@ -10,6 +20,8 @@ interface LoginModalProps {
 }
 
 export function LoginModal({ isOpen, onClose }: LoginModalProps) {
+  const { t } = useTranslation();
+  const uid = useId();
   const [form, setForm] = useState({ username: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
@@ -23,74 +35,95 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
         onSuccess: () => {
           onClose();
           const role = localStorage.getItem("user_role");
+
           navigate(role === "student" ? getRouteLessons() : getRouteMain());
         },
       },
     );
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div
-      className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
-      onClick={onClose}
+    <LandingModal
+      isOpen={isOpen}
+      labelledBy={`${uid}-title`}
+      size="sm"
+      onClose={onClose}
     >
-      <div
-        className="bg-white rounded-3xl p-8 w-full max-w-sm relative shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:bg-gray-200 transition-colors text-sm"
-        >
-          ✕
-        </button>
-        <h2 className="text-2xl font-bold mb-1">Войдите в Logomir</h2>
-        <p className="text-gray-400 text-sm mb-6">
-          Введите ваши данные для входа
-        </p>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div>
-            <label className="text-sm text-gray-500 mb-1 block">Логин</label>
-            <input
-              type="text"
-              placeholder="Введите логин"
-              value={form.username}
-              onChange={(e) => setForm({ ...form, username: e.target.value })}
-              className="w-full bg-gray-100 rounded-2xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#4cd080]"
-              required
-            />
-          </div>
-          <div>
-            <label className="text-sm text-gray-500 mb-1 block">Пароль</label>
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Введите пароль"
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="w-full bg-gray-100 rounded-2xl px-4 py-3 pr-11 text-sm outline-none focus:ring-2 focus:ring-[#4cd080]"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-          <button
-            type="submit"
-            disabled={isPending}
-            className="bg-[#4cd080] text-white rounded-full py-3 px-6 font-semibold text-sm hover:bg-[#3ab86c] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {isPending ? "Входим..." : "Войти →"}
-          </button>
-        </form>
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#CFF2E8] ring-1 ring-black/5">
+        <img alt="" aria-hidden="true" className="h-12 w-12" src="/logo.png" />
       </div>
-    </div>
+      <ModalHeader
+        id={`${uid}-title`}
+        subtitle="Введите ваши данные для входа"
+        title="Войдите в Logomir"
+      />
+      <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+        <div>
+          <label className={FIELD_LABEL} htmlFor={`${uid}-username`}>
+            Логин
+          </label>
+          <input
+            required
+            autoCapitalize="none"
+            autoComplete="username"
+            className={INPUT}
+            id={`${uid}-username`}
+            placeholder="Введите логин"
+            spellCheck={false}
+            type="text"
+            value={form.username}
+            onChange={(e) => setForm({ ...form, username: e.target.value })}
+          />
+        </div>
+        <div>
+          <label className={FIELD_LABEL} htmlFor={`${uid}-password`}>
+            Пароль
+          </label>
+          <div className="relative">
+            <input
+              required
+              autoComplete="current-password"
+              className={`${INPUT} pr-12`}
+              id={`${uid}-password`}
+              placeholder="Введите пароль"
+              type={showPassword ? "text" : "password"}
+              value={form.password}
+              onChange={(e) => setForm({ ...form, password: e.target.value })}
+            />
+            <button
+              aria-label={
+                showPassword
+                  ? t("landing.login.hidePassword", "Скрыть пароль")
+                  : t("landing.login.showPassword", "Показать пароль")
+              }
+              aria-pressed={showPassword}
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-gray-400 transition-colors outline-none hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-[#15803d]"
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? (
+                <EyeOff aria-hidden="true" size={18} />
+              ) : (
+                <Eye aria-hidden="true" size={18} />
+              )}
+            </button>
+          </div>
+        </div>
+        <button
+          className={btn("primary", "md", "mt-2 w-full")}
+          disabled={isPending}
+          type="submit"
+        >
+          {isPending ? (
+            "Входим..."
+          ) : (
+            <>
+              Войти
+              <ArrowRight aria-hidden="true" size={18} />
+            </>
+          )}
+        </button>
+      </form>
+    </LandingModal>
   );
 }

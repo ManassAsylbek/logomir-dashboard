@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { KEYS_NEWS } from "../keys";
 
 import { getNewsItem } from "@/shared/api/news/getNewsItem";
+import { normalizeNews } from "@/shared/api/news/types";
 
 export const useNewsItem = (id: number) => {
   return useQuery({
@@ -10,7 +11,7 @@ export const useNewsItem = (id: number) => {
     queryFn: async () => {
       const response = await getNewsItem(id);
 
-      return response.data;
+      return normalizeNews(response.data);
     },
     enabled: !!id,
   });

@@ -8,6 +8,7 @@ import {
 } from "@/shared/api/consultations/types";
 
 import { KEYS_CONSULTATIONS } from "../keys";
+import { getApiErrorMessage } from "@/shared/helpers/formatDjangoError";
 
 interface Variables extends UpdateConsultationRequest {
   id: number;
@@ -26,15 +27,7 @@ export const useUpdateConsultation = () => {
       queryClient.invalidateQueries({ queryKey: [KEYS_CONSULTATIONS.list] });
     },
     onError: (error: any) => {
-      const data = error?.response?.data;
-      const msg =
-        data?.non_field_errors?.[0] ??
-        data?.detail ??
-        data?.scheduled_datetime ??
-        data?.specialist ??
-        "Не удалось обновить заявку";
-
-      toast.error(typeof msg === "string" ? msg : "Не удалось обновить заявку");
+      toast.error(getApiErrorMessage(error, "Не удалось обновить заявку"));
     },
   });
 };

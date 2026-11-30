@@ -10,6 +10,7 @@ export const createNews = (
   const formData = new FormData();
 
   formData.append("name", data.name);
+  formData.append("description", data.decription);
   formData.append("decription", data.decription);
   if (data.link) {
     formData.append("link", data.link);
