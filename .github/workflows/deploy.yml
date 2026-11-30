@@ -6,9 +6,23 @@ on:
       - main
   workflow_dispatch: {}
 
+# One deploy at a time; a newer push waits for the running one.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: self-hosted
+
+    env:
+      # Front container name = DNS name nginx proxies to (see nginx resolver).
+      APP: logomir-admin
+      STANDBY: logomir-admin-standby
+      NETWORK: logomir_back_default
+      # Backend nginx; reloaded so it re-resolves "logomir-admin" right away
+      # instead of waiting for its 10s DNS cache.
+      PROXY: logomir-nginx-1
 
     steps:
       - name: Checkout code
@@ -18,8 +32,46 @@ jobs:
         run: |
           echo "VITE_PUBLIC_API_BASE_URL=${{ secrets.VITE_PUBLIC_API_BASE_URL }}" > .env
 
-      - name: Deploy with docker compose
+      # Zero-downtime: the old container keeps serving while the image builds.
+      - name: Build image
+        run: docker compose build
+
+      - name: Swap containers without downtime
         run: |
-          docker compose down --remove-orphans || true
-          docker compose up -d --build
+          set -euo pipefail
+          IMAGE=$(docker compose config --images | head -n1)
+          reload_proxy() { docker exec "$PROXY" nginx -s reload >/dev/null 2>&1 || true; }
+          wait_ready() {
+            for _ in $(seq 1 30); do
+              docker exec "$1" wget -q -O /dev/null http://127.0.0.1/ && return 0
+              sleep 1
+            done
+            echo "$1 did not become ready" >&2
+            return 1
+          }
+
+          # 1. Standby copy of the new build, answering as "$APP" too.
+          docker rm -f "$STANDBY" >/dev/null 2>&1 || true
+          docker run -d --name "$STANDBY" --network "$NETWORK" \
+            --network-alias "$APP" --restart no "$IMAGE"
+          wait_ready "$STANDBY"
+          reload_proxy
+
+          # 2. Recreate the main container; standby serves in the meantime.
+          docker compose up -d --remove-orphans
+          wait_ready "$APP"
+          reload_proxy
+
+          # 3. Drop the standby; nginx keeps only the new main container.
+          docker rm -f "$STANDBY"
+          reload_proxy
+
+      - name: Clean up
+        if: always()
+        run: |
+          # If the swap failed midway, keep the site up: the standby stays
+          # only when the main container isn't running.
+          if [ "$(docker inspect -f '{{.State.Running}}' "$APP" 2>/dev/null)" = "true" ]; then
+            docker rm -f "$STANDBY" >/dev/null 2>&1 || true
+          fi
           docker image prune -f
