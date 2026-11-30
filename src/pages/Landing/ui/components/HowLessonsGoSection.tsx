@@ -1,4 +1,14 @@
+import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
+
+import {
+  CARD,
+  CARD_HOVER,
+  Eyebrow,
+  INNER,
+  SECTION,
+  SectionHeading,
+} from "./landingUi";
 
 const splitLines = (text: string) =>
   text
@@ -18,48 +28,52 @@ export function HowLessonsGoSection() {
   const founderBullets = splitLines(t("landing.about.founderBullets"));
 
   return (
-    <section id="lessons" className="p-7 md:p-16 max-w-6xl mx-auto">
-      <div className="max-w-5xl mx-auto grid gap-14">
-        <div className="text-center">
-          <h2 className="text-3xl md:text-5xl font-bold mb-2">
-            {t("landing.howLessonsGo.title")}
-          </h2>
-          <p className="text-sm md:text-2xl font-medium">
-            {t("landing.howLessonsGo.subtitle")}
-          </p>
-        </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
+    <section className={cn(SECTION, "scroll-mt-24")} id="lessons">
+      <div className={cn(INNER, "grid gap-12 md:gap-16")}>
+        <SectionHeading
+          className="mb-0 md:mb-0"
+          eyebrow={t("landing.howLessonsGo.eyebrow", "Процесс")}
+          subtitle={t("landing.howLessonsGo.subtitle")}
+          title={t("landing.howLessonsGo.title")}
+        />
+        <ol className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
           {lessonStepsMeta.map((item) => (
-            <div>
-              <div
-                key={item.num}
-                className={`bg-white rounded-2xl p-0 flex flex-col`}
-              >
+            <li
+              key={item.num}
+              className={cn(CARD, CARD_HOVER, "flex flex-col overflow-hidden")}
+            >
+              <div className="relative">
                 <span
-                  className={`text-5xl mt-4 ml-4 font-semibold ${item.color}`}
+                  aria-hidden="true"
+                  className={`absolute left-3 top-3 z-10 rounded-full bg-white/90 px-2.5 py-0.5 text-lg font-bold tabular-nums shadow-sm backdrop-blur md:left-4 md:top-4 md:text-xl ${item.color}`}
                 >
                   {item.num}
                 </span>
-                <div className="w-full aspect-square overflow-hidden rounded-xl">
+                <div className="aspect-square w-full overflow-hidden bg-gray-50">
                   <img
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-cover"
+                    decoding="async"
+                    loading="lazy"
                     src={item.img}
-                    alt={t(`landing.howLessonsGo.${item.key}Title`)}
-                    className="w-full h-full object-cover"
                   />
                 </div>
               </div>
-              <p className="mt-4 font-bold text-lg text-gray-800 leading-snug">
-                {t(`landing.howLessonsGo.${item.key}Title`)}
-              </p>
-              <p className="text-sm text-gray-500 leading-snug">
-                {t(`landing.howLessonsGo.${item.key}Desc`)}
-              </p>
-            </div>
+              <div className="flex flex-1 flex-col gap-1.5 p-4 md:p-5">
+                <h3 className="text-base font-bold leading-snug text-ink md:text-lg">
+                  {t(`landing.howLessonsGo.${item.key}Title`)}
+                </h3>
+                <p className="text-sm leading-relaxed text-gray-500">
+                  {t(`landing.howLessonsGo.${item.key}Desc`)}
+                </p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
 
         {/* Founder / Leader block */}
-        <div className="flex flex-col md:flex-row gap-4 rounded-[32px] p-2 bg-white shadow-xl shadow-[#3cb96a]/10 ring-1 ring-[#3cb96a]/10">
+        <div className="flex flex-col md:flex-row gap-2 rounded-[32px] p-2 bg-white shadow-xl shadow-[#3cb96a]/10 ring-1 ring-black/5">
           <div className="relative overflow-hidden flex-1 md:flex-9/12 bg-gradient-to-br from-[#d4efe3] via-[#e6f5ec] to-[#f2faf5] rounded-[26px] p-6 lg:p-10 flex flex-col">
             {/* Decorative glow */}
             <div className="pointer-events-none absolute -top-12 -right-12 w-44 h-44 rounded-full bg-[#22bb79]/15 blur-3xl" />
@@ -69,10 +83,9 @@ export function HowLessonsGoSection() {
             </span>
 
             {/* Badge */}
-            <span className="relative self-start inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#178f57] bg-white px-3.5 py-1.5 rounded-full shadow-sm">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#22bb79]" />
+            <Eyebrow className="relative self-start">
               {t("landing.howLessonsGo.leaderBadge")}
-            </span>
+            </Eyebrow>
 
             {/* Name + role */}
             <div className="relative mt-5 flex items-stretch gap-3">
@@ -81,7 +94,7 @@ export function HowLessonsGoSection() {
                 <h3 className="text-3xl lg:text-4xl font-black tracking-tight text-gray-900 leading-none">
                   {t("landing.about.founderName")}
                 </h3>
-                <span className="mt-2 inline-block text-sm lg:text-base font-semibold text-[#178f57]">
+                <span className="mt-2 inline-block text-sm lg:text-base font-semibold text-[#15803d]">
                   {t("landing.about.founderRole")}
                 </span>
               </div>
@@ -116,9 +129,11 @@ export function HowLessonsGoSection() {
           </div>
           <div className="relative flex-1 md:flex-7/12 rounded-[26px] overflow-hidden bg-gray-200 min-h-[320px]">
             <img
-              src={"/lessons/specialist.webp"}
               alt={t("landing.about.founderName")}
               className="w-full h-full object-cover"
+              decoding="async"
+              loading="lazy"
+              src={"/lessons/specialist.webp"}
             />
             {/* Bottom gradient for legibility */}
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/40 via-black/10 to-transparent" />
@@ -126,15 +141,15 @@ export function HowLessonsGoSection() {
             <div className="absolute left-4 bottom-4 flex items-center gap-3 rounded-2xl bg-white/90 backdrop-blur-md pl-3 pr-4 py-2.5 shadow-xl shadow-black/10 ring-1 ring-white/70">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#22bb79] to-[#178f57] text-white shadow-md shadow-[#22bb79]/40">
                 <svg
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  className="h-6 w-6"
                   aria-hidden="true"
+                  className="h-6 w-6"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
                 >
                   <path
-                    fillRule="evenodd"
-                    d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
                     clipRule="evenodd"
+                    d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
+                    fillRule="evenodd"
                   />
                 </svg>
               </span>

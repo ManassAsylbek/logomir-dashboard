@@ -1,6 +1,10 @@
+import { useMemo } from "react";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import { useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+
+import { SectionHeading } from "./landingUi";
 
 const phones = [
   { img: "/app/1.png", label: "Логомир" },
@@ -11,67 +15,76 @@ const phones = [
   { img: "/app/6.png", label: "Профиль" },
 ];
 
+const STORE_BADGE =
+  "h-12 cursor-pointer overflow-hidden rounded-xl transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 md:h-14";
+
 export function AppSection() {
   const { t } = useTranslation();
-  const [emblaRef] = useEmblaCarousel({ loop: true, align: "center" }, [
-    Autoplay({ delay: 2000, stopOnInteraction: false }),
-  ]);
+  const reduceMotion = useReducedMotion();
+  // No autoplay for visitors who asked the OS to reduce motion.
+  const plugins = useMemo(
+    () =>
+      reduceMotion ? [] : [Autoplay({ delay: 2000, stopOnInteraction: false })],
+    [reduceMotion],
+  );
+  const [emblaRef] = useEmblaCarousel({ loop: true, align: "center" }, plugins);
 
   return (
-    <section id="app">
-      <div className="max-w-5xl mx-auto grid gap-8">
-        <div className="p-7 max-w-6xl mx-auto">
-          <div className="text-center">
-            <h2 className="text-3xl md:text-5xl font-bold mb-5">
-              {t("landing.app.title")}
-            </h2>
-            <p className="text-sm md:text-2xl font-medium mb-6">
-              {t("landing.app.subtitle")}
-            </p>
-          </div>
-          <div className="flex justify-center gap-4 md:mb-10">
-            <button className="cursor-pointer h-12 md:h-14 rounded-xl overflow-hidden transition-transform hover:scale-105 active:scale-95">
-              <img
-                src="/app/apple.png"
-                alt="App Store"
-                className="h-full w-auto object-contain"
-              />
-            </button>
-            <button className="cursor-pointer h-12 md:h-14 rounded-xl overflow-hidden transition-transform hover:scale-105 active:scale-95">
-              <img
-                src="/app/google.png"
-                alt="Google Play"
-                className="h-full w-auto object-contain"
-              />
-            </button>
-          </div>
-          {/* Desktop: static grid */}
-          <div className="hidden md:flex justify-center gap-3 pb-2">
-            {phones.map((phone, i) => (
-              <div key={i} className="w-auto h-80">
-                <img
-                  src={phone.img}
-                  alt={phone.label}
-                  className="h-full w-auto object-contain"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
+    <section className="scroll-mt-24" id="app">
+      <SectionHeading
+        eyebrow={t("landing.nav.app")}
+        subtitle={t("landing.app.subtitle")}
+        title={t("landing.app.title")}
+      />
+      <div className="mb-10 flex justify-center gap-3 md:mb-14 md:gap-4">
+        <button className={STORE_BADGE} type="button">
+          <img
+            alt="App Store"
+            className="h-full w-auto object-contain"
+            decoding="async"
+            loading="lazy"
+            src="/app/apple.png"
+          />
+        </button>
+        <button className={STORE_BADGE} type="button">
+          <img
+            alt="Google Play"
+            className="h-full w-auto object-contain"
+            decoding="async"
+            loading="lazy"
+            src="/app/google.png"
+          />
+        </button>
+      </div>
 
-        {/* Mobile: Embla carousel with autoplay */}
-        <div className="md:hidden overflow-hidden mb-10" ref={emblaRef}>
-          <div className="flex gap-3 mr-2">
-            {phones.map((phone, i) => (
-              <div key={i} className="shrink-0  h-64 ь">
-                <img
-                  src={phone.img}
-                  alt={phone.label}
-                  className="h-full w-auto object-contain mx-auto"
-                />
-              </div>
-            ))}
-          </div>
+      {/* Desktop: static row that scales with the column (no overflow at md) */}
+      <div className="mx-auto hidden max-w-[1008px] grid-cols-6 items-end gap-3 md:grid lg:gap-4">
+        {phones.map((phone, i) => (
+          <img
+            key={i}
+            alt={phone.label}
+            className="h-auto w-full object-contain drop-shadow-[0_18px_24px_rgba(16,42,30,0.12)]"
+            decoding="async"
+            loading="lazy"
+            src={phone.img}
+          />
+        ))}
+      </div>
+
+      {/* Mobile: Embla carousel (autoplay unless reduced motion) */}
+      <div ref={emblaRef} className="-mx-5 overflow-hidden sm:-mx-8 md:hidden">
+        <div className="flex gap-3">
+          {phones.map((phone, i) => (
+            <div key={i} className="h-64 shrink-0">
+              <img
+                alt={phone.label}
+                className="mx-auto h-full w-auto object-contain"
+                decoding="async"
+                loading="lazy"
+                src={phone.img}
+              />
+            </div>
+          ))}
         </div>
       </div>
     </section>

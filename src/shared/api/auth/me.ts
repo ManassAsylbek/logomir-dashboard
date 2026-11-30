@@ -24,7 +24,11 @@ export interface UserProfile {
   avatar: string;
   is_child: boolean;
   tariff: Tariff;
-  roles: "student" | "therapist" | string;
+  /** Backend RolesEnum: admin | manager | employee | child. */
+  roles?: "admin" | "manager" | "employee" | "child" | string | null;
+  /** Updated backend: normalised role. */
+  role?: "student" | "therapist" | "admin" | string | null;
+  date_joined?: string | null;
 }
 
 export const getMe = (): Promise<AxiosResponse<UserProfile>> => {

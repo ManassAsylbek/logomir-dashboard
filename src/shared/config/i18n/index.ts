@@ -18,9 +18,25 @@ i18n
       },
     },
     fallbackLng: "ru",
+    // Only our two languages: an English browser used to end up with
+    // i18n.language === "en-US", so no language button looked selected.
+    supportedLngs: ["ru", "kg"],
+    load: "languageOnly",
+    detection: {
+      order: ["localStorage", "navigator"],
+      caches: ["localStorage"],
+    },
     interpolation: {
       escapeValue: false,
     },
   });
+
+// Keep <html lang> in sync for screen readers, hyphenation and SEO.
+const syncHtmlLang = (lng: string) => {
+  document.documentElement.lang = lng === "kg" ? "ky" : "ru";
+};
+
+syncHtmlLang(i18n.language);
+i18n.on("languageChanged", syncHtmlLang);
 
 export default i18n;

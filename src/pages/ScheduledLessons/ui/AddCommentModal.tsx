@@ -1,79 +1,73 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
+import type { Lesson } from "@/shared/api/lessons/types";
+
 import { Textarea } from "@heroui/input";
-import { useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { NotebookPen } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useUpdateLesson } from "@/shared/services/lessons/useUpdateLesson";
+import { AppModal, Btn } from "@/shared/ui/kit";
 
 interface AddCommentModalProps {
   isOpen: boolean;
   onClose: () => void;
-  lessonId: number | null;
+  lesson: Lesson | null;
 }
 
+/**
+ * Therapist's note for a lesson. Saved into the lesson's `description`
+ * (previously this modal only printed to the console and lost the text).
+ */
 export default function AddCommentModal({
   isOpen,
   onClose,
-  lessonId,
+  lesson,
 }: AddCommentModalProps) {
+  const { t } = useTranslation();
   const [comment, setComment] = useState("");
+  const { mutate, isPending } = useUpdateLesson();
+
+  // Prefill with the existing note each time the modal opens for a lesson.
+  useEffect(() => {
+    if (isOpen) setComment(lesson?.description ?? "");
+  }, [isOpen, lesson]);
 
   const handleSave = () => {
-    console.log("Saving comment for lesson:", lessonId, comment);
-    setComment("");
-    onClose();
+    if (!lesson) return;
+    mutate(
+      { id: lesson.id, data: { description: comment.trim() } },
+      { onSuccess: onClose },
+    );
   };
 
   return (
-    <Modal
+    <AppModal
+      footer={
+        <>
+          <Btn isDisabled={isPending} tone="ghost" onPress={onClose}>
+            {t("common.cancel")}
+          </Btn>
+          <Btn isLoading={isPending} tone="dark" onPress={handleSave}>
+            {t("common.save")}
+          </Btn>
+        </>
+      }
+      icon={<NotebookPen size={20} />}
       isOpen={isOpen}
+      size="lg"
+      subtitle={lesson?.name || undefined}
+      title={t("lessons.note.title")}
       onClose={onClose}
-      placement="center"
-      size="md"
-      classNames={{
-        base: "bg-white",
-        header: "border-b border-default-200",
-        body: "py-6",
-        footer: "border-t border-default-200",
-      }}
     >
-      <ModalContent>
-        <ModalHeader className="flex flex-col gap-1">
-          <h3 className="text-lg font-semibold">Добавьте примечание</h3>
-        </ModalHeader>
-        <ModalBody>
-          <Textarea
-            placeholder="Место для текста"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            variant="bordered"
-            size="lg"
-            classNames={{
-              input: "min-h-[100px]",
-            }}
-          />
-        </ModalBody>
-        <ModalFooter>
-          <Button
-            type="submit"
-            radius="full"
-            className="bg-[#2d2d2d] hover:bg-gray-900 text-white w-full font-medium h-12 justify-start"
-            onPress={handleSave}
-            endContent={
-              <div className="absolute right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-gray-800" />
-              </div>
-            }
-          >
-            Сохранить
-          </Button>
-        </ModalFooter>
-      </ModalContent>
-    </Modal>
+      <Textarea
+        aria-label={t("lessons.note.title")}
+        maxRows={10}
+        minRows={5}
+        placeholder={t("lessons.note.placeholder")}
+        value={comment}
+        variant="bordered"
+        onValueChange={setComment}
+      />
+    </AppModal>
   );
 }

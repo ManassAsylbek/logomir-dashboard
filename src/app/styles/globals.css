@@ -58,4 +58,41 @@ body {
     "Segoe UI",
     Roboto,
     sans-serif;
+  color: #1c1d1f;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: #c6eedb;
+  color: #0a5130;
+}
+
+/* Thin, quiet scrollbars inside the admin panels. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(28, 29, 31, 0.18) transparent;
+}
+
+/* Numbers in tables and KPIs line up. */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* Visible keyboard focus for buttons and links, without the default blue halo
+   on click. Text fields are left to HeroUI: it marks the focused field on its
+   wrapper and keeps the inner <input> outline transparent on purpose. */
+:focus-visible:not(input, textarea, select, [contenteditable], [data-slot="segment"]) {
+  outline: 2px solid #22bb79;
+  outline-offset: 2px;
 }

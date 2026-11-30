@@ -1,21 +1,17 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
 import { Input, Textarea } from "@heroui/input";
+import { Select, SelectItem } from "@heroui/select";
 import { Spinner } from "@heroui/spinner";
+import { cn } from "@heroui/theme";
+import { Award, Check, Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Achievement } from "@/shared/api/achievements/types";
 import { useAchievements } from "@/shared/services/achievements/useAchievements";
-import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
 import { useCreateUserAchievement } from "@/shared/services/achievements/useCreateUserAchievement";
+import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
 import { useStudents } from "@/shared/services/students/useStudents";
+import { AppModal, Btn, IconTile } from "@/shared/ui/kit";
 
 interface Props {
   isOpen: boolean;
@@ -80,141 +76,146 @@ export default function GrantAchievementModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="2xl" scrollBehavior="inside">
-      <ModalContent>
-        {() => (
-          <>
-            <ModalHeader className="px-6 py-5 border-b text-xl font-medium">
-              {t("achievements.grant.title")}
-            </ModalHeader>
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={onClose}>
+            {t("achievements.grant.cancel")}
+          </Btn>
+          <Btn
+            isDisabled={!studentId || !achievementId}
+            isLoading={grant.isPending}
+            startContent={grant.isPending ? undefined : <Award size={16} />}
+            tone="dark"
+            onPress={handleSubmit}
+          >
+            {t("achievements.grant.submit")}
+          </Btn>
+        </>
+      }
+      icon={<Award size={20} />}
+      iconTone="amber"
+      isOpen={isOpen}
+      size="2xl"
+      subtitle={t("achievements.grant.subtitle")}
+      title={t("achievements.grant.title")}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-5">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <Select
+            label={t("achievements.grant.studentLabel")}
+            labelPlacement="outside"
+            placeholder={t("achievements.selectStudent")}
+            selectedKeys={studentId ? [String(studentId)] : []}
+            variant="bordered"
+            onSelectionChange={(keys) => {
+              const key = keys === "all" ? undefined : Array.from(keys)[0];
 
-            <ModalBody className="px-6 py-5 flex flex-col gap-4">
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">
-                  {t("achievements.grant.studentLabel")}
-                </label>
-                <select
-                  value={studentId ?? ""}
-                  onChange={(e) => {
-                    setStudentId(e.target.value ? Number(e.target.value) : null);
-                    setAchievementId(null);
-                  }}
-                  className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                >
-                  <option value="">{t("achievements.selectStudent")}</option>
-                  {studentsData?.results?.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.full_name || s.username}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              setStudentId(key ? Number(key) : null);
+              setAchievementId(null);
+            }}
+          >
+            {(studentsData?.results ?? []).map((s) => (
+              <SelectItem key={String(s.id)}>
+                {s.full_name || s.username}
+              </SelectItem>
+            ))}
+          </Select>
 
-              <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-gray-700">
-                  {t("achievements.grant.achievementLabel")}{" "}
-                  {studentId && grantedIds.size > 0 && (
-                    <span className="text-xs text-gray-500">
-                      {t("achievements.grant.hiddenGranted", {
-                        count: grantedIds.size,
-                      })}
-                    </span>
-                  )}
-                </label>
-                {achievementsLoading ? (
-                  <div className="flex justify-center py-6">
-                    <Spinner size="sm" />
-                  </div>
-                ) : availableAchievements.length === 0 ? (
-                  <p className="text-sm text-gray-500">
-                    {studentId
-                      ? t("achievements.grant.allGranted")
-                      : t("achievements.grant.emptyCatalog")}
-                  </p>
-                ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[280px] overflow-auto">
-                    {availableAchievements.map((a) => {
-                      const active = achievementId === a.id;
+          <Input
+            label={t("achievements.grant.lessonLabel")}
+            labelPlacement="outside"
+            placeholder={t("achievements.grant.lessonPlaceholder")}
+            type="number"
+            value={lessonId}
+            variant="bordered"
+            onValueChange={setLessonId}
+          />
+        </div>
 
-                      return (
-                        <button
-                          key={a.id}
-                          type="button"
-                          onClick={() => setAchievementId(a.id)}
-                          className={`flex items-center gap-2 p-2 rounded-xl border-2 text-left transition-colors ${
-                            active
-                              ? "border-[#22bb79] bg-[#e7f9f0]"
-                              : "border-gray-200 bg-white hover:border-gray-400"
-                          }`}
-                        >
-                          <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
-                            {a.icon ? (
-                              <img
-                                src={a.icon}
-                                alt={a.name}
-                                className="w-full h-full object-contain"
-                              />
-                            ) : (
-                              <span className="text-xs text-gray-400">🏆</span>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="text-sm font-medium text-gray-800 truncate">
-                              {a.name}
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {a.points} {t("achievements.pointsShort")}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-ink">
+            {t("achievements.grant.achievementLabel")}{" "}
+            {studentId && grantedIds.size > 0 && (
+              <span className="text-xs font-normal text-gray-500">
+                {t("achievements.grant.hiddenGranted", {
+                  count: grantedIds.size,
+                })}
+              </span>
+            )}
+          </p>
+          {achievementsLoading ? (
+            <div className="flex justify-center py-6">
+              <Spinner color="primary" size="sm" />
+            </div>
+          ) : availableAchievements.length === 0 ? (
+            <p className="rounded-2xl border border-dashed border-black/10 px-4 py-6 text-center text-sm text-gray-500">
+              {studentId
+                ? t("achievements.grant.allGranted")
+                : t("achievements.grant.emptyCatalog")}
+            </p>
+          ) : (
+            <div className="grid max-h-[280px] grid-cols-1 gap-2 overflow-auto p-0.5 xs:grid-cols-2 sm:grid-cols-3">
+              {availableAchievements.map((a) => {
+                const active = achievementId === a.id;
 
-              <Input
-                label={t("achievements.grant.lessonLabel")}
-                placeholder={t("achievements.grant.lessonPlaceholder")}
-                type="number"
-                value={lessonId}
-                onValueChange={setLessonId}
-                size="lg"
-                variant="bordered"
-                classNames={{ inputWrapper: "bg-white" }}
-              />
+                return (
+                  <button
+                    key={a.id}
+                    aria-pressed={active}
+                    className={cn(
+                      "relative flex items-center gap-2.5 rounded-xl border p-2 text-left transition-colors",
+                      active
+                        ? "border-brand-500 bg-brand-50 ring-1 ring-brand-500"
+                        : "border-black/[0.08] bg-white hover:border-black/20",
+                    )}
+                    type="button"
+                    onClick={() => setAchievementId(a.id)}
+                  >
+                    {a.icon ? (
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-50">
+                        <img
+                          alt={a.name}
+                          className="h-full w-full object-contain"
+                          src={a.icon}
+                        />
+                      </span>
+                    ) : (
+                      <IconTile tone="amber">
+                        <Trophy size={18} />
+                      </IconTile>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-ink">
+                        {a.name}
+                      </div>
+                      <div className="text-xs text-gray-500 tabular-nums">
+                        {a.points} {t("achievements.pointsShort")}
+                      </div>
+                    </div>
+                    {active && (
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-              <Textarea
-                label={t("achievements.grant.commentLabel")}
-                placeholder={t("achievements.grant.commentPlaceholder")}
-                value={comment}
-                onValueChange={setComment}
-                minRows={2}
-                variant="bordered"
-                classNames={{ inputWrapper: "bg-white" }}
-              />
-            </ModalBody>
-
-            <ModalFooter className="px-6 pb-5 border-t flex justify-end gap-2">
-              <Button
-                variant="light"
-                onPress={onClose}
-                className="rounded-full text-gray-600 px-6"
-              >
-                {t("achievements.grant.cancel")}
-              </Button>
-              <Button
-                className="bg-[#2d2d2d] text-white rounded-full px-6"
-                isDisabled={!studentId || !achievementId}
-                isLoading={grant.isPending}
-                onPress={handleSubmit}
-              >
-                {t("achievements.grant.submit")}
-              </Button>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+        <Textarea
+          label={t("achievements.grant.commentLabel")}
+          labelPlacement="outside"
+          minRows={2}
+          placeholder={t("achievements.grant.commentPlaceholder")}
+          value={comment}
+          variant="bordered"
+          onValueChange={setComment}
+        />
+      </div>
+    </AppModal>
   );
 }

@@ -1,4 +1,4 @@
-// import ErrorBoundary from './ui/ErrorBoundary';
-// import { BugButton } from './ui/BugButton';
+import ErrorBoundary from "./ui/ErrorBoundary";
+import { RouteErrorBoundary } from "./ui/RouteErrorBoundary";
 
-// export { ErrorBoundary, BugButton };
+export { ErrorBoundary, RouteErrorBoundary };

@@ -1,12 +1,14 @@
-import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal";
-import { Input } from "@heroui/input";
-import { Textarea } from "@heroui/input";
-import { Button } from "@heroui/button";
-import { ArrowRight, Upload, X } from "lucide-react";
-import { useForm, Controller } from "react-hook-form";
-import { useUpdateNews } from "@/shared/services/news/useUpdateNews";
-import { useState, useEffect } from "react";
+import { Input, Textarea } from "@heroui/input";
+import { Pencil } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Controller, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
+
+import { NewsImageField } from "./NewsImageField";
+
 import { News } from "@/shared/api/news/types";
+import { useUpdateNews } from "@/shared/services/news/useUpdateNews";
+import { AppModal, Btn } from "@/shared/ui/kit";
 
 interface EditNewsModalProps {
   isOpen: boolean;
@@ -26,6 +28,7 @@ export default function EditNewsModal({
   onClose,
   news,
 }: EditNewsModalProps) {
+  const { t } = useTranslation();
   const {
     control,
     handleSubmit,
@@ -85,18 +88,16 @@ export default function EditNewsModal({
   };
 
   const handleImageChange = (
-    e: React.ChangeEvent<HTMLInputElement>,
+    file: File,
     onChange: (value: File | null) => void,
   ) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onChange(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
+    onChange(file);
+    const reader = new FileReader();
+
+    reader.onloadend = () => {
+      setImagePreview(reader.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const removeImage = (onChange: (value: File | null) => void) => {
@@ -109,153 +110,102 @@ export default function EditNewsModal({
   }
 
   return (
-    <Modal
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={handleClose}>
+            {t("common.cancel")}
+          </Btn>
+          <Btn
+            isLoading={isPending}
+            tone="dark"
+            onPress={() => handleSubmit(onSubmit)()}
+          >
+            {t("common.save")}
+          </Btn>
+        </>
+      }
+      icon={<Pencil size={20} />}
       isOpen={isOpen}
+      size="3xl"
+      subtitle={t("news.editModal.subtitle")}
+      title={t("news.editModal.title")}
       onClose={handleClose}
-      size="2xl"
-      scrollBehavior="inside"
     >
-      <ModalContent>
-        <ModalHeader className="flex flex-col gap-1 px-6 pt-6">
-          <h2 className="text-2xl font-medium">Редактировать новость</h2>
-        </ModalHeader>
-        <ModalBody className="px-6 pb-6">
-          <div className="flex flex-col gap-4">
-            {/* Image Upload */}
-            <Controller
-              name="image"
-              control={control}
-              render={({ field: { onChange } }) => (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    Добавьте фото к новости
-                  </label>
-                  {imagePreview ? (
-                    <div className="relative border-2 border-dashed border-gray-300 rounded-lg overflow-hidden">
-                      <img
-                        src={imagePreview}
-                        alt="Preview"
-                        className="w-full h-64 object-cover"
-                      />
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        color="danger"
-                        className="absolute top-2 right-2"
-                        onPress={() => removeImage(onChange)}
-                      >
-                        <X size={16} />
-                      </Button>
-                    </div>
-                  ) : (
-                    <label className="border-2 border-dashed border-gray-300 rounded-lg p-8 flex flex-col items-center justify-center bg-gray-50 hover:bg-gray-100 cursor-pointer transition-colors">
-                      <div className="w-12 h-12 bg-[#22bb79] rounded-full flex items-center justify-center mb-3">
-                        <Upload className="text-white" size={24} />
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        Выберите или перетащите сюда файлы
-                      </p>
-                      <input
-                        type="file"
-                        className="hidden"
-                        accept="image/*"
-                        onChange={(e) => handleImageChange(e, onChange)}
-                      />
-                    </label>
-                  )}
-                </div>
-              )}
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <Controller
+          control={control}
+          name="image"
+          render={({ field: { onChange } }) => (
+            <NewsImageField
+              hint={t("news.createModal.uploadHint")}
+              label={t("news.createModal.photo")}
+              preview={imagePreview}
+              removeLabel={t("news.createModal.removePhoto")}
+              replaceLabel={t("news.createModal.replacePhoto")}
+              subHint={t("news.createModal.uploadSubHint")}
+              onFile={(file) => handleImageChange(file, onChange)}
+              onRemove={() => removeImage(onChange)}
             />
+          )}
+        />
 
-            {/* Title */}
-            <Controller
-              name="name"
-              control={control}
-              rules={{ required: "Заголовок обязателен" }}
-              render={({ field }) => (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    Заголовок
-                  </label>
-                  <Input
-                    {...field}
-                    placeholder="Новый метод развития речи"
-                    classNames={{
-                      inputWrapper: "bg-white border-1 border-gray-300",
-                    }}
-                    isInvalid={!!errors.name}
-                    errorMessage={errors.name?.message}
-                  />
-                </div>
-              )}
-            />
+        <div className="flex flex-col gap-5">
+          <Controller
+            control={control}
+            name="name"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.name?.message}
+                isInvalid={!!errors.name}
+                label={t("news.createModal.headline")}
+                labelPlacement="outside"
+                placeholder="Новый метод развития речи"
+                variant="bordered"
+              />
+            )}
+            rules={{ required: t("news.createModal.headlineRequired") }}
+          />
 
-            {/* Description */}
-            <Controller
-              name="decription"
-              control={control}
-              rules={{ required: "Описание обязательно" }}
-              render={({ field }) => (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    Наполнение
-                  </label>
-                  <Textarea
-                    {...field}
-                    placeholder="Внесите полный текст статьи основного наполнения"
-                    minRows={6}
-                    classNames={{
-                      inputWrapper: "bg-white border-1 border-gray-300",
-                    }}
-                    isInvalid={!!errors.decription}
-                    errorMessage={errors.decription?.message}
-                  />
-                </div>
-              )}
-            />
+          <Controller
+            control={control}
+            name="link"
+            render={({ field }) => (
+              <Input
+                {...field}
+                errorMessage={errors.link?.message}
+                inputMode="url"
+                isInvalid={!!errors.link}
+                label={t("news.createModal.link")}
+                labelPlacement="outside"
+                placeholder="https://example.com"
+                variant="bordered"
+              />
+            )}
+          />
+        </div>
 
-            {/* Link */}
-            <Controller
-              name="link"
-              control={control}
-              render={({ field }) => (
-                <div>
-                  <label className="text-sm font-medium mb-2 block">
-                    Ссылка
-                  </label>
-                  <Input
-                    {...field}
-                    placeholder="https://example.com"
-                    classNames={{
-                      inputWrapper: "bg-white border-1 border-gray-300",
-                    }}
-                    isInvalid={!!errors.link}
-                    errorMessage={errors.link?.message}
-                  />
-                </div>
-              )}
-            />
-
-            {/* Submit Button */}
-            <div className="flex justify-start mt-4">
-              <Button
-                radius="full"
-                size="lg"
-                className="bg-[#2d2d2d] text-white w-fit pr-2"
-                endContent={
-                  <div className=" right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                    <ArrowRight className="w-4 h-4 text-gray-800" />
-                  </div>
-                }
-                onPress={() => handleSubmit(onSubmit)()}
-                isLoading={isPending}
-              >
-                Сохранить изменения
-              </Button>
-            </div>
-          </div>
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+        <div className="md:col-span-2">
+          <Controller
+            control={control}
+            name="decription"
+            render={({ field }) => (
+              <Textarea
+                {...field}
+                errorMessage={errors.decription?.message}
+                isInvalid={!!errors.decription}
+                label={t("news.createModal.content")}
+                labelPlacement="outside"
+                minRows={6}
+                placeholder={t("news.createModal.contentPlaceholder")}
+                variant="bordered"
+              />
+            )}
+            rules={{ required: t("news.createModal.contentRequired") }}
+          />
+        </div>
+      </div>
+    </AppModal>
   );
 }

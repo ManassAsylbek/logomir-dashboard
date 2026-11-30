@@ -7,9 +7,12 @@ vi.mock("@/shared/api/axios", () => ({
     patch: vi.fn(),
     delete: vi.fn(),
   },
+  publicRequester: {
+    get: vi.fn(),
+  },
 }));
 
-import { requester } from "@/shared/api/axios";
+import { publicRequester, requester } from "@/shared/api/axios";
 import { getBranches } from "@/shared/api/branches/getBranches";
 import { getTariffs } from "@/shared/api/tariffs/getTariffs";
 import { getUserTariffs } from "@/shared/api/userTariffs/getUserTariffs";
@@ -29,6 +32,7 @@ const get = vi.mocked(requester.get);
 const post = vi.mocked(requester.post);
 const patch = vi.mocked(requester.patch);
 const del = vi.mocked(requester.delete);
+const publicGet = vi.mocked(publicRequester.get);
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -36,6 +40,7 @@ beforeEach(() => {
   post.mockResolvedValue({ data: {} } as any);
   patch.mockResolvedValue({ data: {} } as any);
   del.mockResolvedValue({ data: {} } as any);
+  publicGet.mockResolvedValue({ data: {} } as any);
 });
 
 describe("branches API", () => {
@@ -44,6 +49,15 @@ describe("branches API", () => {
     expect(get).toHaveBeenCalledWith("/activity/branches/", {
       params: { page: 2 },
     });
+    expect(publicGet).not.toHaveBeenCalled();
+  });
+
+  it("uses the token-less client for the landing page", async () => {
+    await getBranches(undefined, { isPublic: true });
+    expect(publicGet).toHaveBeenCalledWith("/activity/branches/", {
+      params: { page: undefined },
+    });
+    expect(get).not.toHaveBeenCalled();
   });
 });
 

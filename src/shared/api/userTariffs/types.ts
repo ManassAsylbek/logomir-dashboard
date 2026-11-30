@@ -1,5 +1,6 @@
 export interface UserTariff {
   id: number;
+  user?: number | null;
   tariff: number;
   tariff_name: string | null;
   lessons_total: number;

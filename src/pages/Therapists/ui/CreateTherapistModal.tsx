@@ -1,194 +1,172 @@
-import { Modal, ModalContent, ModalHeader, ModalBody } from "@heroui/modal";
-import { Input } from "@heroui/input";
-import { Button } from "@heroui/button";
-import { Textarea } from "@heroui/input";
-import { ArrowRight } from "lucide-react";
-import { useState } from "react";
-import { useCreateSpecialist } from "@/shared/services/specialists/useCreateSpecialist";
+import type { Specialist } from "@/shared/api/specialists/types";
+
+import { Input, Textarea } from "@heroui/input";
+import { UserPen, UserPlus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
+
 import {
   PHONE_COUNTRY_CODE,
   isValidPhone,
   normalizePhone,
 } from "@/shared/lib/phone";
+import { useCreateSpecialist } from "@/shared/services/specialists/useCreateSpecialist";
+import { useUpdateSpecialist } from "@/shared/services/specialists/useUpdateSpecialist";
+import { AppModal, Btn } from "@/shared/ui/kit";
 
 interface CreateTherapistModalProps {
   isOpen: boolean;
   onClose: () => void;
+  /** Pass a specialist to edit it; omit to create a new one. */
+  specialist?: Specialist | null;
 }
+
+const EMPTY_FORM = {
+  name: "",
+  last_name: "",
+  phone_number: PHONE_COUNTRY_CODE,
+  description: "",
+  raiting: 0,
+};
 
 export default function CreateTherapistModal({
   isOpen,
   onClose,
+  specialist,
 }: CreateTherapistModalProps) {
   const { t } = useTranslation();
-  const [formData, setFormData] = useState({
-    name: "",
-    last_name: "",
-    phone_number: PHONE_COUNTRY_CODE,
-    description: "",
-    raiting: 0,
-  });
+  const isEdit = Boolean(specialist);
+  const [formData, setFormData] = useState(EMPTY_FORM);
 
-  const { mutate: createSpecialist, isPending } = useCreateSpecialist();
+  const { mutate: createSpecialist, isPending: isCreating } =
+    useCreateSpecialist();
+  const { mutate: updateSpecialist, isPending: isUpdating } =
+    useUpdateSpecialist();
+  const isPending = isCreating || isUpdating;
+
+  // Fresh form on every open: prefilled for edit, empty for create.
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData(
+      specialist
+        ? {
+            name: specialist.name ?? "",
+            last_name: specialist.last_name ?? "",
+            phone_number: normalizePhone(specialist.phone_number ?? ""),
+            description: specialist.description ?? "",
+            raiting: specialist.raiting ?? 0,
+          }
+        : EMPTY_FORM,
+    );
+  }, [isOpen, specialist]);
 
   const handleSubmit = () => {
-    if (!formData.name || !isValidPhone(formData.phone_number)) {
-      alert(t("therapists.createModal.title"));
+    if (!formData.name.trim()) {
+      toast.error(t("therapists.createModal.nameRequired"));
+
+      return;
+    }
+    if (!isValidPhone(formData.phone_number)) {
+      toast.error(t("therapists.createModal.phoneInvalid"));
+
       return;
     }
 
-    createSpecialist(formData, {
-      onSuccess: () => {
-        setFormData({
-          name: "",
-          last_name: "",
-          phone_number: PHONE_COUNTRY_CODE,
-          description: "",
-          raiting: 0,
-        });
-        onClose();
-      },
-    });
+    if (specialist) {
+      updateSpecialist(
+        { id: specialist.id, data: formData },
+        { onSuccess: onClose },
+      );
+    } else {
+      createSpecialist(formData, { onSuccess: onClose });
+    }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="3xl">
-      <ModalContent>
-        <ModalHeader className="flex flex-col gap-1 px-6 pt-6">
-          <h2 className="text-2xl font-medium">
-            {t("therapists.createModal.title")}
-          </h2>
-        </ModalHeader>
-        <ModalBody className="px-6 pb-6">
-          <div className="flex flex-col gap-4">
-            {/* Row 1 */}
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="text-xl font-medium mb-4 block">
-                  {t("therapists.createModal.firstName")}
-                </label>
-                <Input
-                  size="lg"
-                  radius="full"
-                  placeholder={t("therapists.createModal.firstName")}
-                  value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
-                  classNames={{
-                    inputWrapper: "bg-white border-1 border-gray-300",
-                    label: "text-xl",
-                  }}
-                />
-              </div>
-              <div>
-                <label className="text-xl font-medium mb-4 block">
-                  {t("therapists.createModal.lastName")}
-                </label>
-                <Input
-                  size="lg"
-                  radius="full"
-                  placeholder={t("therapists.createModal.lastName")}
-                  value={formData.last_name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, last_name: e.target.value })
-                  }
-                  classNames={{
-                    inputWrapper: "bg-white border-1 border-gray-300",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Row 2 */}
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <label className="text-xl font-medium mb-4 block">
-                  {t("therapists.phone")}
-                </label>
-                <Input
-                  type="tel"
-                  inputMode="tel"
-                  radius="full"
-                  size="lg"
-                  placeholder="+996 700 000 000"
-                  value={formData.phone_number}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      phone_number: normalizePhone(e.target.value),
-                    })
-                  }
-                  classNames={{
-                    inputWrapper: "bg-white border-1 border-gray-300",
-                    label: "text-xl",
-                  }}
-                />
-              </div>
-              <div>
-                <label className="text-xl font-medium mb-4 block">
-                  {t("therapists.rating")}
-                </label>
-                <Input
-                  size="lg"
-                  radius="full"
-                  type="number"
-                  placeholder="0"
-                  value={formData.raiting.toString()}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      raiting: parseInt(e.target.value) || 0,
-                    })
-                  }
-                  classNames={{
-                    inputWrapper: "bg-white border-1 border-gray-300",
-                    label: "text-xl",
-                  }}
-                />
-              </div>
-            </div>
-
-            {/* Description */}
-            <div>
-              <label className="text-xl font-medium mb-4 block">
-                {t("therapists.description")}
-              </label>
-              <Textarea
-                radius="lg"
-                placeholder={t("therapists.description")}
-                value={formData.description}
-                onChange={(e) =>
-                  setFormData({ ...formData, description: e.target.value })
-                }
-                classNames={{
-                  inputWrapper: "bg-white border-1 border-gray-300",
-                }}
-                minRows={3}
-              />
-            </div>
-
-            {/* Submit Button */}
-            <div className="flex justify-start mt-4">
-              <Button
-                radius="full"
-                size="lg"
-                className="bg-[#2d2d2d] text-white w-fit pr-2"
-                endContent={
-                  <div className=" right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                    <ArrowRight className="w-4 h-4 text-gray-800" />
-                  </div>
-                }
-                onPress={handleSubmit}
-                isLoading={isPending}
-              >
-                {t("therapists.createModal.submit")}
-              </Button>
-            </div>
-          </div>
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={onClose}>
+            {t("common.cancel")}
+          </Btn>
+          <Btn isLoading={isPending} tone="dark" onPress={handleSubmit}>
+            {isEdit ? t("common.save") : t("therapists.createModal.submit")}
+          </Btn>
+        </>
+      }
+      icon={isEdit ? <UserPen size={20} /> : <UserPlus size={20} />}
+      isOpen={isOpen}
+      size="2xl"
+      subtitle={t("therapists.createModal.subtitle")}
+      title={
+        isEdit
+          ? t("therapists.createModal.editTitle")
+          : t("therapists.createModal.title")
+      }
+      onClose={onClose}
+    >
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+        <Input
+          label={t("therapists.createModal.firstName")}
+          labelPlacement="outside"
+          placeholder={t("therapists.createModal.firstName")}
+          value={formData.name}
+          variant="bordered"
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+        />
+        <Input
+          label={t("therapists.createModal.lastName")}
+          labelPlacement="outside"
+          placeholder={t("therapists.createModal.lastName")}
+          value={formData.last_name}
+          variant="bordered"
+          onChange={(e) =>
+            setFormData({ ...formData, last_name: e.target.value })
+          }
+        />
+        <Input
+          inputMode="tel"
+          label={t("therapists.phone")}
+          labelPlacement="outside"
+          placeholder="+996 700 000 000"
+          type="tel"
+          value={formData.phone_number}
+          variant="bordered"
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              phone_number: normalizePhone(e.target.value),
+            })
+          }
+        />
+        <Input
+          label={t("therapists.rating")}
+          labelPlacement="outside"
+          placeholder="0"
+          type="number"
+          value={formData.raiting.toString()}
+          variant="bordered"
+          onChange={(e) =>
+            setFormData({
+              ...formData,
+              raiting: parseInt(e.target.value) || 0,
+            })
+          }
+        />
+        <Textarea
+          className="md:col-span-2"
+          label={t("therapists.description")}
+          labelPlacement="outside"
+          minRows={3}
+          placeholder={t("therapists.description")}
+          value={formData.description}
+          variant="bordered"
+          onChange={(e) =>
+            setFormData({ ...formData, description: e.target.value })
+          }
+        />
+      </div>
+    </AppModal>
   );
 }

@@ -1,22 +1,41 @@
-import { Card, CardHeader, CardBody } from "@heroui/card";
-import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
-import { ArrowRight, Search, Trash2, Edit } from "lucide-react";
-import { useState } from "react";
-import { CreateGameModal } from "./CreateGameModal";
-import { EditGameModal } from "./EditGameModal";
-import { ConfirmModal } from "@/shared/ui/ConfirmModal";
-import { useGames } from "@/shared/services/games/useGames";
-import { useDeleteGame } from "@/shared/services/games/useDeleteGame";
-import { Spinner } from "@heroui/spinner";
 import {
   Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
   DropdownItem,
+  DropdownMenu,
+  DropdownTrigger,
 } from "@heroui/dropdown";
-import { Game, GAME_TYPE_LABELS, GameType } from "@/shared/api/games/types";
+import { Gamepad2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import { CreateGameModal } from "./CreateGameModal";
+import { EditGameModal } from "./EditGameModal";
+
+import { Game, GAME_TYPE_LABELS, GameType } from "@/shared/api/games/types";
+import { useDeleteGame } from "@/shared/services/games/useDeleteGame";
+import { useGames } from "@/shared/services/games/useGames";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+import {
+  Btn,
+  DataTable,
+  IconTile,
+  Panel,
+  SearchInput,
+  StatusBadge,
+  Td,
+  Th,
+  Toolbar,
+  TR,
+  type Tone,
+} from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pager } from "@/shared/ui/Pager";
+import { QueryState } from "@/shared/ui/QueryState";
+
+const GAME_TYPE_TONE: Record<GameType, Tone> = {
+  [GameType.Quiz]: "sky",
+  [GameType.AudioSentenceOrdering]: "violet",
+};
 
 export default function GamesPage() {
   const { t } = useTranslation();
@@ -26,9 +45,15 @@ export default function GamesPage() {
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [gameToDelete, setGameToDelete] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
-  const [page] = useState(1);
+  const [page, setPage] = useState(1);
 
-  const { data: gamesData, isLoading } = useGames(page);
+  const {
+    data: gamesData,
+    isLoading,
+    isError,
+    isFetching,
+    refetch,
+  } = useGames(page);
   const { mutate: deleteGame, isPending: isDeleting } = useDeleteGame();
 
   const handleDeleteClick = (id: string) => {
@@ -38,8 +63,14 @@ export default function GamesPage() {
 
   const handleConfirmDelete = () => {
     if (gameToDelete) {
-      deleteGame(gameToDelete);
-      setGameToDelete(null);
+      deleteGame(gameToDelete, {
+        onSuccess: () => {
+          setIsConfirmDeleteOpen(false);
+          setGameToDelete(null);
+          if (page > 1 && (gamesData?.results?.length ?? 0) <= 1)
+            setPage(page - 1);
+        },
+      });
     }
   };
 
@@ -55,157 +86,154 @@ export default function GamesPage() {
   return (
     <>
       <div className="flex flex-col gap-6">
-        {/* Header with Search and Button */}
-        <div className="flex items-center justify-between gap-4">
-          <Input
+        <PageHeader
+          actions={
+            <Btn
+              startContent={<Plus size={18} />}
+              tone="dark"
+              onPress={() => setIsCreateModalOpen(true)}
+            >
+              {t("games.createNew")}
+            </Btn>
+          }
+          subtitle={t("games.subtitle")}
+          title={t("games.title")}
+        />
+
+        <Toolbar>
+          <SearchInput
             placeholder={t("games.search")}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            startContent={<Search className="text-default-400" size={20} />}
-            className="max-w-4xl"
-            classNames={{ inputWrapper: "bg-white" }}
-            variant="bordered"
-            size="lg"
-            radius="full"
+            onValueChange={setSearchQuery}
           />
-          <Button
-            radius="full"
-            size="lg"
-            className="bg-[#2d2d2d] text-white w-fit pr-2"
-            endContent={
-              <div className=" right-2 w-9 h-9 bg-green-400 rounded-full flex items-center justify-center">
-                <ArrowRight className="w-4 h-4 text-gray-800" />
-              </div>
-            }
-            onPress={() => setIsCreateModalOpen(true)}
-          >
-            {t("games.createNew")}
-          </Button>
-        </div>
+        </Toolbar>
 
-        {/* Games Card */}
-        <Card className="p-4" radius="lg">
-          <CardHeader>
-            <h2 className="text-3xl font-medium">{t("games.title")}</h2>
-          </CardHeader>
-          <CardBody>
-            {isLoading ? (
-              <div className="flex justify-center items-center py-20">
-                <Spinner size="lg" />
-              </div>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="border-y ">
-                      <th className="text-left py-2 font-medium text-gray-600">
-                        {t("games.gameName")}
-                      </th>
-                      <th className="text-left py-2 font-medium text-gray-600">
-                        {t("games.theme")}
-                      </th>
-                      <th className="text-left py-2 font-medium text-gray-600">
-                        {t("games.questionsCount")}
-                      </th>
-                      <th className="text-left py-2 font-medium text-gray-600">
-                        {t("games.gameType")}
-                      </th>
-                      <th className="text-left py-2 font-medium text-gray-600"></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {filteredGames && filteredGames.length > 0 ? (
-                      filteredGames.map((game) => (
-                        <tr
-                          key={game.id}
-                          className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
-                        >
-                          <td className="py-4">{game.name}</td>
-                          <td className="py-4 text-gray-600">{game.theme}</td>
-                          <td className="py-4 text-gray-600">
-                            {game.questions?.length || 0}
-                          </td>
-                          <td className="py-4 text-gray-600">
-                            {GAME_TYPE_LABELS[game.game_type as GameType] ??
-                              game.game_type}
-                          </td>
-                          <td className="py-4 text-right">
-                            <Dropdown>
-                              <DropdownTrigger>
-                                <Button
-                                  size="sm"
-                                  variant="light"
-                                  className="text-gray-600"
-                                >
-                                  ⋮
-                                </Button>
-                              </DropdownTrigger>
-                              <DropdownMenu aria-label="actions">
-                                <DropdownItem
-                                  key="edit"
-                                  startContent={<Edit size={16} />}
-                                  onPress={() => handleEdit(game)}
-                                >
-                                  {t("games.edit")}
-                                </DropdownItem>
-                                <DropdownItem
-                                  key="delete"
-                                  className="text-danger"
-                                  color="danger"
-                                  startContent={<Trash2 size={16} />}
-                                  onPress={() => handleDeleteClick(game.id)}
-                                >
-                                  {t("games.delete")}
-                                </DropdownItem>
-                              </DropdownMenu>
-                            </Dropdown>
-                          </td>
-                        </tr>
-                      ))
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan={5}
-                          className="py-8 text-center text-gray-500"
-                        >
-                          {t("games.notFound")}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardBody>
-        </Card>
+        <Panel flush>
+          <QueryState
+            emptyIcon={<Gamepad2 size={22} />}
+            emptyText={!searchQuery ? t("games.emptyText") : undefined}
+            emptyTitle={t("games.notFound")}
+            isEmpty={!filteredGames || filteredGames.length === 0}
+            isError={isError}
+            isLoading={isLoading}
+            onRetry={() => refetch()}
+          >
+            <DataTable minWidth={720}>
+              <thead>
+                <tr>
+                  <Th>{t("games.gameName")}</Th>
+                  <Th>{t("games.theme")}</Th>
+                  <Th className="text-right">{t("games.questionsCount")}</Th>
+                  <Th>{t("games.gameType")}</Th>
+                  <Th className="w-px">
+                    <span className="sr-only">{t("games.actions")}</span>
+                  </Th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredGames?.map((game) => (
+                  <tr key={game.id} className={TR}>
+                    <Td>
+                      <div className="flex items-center gap-3">
+                        <IconTile size="sm" tone="brand">
+                          <Gamepad2 size={16} />
+                        </IconTile>
+                        <span className="font-medium text-ink">
+                          {game.name}
+                        </span>
+                      </div>
+                    </Td>
+                    <Td className="text-gray-500">{game.theme || "—"}</Td>
+                    <Td className="text-right tabular-nums">
+                      {game.questions?.length || 0}
+                    </Td>
+                    <Td>
+                      <StatusBadge
+                        tone={
+                          GAME_TYPE_TONE[game.game_type as GameType] ?? "gray"
+                        }
+                      >
+                        {GAME_TYPE_LABELS[game.game_type as GameType] ??
+                          game.game_type}
+                      </StatusBadge>
+                    </Td>
+                    <Td className="text-right">
+                      <Dropdown placement="bottom-end">
+                        <DropdownTrigger>
+                          <Btn
+                            isIconOnly
+                            aria-label={t("games.actions")}
+                            size="sm"
+                            tone="ghost"
+                          >
+                            <MoreVertical size={16} />
+                          </Btn>
+                        </DropdownTrigger>
+                        <DropdownMenu aria-label={t("games.actions")}>
+                          <DropdownItem
+                            key="edit"
+                            startContent={<Pencil size={16} />}
+                            onPress={() => handleEdit(game)}
+                          >
+                            {t("games.edit")}
+                          </DropdownItem>
+                          <DropdownItem
+                            key="delete"
+                            className="text-danger"
+                            color="danger"
+                            startContent={<Trash2 size={16} />}
+                            onPress={() => handleDeleteClick(game.id)}
+                          >
+                            {t("games.delete")}
+                          </DropdownItem>
+                        </DropdownMenu>
+                      </Dropdown>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </DataTable>
+          </QueryState>
+        </Panel>
+
+        <Pager
+          hasNext={Boolean(gamesData?.next)}
+          hasPrev={Boolean(gamesData?.previous)}
+          isFetching={isFetching}
+          page={page}
+          pageItems={gamesData?.results?.length}
+          total={gamesData?.count}
+          onPageChange={setPage}
+        />
       </div>
+
       <CreateGameModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
       />
 
       <EditGameModal
+        game={selectedGame}
         isOpen={isEditModalOpen}
         onClose={() => {
           setIsEditModalOpen(false);
           setSelectedGame(null);
         }}
-        game={selectedGame}
       />
 
       <ConfirmModal
+        cancelText={t("common.cancel")}
+        confirmText={t("games.deleteConfirm")}
+        isLoading={isDeleting}
         isOpen={isConfirmDeleteOpen}
+        message={t("games.deleteMessage")}
+        title={t("games.deleteTitle")}
+        type="danger"
         onClose={() => {
           setIsConfirmDeleteOpen(false);
           setGameToDelete(null);
         }}
         onConfirm={handleConfirmDelete}
-        title={t("games.deleteTitle")}
-        message={t("games.deleteMessage")}
-        confirmText={t("games.deleteConfirm")}
-        cancelText={t("common.cancel")}
-        isLoading={isDeleting}
-        type="danger"
       />
     </>
   );

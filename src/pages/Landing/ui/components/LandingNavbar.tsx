@@ -11,20 +11,25 @@ import {
 } from "@heroui/navbar";
 import { Button } from "@heroui/button";
 import { LogIn, LogOut } from "lucide-react";
-import {
-  getAccessToken,
-  setAccessToken,
-  setRefreshToken,
-} from "@/shared/api/axios";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { btn } from "./landingUi";
+
+import { getAccessToken } from "@/shared/api/axios";
+import { logout } from "@/shared/lib/session";
+
 interface LandingNavbarProps {
+  /** Opens the login modal. */
   onOpenModal: () => void;
+  /** Opens the booking wizard; when set, a primary "Записаться" CTA is shown. */
+  onBook?: () => void;
 }
 
-export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
+export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const isLoggedIn = Boolean(getAccessToken());
   const { i18n, t } = useTranslation();
 
@@ -37,9 +42,8 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
   ];
 
   const handleLogout = () => {
-    setAccessToken(null);
-    setRefreshToken(null);
-    localStorage.removeItem("user_role");
+    logout(queryClient);
+    setIsMenuOpen(false);
     navigate("/");
   };
 
@@ -51,8 +55,13 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
     if (href.startsWith("#")) {
       const scroll = () => {
         const el = document.querySelector(href);
-        if (el) el.scrollIntoView({ behavior: "smooth" });
+        const reduce = window.matchMedia?.(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+
+        if (el) el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
       };
+
       if (window.location.pathname !== "/") {
         navigate("/");
         setTimeout(scroll, 300);
@@ -68,39 +77,44 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
 
   return (
     <Navbar
-      isMenuOpen={isMenuOpen}
-      onMenuOpenChange={setIsMenuOpen}
-      maxWidth="xl"
-      position="sticky"
-      className="absolute top-3 left-0 right-0 z-40 bg-transparent"
+      className="fixed top-3 left-0 right-0 z-40 bg-transparent"
       classNames={{
         base: "shadow-none bg-transparent backdrop-blur-none backdrop-saturate-100",
         wrapper:
-          "bg-white rounded-2xl shadow-[0_1px_0_rgba(255,255,255,0.4)] px-4 md:px-5 mx-4 md:mx-auto max-w-6xl h-14",
-        menu: "bg-white/95 backdrop-blur-md pt-4 gap-4",
+          "bg-white/95 backdrop-blur-md rounded-2xl ring-1 ring-black/5 shadow-[0_10px_30px_-12px_rgba(16,24,40,0.28)] px-3 sm:px-4 md:px-5 mx-3 sm:mx-4 md:mx-auto max-w-6xl h-14 gap-2",
+        menu: "bg-white/95 backdrop-blur-md pt-6 px-5 gap-1",
       }}
+      isMenuOpen={isMenuOpen}
+      maxWidth="xl"
+      position="sticky"
+      onMenuOpenChange={setIsMenuOpen}
     >
       {/* Mobile toggle */}
       <NavbarContent className="md:!hidden" justify="start">
         <NavbarMenuToggle
-          aria-label={isMenuOpen ? "Закрыть меню" : "Открыть меню"}
+          aria-label={
+            isMenuOpen ? t("landing.nav.closeMenu") : t("landing.nav.openMenu")
+          }
         />
       </NavbarContent>
 
       <NavbarBrand>
-        <a href="/">
-          <img src="/logo.png" alt="Logomir" className="h-14 w-auto" />
+        <a
+          className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]"
+          href="/"
+        >
+          <img alt="Logomir" className="h-14 w-auto" src="/logo.png" />
         </a>
       </NavbarBrand>
 
       {/* Desktop nav links */}
-      <NavbarContent className="hidden md:flex gap-7" justify="center">
+      <NavbarContent className="hidden md:flex gap-1 lg:gap-2" justify="center">
         {menuItems.map((item) => (
           <NavbarItem key={item.href}>
             <Link
+              className="rounded-full px-3 py-2 text-[15px] font-medium text-ink/80 transition-colors outline-none hover:bg-[#f0fdf4] hover:text-[#15803d] focus-visible:ring-2 focus-visible:ring-[#15803d] lg:text-base"
               to={item.href}
               onClick={(e) => handleNavClick(e, item.href)}
-              className="text-base text-[#242424] font-medium hover:text-[#3cb96a] transition-colors"
             >
               {item.label}
             </Link>
@@ -112,16 +126,18 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
       <NavbarContent justify="end">
         {/* Language switcher */}
         <NavbarItem>
-          <div className="flex gap-1">
+          <div className="flex rounded-full bg-gray-100 p-0.5">
             {["ru", "kg"].map((lang) => (
               <button
                 key={lang}
-                onClick={() => i18n.changeLanguage(lang)}
-                className={`text-xs px-2.5 py-1 rounded-full font-medium transition-colors ${
+                aria-pressed={i18n.language === lang}
+                className={`h-7 min-w-8 rounded-full px-2 text-xs font-semibold transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] ${
                   i18n.language === lang
-                    ? "bg-[#242424] text-white"
-                    : "text-[#242424] hover:bg-gray-100"
+                    ? "bg-ink text-white shadow-sm"
+                    : "text-ink/70 hover:text-ink"
                 }`}
+                type="button"
+                onClick={() => i18n.changeLanguage(lang)}
               >
                 {lang.toUpperCase()}
               </button>
@@ -129,20 +145,45 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
           </div>
         </NavbarItem>
 
-        <NavbarItem>
+        {onBook && (
+          <NavbarItem>
+            <Button
+              disableRipple
+              className={btn(
+                "primary",
+                "sm",
+                "h-10 min-w-0 px-4 md:px-5 data-[hover=true]:opacity-100",
+              )}
+              onPress={onBook}
+            >
+              {t("landing.nav.book")}
+            </Button>
+          </NavbarItem>
+        )}
+        <NavbarItem className={onBook ? "hidden md:flex" : undefined}>
           {isLoggedIn ? (
             <Button
+              disableRipple
+              className={btn(
+                "secondary",
+                "sm",
+                "h-10 min-w-0 data-[hover=true]:opacity-100",
+              )}
+              endContent={<LogOut size={16} />}
               onPress={handleLogout}
-              className="bg-red-400 text-white text-sm font-semibold hover:bg-red-500 rounded-xl h-9 px-5"
-              endContent={<LogOut size={18} />}
             >
               {t("landing.nav.logout")}
             </Button>
           ) : (
             <Button
+              disableRipple
+              className={btn(
+                onBook ? "secondary" : "primary",
+                "sm",
+                "h-10 min-w-0 data-[hover=true]:opacity-100",
+              )}
+              endContent={<LogIn size={16} />}
               onPress={onOpenModal}
-              className="bg-[#7bcf58] text-white text-sm font-semibold hover:bg-[#6fc44c] rounded-xl h-9 px-5"
-              endContent={<LogIn size={18} />}
             >
               {t("landing.nav.login")}
             </Button>
@@ -155,12 +196,12 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
         {menuItems.map((item) => (
           <NavbarMenuItem key={item.href}>
             <a
+              className="block w-full rounded-2xl px-4 py-3 text-lg font-semibold text-ink transition-colors hover:bg-[#f0fdf4] hover:text-[#15803d]"
               href={item.href}
               onClick={(e) => {
                 handleNavClick(e, item.href);
                 setIsMenuOpen(false);
               }}
-              className="w-full text-base text-[#242424] font-medium py-2 block"
             >
               {item.label}
             </a>
@@ -169,23 +210,33 @@ export function LandingNavbar({ onOpenModal }: LandingNavbarProps) {
         <NavbarMenuItem>
           {isLoggedIn ? (
             <Button
+              disableRipple
+              className={btn(
+                "secondary",
+                "md",
+                "mt-4 w-full data-[hover=true]:opacity-100",
+              )}
+              endContent={<LogOut size={18} />}
               onPress={() => {
                 setIsMenuOpen(false);
                 handleLogout();
               }}
-              className="bg-red-400 text-white text-base font-semibold hover:bg-red-500 rounded-xl w-full mt-2"
-              endContent={<LogOut size={18} />}
             >
               {t("landing.nav.logout")}
             </Button>
           ) : (
             <Button
+              disableRipple
+              className={btn(
+                onBook ? "secondary" : "primary",
+                "md",
+                "mt-4 w-full data-[hover=true]:opacity-100",
+              )}
+              endContent={<LogIn size={18} />}
               onPress={() => {
                 setIsMenuOpen(false);
                 onOpenModal();
               }}
-              className="bg-[#7bcf58] text-white text-base font-semibold hover:bg-[#6fc44c] rounded-xl w-full mt-2"
-              endContent={<LogIn size={18} />}
             >
               {t("landing.nav.login")}
             </Button>

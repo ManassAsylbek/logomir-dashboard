@@ -1,11 +1,35 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { Button } from "@heroui/button";
+import type { ReactNode } from "react";
+
+import { Checkbox } from "@heroui/checkbox";
 import { Input } from "@heroui/input";
 import { Spinner } from "@heroui/spinner";
 import { Progress } from "@heroui/progress";
 import { useMemo, useState } from "react";
 import { toast } from "react-hot-toast";
-import { ArrowRight, CheckCircle2, Phone, UserPlus, Wallet } from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CalendarClock,
+  Check,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  Plus,
+  RotateCcw,
+  UserPlus,
+  Video,
+  Wallet,
+} from "lucide-react";
+
+import {
+  ChoiceCard,
+  ChoiceGroup,
+  GroupNote,
+  PanelFooter,
+  StepIndicator,
+} from "./parts";
 
 import { getStudents } from "@/shared/api/students/getStudents";
 import { Student } from "@/shared/api/students/types";
@@ -22,9 +46,23 @@ import { useConfirmPayment } from "@/shared/services/payments/useConfirmPayment"
 import { useCreateLesson } from "@/shared/services/lessons/useCreateLesson";
 import {
   PHONE_COUNTRY_CODE,
+  displayPhone,
+  formatPhonePretty,
   isValidPhone,
   normalizePhone,
 } from "@/shared/lib/phone";
+import { formatTimeRange, formatWeekdayDate } from "@/shared/lib/date";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+import {
+  AccentIcon,
+  Btn,
+  IconTile,
+  Panel,
+  SectionLabel,
+  Segmented,
+  StatusBadge,
+} from "@/shared/ui/kit";
 
 type Step =
   | "phone"
@@ -50,7 +88,12 @@ async function findStudentByPhone(phone: string): Promise<Student | null> {
   let page = 1;
 
   while (page <= 10) {
-    const { data } = await getStudents(page);
+    // `phone` / `page_size` are honoured by the updated backend (one request);
+    // the old one ignores them and we keep paging and matching locally.
+    const { data } = await getStudents(page, undefined, {
+      phone: target,
+      page_size: 100,
+    });
     const found = data.results.find((s) => {
       const p = digitsOnly(s.phone_number ?? "");
       const u = digitsOnly(s.username ?? "");
@@ -87,6 +130,56 @@ function formatSlot(start: string | null, end: string | null): string {
   return endStr ? `${date} ${startStr}–${endStr}` : `${date} ${startStr}`;
 }
 
+/** Wizard stage shown in the step indicator. */
+const STAGE_OF: Record<Step, number> = {
+  phone: 0,
+  register: 1,
+  existing: 1,
+  tariff: 2,
+  balance_book: 2,
+  done: 3,
+};
+
+const FIELD_CLASSES = {
+  label: "text-sm font-medium text-gray-700",
+  inputWrapper:
+    "bg-white border-black/10 data-[hover=true]:border-black/20 group-data-[focus=true]:border-brand-500",
+};
+
+/** Panel titles may wrap on phones instead of being cut with an ellipsis. */
+const Wrap = ({ children }: { children: ReactNode }) => (
+  <span className="whitespace-normal">{children}</span>
+);
+
+const specialistName = (sp: {
+  id: number;
+  name: string | null;
+  last_name: string | null;
+}) => [sp.name, sp.last_name].filter(Boolean).join(" ") || `#${sp.id}`;
+
+/** Free slots grouped by calendar day, in the order the API returned them. */
+function groupSlotsByDay<T extends { start_time: string | null }>(slots: T[]) {
+  const groups: { key: string; label: string; items: T[] }[] = [];
+
+  for (const slot of slots) {
+    const d = slot.start_time ? new Date(slot.start_time) : null;
+    const key = d && !Number.isNaN(d.getTime()) ? d.toDateString() : "—";
+    let group = groups.find((g) => g.key === key);
+
+    if (!group) {
+      group = {
+        key,
+        label: key === "—" ? "—" : formatWeekdayDate(slot.start_time),
+        items: [],
+      };
+      groups.push(group);
+    }
+    group.items.push(slot);
+  }
+
+  return groups;
+}
+
 const STEP_TITLES: Record<Step, string> = {
   phone: "Шаг 1. Телефон клиента",
   register: "Шаг 2. Данные клиента",
@@ -97,6 +190,7 @@ const STEP_TITLES: Record<Step, string> = {
 };
 
 export default function ClientBookingPage() {
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState(PHONE_COUNTRY_CODE);
   const [userId, setUserId] = useState<number | null>(null);
@@ -251,6 +345,16 @@ export default function ClientBookingPage() {
         },
         onError: async (e: any) => {
           const data = e?.response?.data;
+
+          // Updated backend: 409 {code: "user_exists", user_id}.
+          if (data?.code === "user_exists" && data?.user_id) {
+            setUserId(Number(data.user_id));
+            resetSelections();
+            setStep("tariff");
+            toast(t("clientBooking.userExists"), { icon: "ℹ️" });
+
+            return;
+          }
           const usernameErr = Array.isArray(data?.username)
             ? data.username[0]
             : data?.username;
@@ -320,6 +424,7 @@ export default function ClientBookingPage() {
         amount: tariff.price,
         lesson_type: lessonType,
         status: "pending",
+        ...(isOffline && branchId ? { branch: branchId } : {}),
       },
       {
         onSuccess: (payRes) => {
@@ -346,9 +451,14 @@ export default function ClientBookingPage() {
         onError: (e: any) => {
           const d = e?.response?.data;
           const msg =
-            d?.detail ?? d?.first_slot ?? d?.non_field_errors?.[0] ?? "Не удалось создать платёж";
+            d?.detail ??
+            d?.first_slot ??
+            d?.non_field_errors?.[0] ??
+            "Не удалось создать платёж";
 
-          toast.error(typeof msg === "string" ? msg : "Не удалось создать платёж");
+          toast.error(
+            typeof msg === "string" ? msg : "Не удалось создать платёж",
+          );
         },
       },
     );
@@ -393,275 +503,416 @@ export default function ClientBookingPage() {
 
   // ── Render helpers ───────────────────────────────────────────────────
 
+  const clientName =
+    foundStudent?.full_name || foundStudent?.username || newUser.full_name;
+  const clientPhone = displayPhone(foundStudent?.phone_number || phone);
+  const chosenTariff = tariffsArr.find((tr) => tr.id === selectedTariff);
+  const slotGroups = groupSlotsByDay(slots);
+
+  const backButton = (onPress: () => void) => (
+    <Btn
+      className="w-full sm:w-auto"
+      startContent={<ArrowLeft size={16} />}
+      tone="ghost"
+      onPress={onPress}
+    >
+      {t("clientBooking.back")}
+    </Btn>
+  );
+
   const renderBookingFormFields = () => (
     <>
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-gray-700">Тип урока</label>
-        <select
-          value={lessonType}
-          onChange={(e) => {
-            setLessonType(e.target.value as LessonType);
-            setSpecialistId(null);
-            setSlotId(null);
-          }}
-          className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-        >
-          <option value="online">Онлайн</option>
-          <option value="offline">Оффлайн</option>
-        </select>
-      </div>
+      <ChoiceGroup legend="Тип урока">
+        <div className="grid grid-cols-2 gap-3">
+          {(
+            [
+              {
+                key: "online",
+                label: "Онлайн",
+                icon: <Video size={16} />,
+                tone: "violet",
+              },
+              {
+                key: "offline",
+                label: "Оффлайн",
+                icon: <MapPin size={16} />,
+                tone: "orange",
+              },
+            ] as const
+          ).map((opt) => (
+            <ChoiceCard
+              key={opt.key}
+              selected={lessonType === opt.key}
+              onSelect={() => {
+                // Same as the old <select>: only a real change resets the rest.
+                if (lessonType === opt.key) return;
+                setLessonType(opt.key);
+                setSpecialistId(null);
+                setSlotId(null);
+              }}
+            >
+              <span className="flex items-center gap-3 pr-6">
+                <IconTile size="sm" tone={opt.tone}>
+                  {opt.icon}
+                </IconTile>
+                <span className="font-medium text-ink">{opt.label}</span>
+              </span>
+            </ChoiceCard>
+          ))}
+        </div>
+      </ChoiceGroup>
 
       {isOffline && (
-        <div className="flex flex-col gap-1">
-          <label className="text-sm font-medium text-gray-700">Филиал</label>
-          <select
-            value={branchId ?? ""}
-            onChange={(e) => {
-              setBranchId(e.target.value ? Number(e.target.value) : null);
-              setSpecialistId(null);
-              setSlotId(null);
-            }}
-            className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-          >
-            <option value="">
-              {branchesLoading ? "Загрузка…" : "Выберите филиал"}
-            </option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name ?? `Филиал #${b.id}`}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ChoiceGroup legend="Филиал">
+          {branchesLoading ? (
+            <GroupNote>Загрузка…</GroupNote>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {branches.map((b) => (
+                <ChoiceCard
+                  key={b.id}
+                  selected={branchId === b.id}
+                  onSelect={() => {
+                    if (branchId === b.id) return;
+                    setBranchId(b.id);
+                    setSpecialistId(null);
+                    setSlotId(null);
+                  }}
+                >
+                  <span className="flex items-start gap-3 pr-6">
+                    <IconTile size="sm" tone="orange">
+                      <MapPin size={16} />
+                    </IconTile>
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium text-ink">
+                        {b.name ?? `Филиал #${b.id}`}
+                      </span>
+                      {(b.address || b.city) && (
+                        <span className="block truncate text-xs text-gray-500">
+                          {[b.city, b.address].filter(Boolean).join(", ")}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                </ChoiceCard>
+              ))}
+            </div>
+          )}
+        </ChoiceGroup>
       )}
 
-      <div className="flex flex-col gap-1">
-        <label className="text-sm font-medium text-gray-700">Специалист</label>
-        <select
-          value={specialistId ?? ""}
-          onChange={(e) => {
-            setSpecialistId(e.target.value ? Number(e.target.value) : null);
-            setSlotId(null);
-          }}
-          className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-          disabled={isOffline && !branchId}
-        >
-          <option value="">
-            {isOffline && !branchId
-              ? "Сначала выберите филиал"
-              : "Выберите специалиста"}
-          </option>
-          {specialists.map((sp) => (
-            <option key={sp.id} value={sp.id}>
-              {[sp.name, sp.last_name].filter(Boolean).join(" ") ||
-                `#${sp.id}`}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <label className="text-sm font-medium text-gray-700">Слот</label>
-        {!specialistId ? (
-          <p className="text-sm text-gray-500">Сначала выберите специалиста</p>
-        ) : slotsLoading ? (
-          <div className="flex justify-center py-6">
-            <Spinner />
-          </div>
-        ) : slots.length === 0 ? (
-          <p className="text-sm text-gray-500">Нет свободных слотов</p>
+      <ChoiceGroup legend="Специалист">
+        {isOffline && !branchId ? (
+          <GroupNote>Сначала выберите филиал</GroupNote>
+        ) : specialists.length === 0 ? (
+          <GroupNote>{t("clientBooking.noSpecialists")}</GroupNote>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[260px] overflow-auto">
-            {slots.map((slot) => {
-              const active = slotId === slot.id;
-
-              return (
-                <button
-                  key={slot.id}
-                  type="button"
-                  onClick={() => setSlotId(slot.id)}
-                  className={`text-sm p-2 rounded-lg border transition-colors ${
-                    active
-                      ? "border-[#22bb79] bg-[#e7f9f0] text-[#0e6b3f]"
-                      : "border-gray-200 bg-white hover:border-gray-400"
-                  }`}
-                >
-                  {formatSlot(slot.start_time, slot.end_time)}
-                </button>
-              );
-            })}
+          <div className="grid max-h-[340px] gap-3 overflow-y-auto p-0.5 sm:grid-cols-2">
+            {specialists.map((sp) => (
+              <ChoiceCard
+                key={sp.id}
+                selected={specialistId === sp.id}
+                onSelect={() => {
+                  if (specialistId === sp.id) return;
+                  setSpecialistId(sp.id);
+                  setSlotId(null);
+                }}
+              >
+                <span className="flex items-center gap-3 pr-6">
+                  <UserAvatar name={specialistName(sp)} src={sp.image} />
+                  <span className="min-w-0">
+                    <span className="block truncate font-medium text-ink">
+                      {specialistName(sp)}
+                    </span>
+                    {sp.description && (
+                      <span className="block truncate text-xs text-gray-500">
+                        {sp.description}
+                      </span>
+                    )}
+                  </span>
+                </span>
+              </ChoiceCard>
+            ))}
           </div>
         )}
-      </div>
+      </ChoiceGroup>
+
+      <ChoiceGroup
+        hint={
+          specialistId && slots.length > 0
+            ? t("clientBooking.slotsCount", { count: slots.length })
+            : undefined
+        }
+        legend="Слот"
+      >
+        {!specialistId ? (
+          <GroupNote>Сначала выберите специалиста</GroupNote>
+        ) : slotsLoading ? (
+          <div className="flex justify-center py-6">
+            <Spinner color="primary" />
+          </div>
+        ) : slots.length === 0 ? (
+          <GroupNote>Нет свободных слотов</GroupNote>
+        ) : (
+          <div className="flex max-h-[320px] flex-col gap-4 overflow-y-auto rounded-2xl border border-black/[0.06] bg-gray-50/50 p-3 sm:p-4">
+            {slotGroups.map((group) => (
+              <div key={group.key} className="flex flex-col gap-2">
+                <SectionLabel className="first-letter:uppercase">
+                  {group.label}
+                </SectionLabel>
+                <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-4">
+                  {group.items.map((slot) => (
+                    <ChoiceCard
+                      key={slot.id}
+                      compact
+                      selected={slotId === slot.id}
+                      onSelect={() => setSlotId(slot.id)}
+                    >
+                      <span
+                        className={`font-medium tabular-nums ${
+                          slotId === slot.id ? "text-brand-700" : "text-ink"
+                        }`}
+                      >
+                        {formatTimeRange(slot.start_time, slot.end_time) ||
+                          formatSlot(slot.start_time, slot.end_time)}
+                      </span>
+                    </ChoiceCard>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </ChoiceGroup>
     </>
   );
 
   // ── Render ───────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col gap-6 max-w-3xl mx-auto w-full">
-      <div>
-        <h1 className="text-3xl font-medium">Запись клиента</h1>
-        <p className="text-sm text-gray-500 mt-1">{STEP_TITLES[step]}</p>
-      </div>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <PageHeader
+        actions={
+          step !== "phone" && step !== "done" ? (
+            <Btn
+              size="sm"
+              startContent={<RotateCcw size={14} />}
+              tone="ghost"
+              onPress={resetAll}
+            >
+              {t("clientBooking.restart")}
+            </Btn>
+          ) : undefined
+        }
+        subtitle={STEP_TITLES[step]}
+        title="Запись клиента"
+      />
+
+      <StepIndicator
+        current={STAGE_OF[step]}
+        label={t("clientBooking.stepsLabel")}
+        steps={[
+          t("clientBooking.stepPhone"),
+          t("clientBooking.stepClient"),
+          t("clientBooking.stepBooking"),
+          t("clientBooking.stepDone"),
+        ]}
+      />
 
       {/* PHONE */}
       {step === "phone" && (
-        <Card className="bg-white shadow-sm">
-          <CardHeader className="px-6 pt-5 pb-3 flex items-center gap-2">
-            <Phone size={18} className="text-[#3cb96a]" />
-            <span className="text-lg font-medium">Введите номер телефона клиента</span>
-          </CardHeader>
-          <CardBody className="px-6 pb-6 flex flex-col gap-4">
+        <Panel
+          icon={<Phone size={16} />}
+          iconTone="brand"
+          title={<Wrap>Введите номер телефона клиента</Wrap>}
+        >
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              handlePhoneSubmit();
+            }}
+          >
             <Input
-              type="tel"
+              classNames={FIELD_CLASSES}
+              description={t("clientBooking.phoneHint")}
               inputMode="tel"
+              label={t("clientBooking.phoneLabel")}
+              labelPlacement="outside"
               placeholder="+996 700 000 000"
-              value={phone}
-              onValueChange={(v) => setPhone(normalizePhone(v))}
               size="lg"
+              type="tel"
+              value={phone}
               variant="bordered"
-              classNames={{ inputWrapper: "bg-white" }}
+              onValueChange={(v) => setPhone(normalizePhone(v))}
             />
-            <Button
-              className="bg-[#2d2d2d] text-white rounded-full self-end px-6"
-              endContent={<ArrowRight size={16} />}
-              isLoading={lookupPending}
-              onPress={handlePhoneSubmit}
-            >
-              Продолжить
-            </Button>
-          </CardBody>
-        </Card>
+            <PanelFooter>
+              <span className="hidden sm:block" />
+              <Btn
+                className="w-full sm:w-auto"
+                endContent={
+                  !lookupPending && (
+                    <AccentIcon>
+                      <ArrowRight size={14} />
+                    </AccentIcon>
+                  )
+                }
+                isLoading={lookupPending}
+                tone="dark"
+                type="submit"
+              >
+                Продолжить
+              </Btn>
+            </PanelFooter>
+          </form>
+        </Panel>
       )}
 
       {/* REGISTER */}
       {step === "register" && (
-        <Card className="bg-white shadow-sm">
-          <CardHeader className="px-6 pt-5 pb-3 flex items-center gap-2">
-            <UserPlus size={18} className="text-[#3cb96a]" />
-            <div className="flex flex-col">
-              <span className="text-lg font-medium">Данные нового клиента</span>
-              <span className="text-xs text-gray-500">{phone}</span>
-            </div>
-          </CardHeader>
-          <CardBody className="px-6 pb-6 flex flex-col gap-4">
+        <Panel
+          icon={<UserPlus size={16} />}
+          iconTone="brand"
+          subtitle={formatPhonePretty(phone)}
+          title={<Wrap>Данные нового клиента</Wrap>}
+        >
+          <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
             <Input
+              className="sm:col-span-2"
+              classNames={FIELD_CLASSES}
               label="ФИО"
+              labelPlacement="outside"
               placeholder="Имя клиента"
               value={newUser.full_name}
-              onValueChange={(v) => setNewUser((u) => ({ ...u, full_name: v }))}
-              size="lg"
               variant="bordered"
-              classNames={{ inputWrapper: "bg-white" }}
+              onValueChange={(v) => setNewUser((u) => ({ ...u, full_name: v }))}
             />
             <Input
+              autoComplete="new-password"
+              classNames={FIELD_CLASSES}
               label="Пароль (минимум 6 символов)"
+              labelPlacement="outside"
               placeholder="••••••"
               type="password"
               value={newUser.password}
-              onValueChange={(v) => setNewUser((u) => ({ ...u, password: v }))}
-              size="lg"
               variant="bordered"
-              classNames={{ inputWrapper: "bg-white" }}
+              onValueChange={(v) => setNewUser((u) => ({ ...u, password: v }))}
             />
-            <div className="grid grid-cols-2 gap-3">
-              <Input
-                label="Возраст"
-                type="number"
-                placeholder="7"
-                value={newUser.age}
-                onValueChange={(v) => setNewUser((u) => ({ ...u, age: v }))}
-                size="lg"
-                variant="bordered"
-                classNames={{ inputWrapper: "bg-white" }}
+            <Input
+              classNames={FIELD_CLASSES}
+              inputMode="numeric"
+              label="Возраст"
+              labelPlacement="outside"
+              placeholder="7"
+              type="number"
+              value={newUser.age}
+              variant="bordered"
+              onValueChange={(v) => setNewUser((u) => ({ ...u, age: v }))}
+            />
+            <ChoiceGroup legend="Пол">
+              <Segmented<"Male" | "Female">
+                className="w-fit"
+                options={[
+                  { key: "Male", label: "Мужской" },
+                  { key: "Female", label: "Женский" },
+                ]}
+                value={newUser.gender}
+                onChange={(gender) => setNewUser((u) => ({ ...u, gender }))}
               />
-              <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Пол</label>
-                <select
-                  value={newUser.gender}
-                  onChange={(e) =>
-                    setNewUser((u) => ({
-                      ...u,
-                      gender: e.target.value as "Male" | "Female",
-                    }))
-                  }
-                  className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                >
-                  <option value="Male">Мужской</option>
-                  <option value="Female">Женский</option>
-                </select>
-              </div>
-            </div>
-            <label className="inline-flex items-center gap-2 text-sm text-gray-700 select-none">
-              <input
-                type="checkbox"
-                checked={newUser.is_child}
-                onChange={(e) =>
-                  setNewUser((u) => ({ ...u, is_child: e.target.checked }))
+            </ChoiceGroup>
+            <div className="flex items-end pb-1">
+              <Checkbox
+                color="primary"
+                isSelected={newUser.is_child}
+                onValueChange={(is_child) =>
+                  setNewUser((u) => ({ ...u, is_child }))
                 }
-                className="w-4 h-4"
-              />
-              Учётка ребёнка
-            </label>
-            <Button
-              className="bg-[#2d2d2d] text-white rounded-full self-end px-6"
-              endContent={<ArrowRight size={16} />}
+              >
+                <span className="text-sm text-gray-700">Учётка ребёнка</span>
+              </Checkbox>
+            </div>
+          </div>
+          <PanelFooter>
+            {backButton(() => setStep("phone"))}
+            <Btn
+              className="w-full sm:w-auto"
+              endContent={
+                !register.isPending && (
+                  <AccentIcon>
+                    <ArrowRight size={14} />
+                  </AccentIcon>
+                )
+              }
               isLoading={register.isPending}
+              tone="dark"
               onPress={handleRegister}
             >
               Создать клиента
-            </Button>
-          </CardBody>
-        </Card>
+            </Btn>
+          </PanelFooter>
+        </Panel>
       )}
 
       {/* EXISTING — balance + choice */}
       {step === "existing" && (
-        <Card className="bg-white shadow-sm">
-          <CardHeader className="px-6 pt-5 pb-3 flex items-center gap-2">
-            <Wallet size={18} className="text-[#3cb96a]" />
-            <div className="flex flex-col">
-              <span className="text-lg font-medium">
-                {foundStudent?.full_name || foundStudent?.username}
-              </span>
-              <span className="text-xs text-gray-500">
-                {foundStudent?.phone_number || phone}
-              </span>
+        <Panel>
+          <div className="flex flex-col gap-6">
+            <div className="flex items-center gap-4">
+              <UserAvatar
+                className="ring-4 ring-brand-50"
+                name={clientName}
+                size="lg"
+                src={foundStudent?.avatar}
+              />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-lg font-semibold text-ink">
+                  {clientName}
+                </div>
+                <div className="truncate text-sm text-gray-500 tabular-nums">
+                  {clientPhone}
+                </div>
+              </div>
+              <StatusBadge className="hidden sm:inline-flex" tone="brand">
+                Клиент найден
+              </StatusBadge>
             </div>
-          </CardHeader>
-          <CardBody className="px-6 pb-6 flex flex-col gap-5">
-            <div>
-              <h4 className="text-sm font-medium text-gray-700 mb-2">Баланс</h4>
+
+            <div className="flex flex-col gap-3">
+              <SectionLabel>Баланс</SectionLabel>
               {balanceLoading ? (
                 <div className="flex justify-center py-4">
-                  <Spinner size="sm" />
+                  <Spinner color="primary" size="sm" />
                 </div>
               ) : balance.length === 0 ? (
-                <p className="text-sm text-gray-500">У клиента ещё нет тарифов</p>
+                <GroupNote>У клиента ещё нет тарифов</GroupNote>
               ) : (
-                <div className="flex flex-col gap-3">
+                <div className="grid gap-3 sm:grid-cols-2">
                   {balance.map((ut) => (
                     <div
                       key={ut.id}
-                      className="rounded-xl border border-gray-200 p-3"
+                      className="flex flex-col gap-2.5 rounded-2xl border border-black/[0.06] bg-gray-50/50 p-4"
                     >
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-medium">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="min-w-0 truncate text-sm font-medium text-ink">
                           {ut.tariff_name ?? `Тариф #${ut.tariff}`}
                         </span>
-                        <span className="text-sm text-gray-600">
-                          осталось {ut.lessons_left}/{ut.lessons_total}
+                        <span className="shrink-0 text-sm text-gray-500 tabular-nums">
+                          осталось{" "}
+                          <span className="font-semibold text-ink">
+                            {ut.lessons_left}
+                          </span>
+                          /{ut.lessons_total}
                         </span>
                       </div>
                       <Progress
+                        aria-label={ut.tariff_name ?? `Тариф #${ut.tariff}`}
+                        color="primary"
+                        size="sm"
                         value={
                           ut.lessons_total
                             ? (ut.lessons_left / ut.lessons_total) * 100
                             : 0
                         }
-                        color="success"
-                        size="sm"
                       />
                     </div>
                   ))}
@@ -669,69 +920,142 @@ export default function ClientBookingPage() {
               )}
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button
-                className="flex-1 bg-[#22bb79] text-white rounded-full"
-                isDisabled={availableTariffs.length === 0}
-                onPress={() => {
-                  resetSelections();
-                  if (availableTariffs.length === 1) {
-                    setUserTariffId(availableTariffs[0].id);
-                  }
-                  setStep("balance_book");
-                }}
-              >
-                Записать из текущего тарифа
-              </Button>
-              <Button
-                className="flex-1 bg-[#2d2d2d] text-white rounded-full"
-                onPress={() => {
-                  resetSelections();
-                  setStep("tariff");
-                }}
-              >
-                Новый тариф
-              </Button>
+            <div className="flex flex-col gap-3">
+              <SectionLabel>{t("clientBooking.whatNext")}</SectionLabel>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <button
+                  className="group flex items-start gap-3 rounded-2xl border border-black/[0.08] bg-white p-4 text-left transition-all hover:border-brand-500 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:pointer-events-none disabled:opacity-50"
+                  disabled={availableTariffs.length === 0}
+                  type="button"
+                  onClick={() => {
+                    resetSelections();
+                    if (availableTariffs.length === 1) {
+                      setUserTariffId(availableTariffs[0].id);
+                    }
+                    setStep("balance_book");
+                  }}
+                >
+                  <IconTile tone="brand">
+                    <Wallet size={18} />
+                  </IconTile>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-ink">
+                      Записать из текущего тарифа
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {availableTariffs.length === 0
+                        ? t("clientBooking.noLessonsLeft")
+                        : t("clientBooking.fromBalanceHint")}
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className="mt-1 shrink-0 text-gray-300 transition-colors group-hover:text-brand-500"
+                    size={16}
+                  />
+                </button>
+                <button
+                  className="group flex items-start gap-3 rounded-2xl border border-black/[0.08] bg-white p-4 text-left transition-all hover:border-brand-500 hover:shadow-card-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  type="button"
+                  onClick={() => {
+                    resetSelections();
+                    setStep("tariff");
+                  }}
+                >
+                  <IconTile tone="sky">
+                    <Plus size={18} />
+                  </IconTile>
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-ink">
+                      Новый тариф
+                    </span>
+                    <span className="mt-0.5 block text-xs text-gray-500">
+                      {t("clientBooking.newTariffHint")}
+                    </span>
+                  </span>
+                  <ArrowRight
+                    className="mt-1 shrink-0 text-gray-300 transition-colors group-hover:text-brand-500"
+                    size={16}
+                  />
+                </button>
+              </div>
             </div>
-          </CardBody>
-        </Card>
+          </div>
+          <PanelFooter>{backButton(() => setStep("phone"))}</PanelFooter>
+        </Panel>
       )}
 
       {/* TARIFF + payment */}
       {step === "tariff" && (
-        <Card className="bg-white shadow-sm">
-          <CardHeader className="px-6 pt-5 pb-3 flex items-center gap-2">
-            <Wallet size={18} className="text-[#3cb96a]" />
-            <span className="text-lg font-medium">Выбор тарифа и оплата</span>
-          </CardHeader>
-          <CardBody className="px-6 pb-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Тариф</label>
-              <select
-                value={selectedTariff ?? ""}
-                onChange={(e) =>
-                  setSelectedTariff(
-                    e.target.value ? Number(e.target.value) : null,
-                  )
-                }
-                className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-              >
-                <option value="">
-                  {tariffsLoading ? "Загрузка…" : "Выберите тариф"}
-                </option>
-                {tariffsArr.map((tr) => (
-                  <option key={tr.id} value={tr.id}>
-                    {tr.name} · {tr.lesson_count} зан. · {tr.price} сом
-                  </option>
-                ))}
-              </select>
-            </div>
+        <Panel
+          icon={<Wallet size={16} />}
+          iconTone="brand"
+          subtitle={[clientName, clientPhone].filter(Boolean).join(" · ")}
+          title={<Wrap>Выбор тарифа и оплата</Wrap>}
+        >
+          <div className="flex flex-col gap-7">
+            <ChoiceGroup legend="Тариф">
+              {tariffsLoading ? (
+                <GroupNote>Загрузка…</GroupNote>
+              ) : tariffsArr.length === 0 ? (
+                <GroupNote>{t("clientBooking.noTariffs")}</GroupNote>
+              ) : (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {tariffsArr.map((tr) => (
+                    <ChoiceCard
+                      key={tr.id}
+                      selected={selectedTariff === tr.id}
+                      onSelect={() => setSelectedTariff(tr.id)}
+                    >
+                      <span className="flex h-full flex-col gap-3">
+                        <span className="min-w-0 pr-7">
+                          <span className="block font-semibold text-ink">
+                            {tr.name}
+                          </span>
+                          {tr.description && (
+                            <span className="mt-0.5 line-clamp-2 text-xs text-gray-500">
+                              {tr.description}
+                            </span>
+                          )}
+                        </span>
+                        <span className="mt-auto flex items-end justify-between gap-2">
+                          <StatusBadge dot={false} tone="gray">
+                            <BookOpen size={12} />
+                            {tr.lesson_count} зан.
+                          </StatusBadge>
+                          <span className="text-lg font-bold leading-none text-ink tabular-nums">
+                            {tr.price}
+                            <span className="ml-1 text-xs font-medium text-gray-500">
+                              сом
+                            </span>
+                          </span>
+                        </span>
+                      </span>
+                    </ChoiceCard>
+                  ))}
+                </div>
+              )}
+            </ChoiceGroup>
 
             {renderBookingFormFields()}
+          </div>
 
-            <div className="flex justify-end pt-2">
-              <Button
-                className="bg-[#2d2d2d] text-white rounded-full px-6"
+          <PanelFooter>
+            {foundStudent ? (
+              backButton(() => setStep("existing"))
+            ) : (
+              <span className="hidden sm:block" />
+            )}
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              {chosenTariff && (
+                <span className="text-sm text-gray-500 sm:text-right">
+                  {t("clientBooking.total")}{" "}
+                  <span className="font-semibold text-ink tabular-nums">
+                    {chosenTariff.price} сом
+                  </span>
+                </span>
+              )}
+              <Btn
+                className="w-full sm:w-auto"
                 isDisabled={
                   !selectedTariff ||
                   !specialistId ||
@@ -739,100 +1063,182 @@ export default function ClientBookingPage() {
                   (isOffline && !branchId)
                 }
                 isLoading={createPayment.isPending || confirmPayment.isPending}
+                startContent={
+                  !(createPayment.isPending || confirmPayment.isPending) && (
+                    <Check size={16} />
+                  )
+                }
+                tone="brand"
                 onPress={handleConfirmTariff}
               >
                 Оплатить и записать
-              </Button>
+              </Btn>
             </div>
-          </CardBody>
-        </Card>
+          </PanelFooter>
+        </Panel>
       )}
 
       {/* BALANCE_BOOK */}
       {step === "balance_book" && (
-        <Card className="bg-white shadow-sm">
-          <CardHeader className="px-6 pt-5 pb-3 flex items-center gap-2">
-            <Wallet size={18} className="text-[#3cb96a]" />
-            <span className="text-lg font-medium">Запись из баланса</span>
-          </CardHeader>
-          <CardBody className="px-6 pb-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">
-                Списать с тарифа
-              </label>
-              <select
-                value={userTariffId ?? ""}
-                onChange={(e) =>
-                  setUserTariffId(
-                    e.target.value ? Number(e.target.value) : null,
-                  )
-                }
-                className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-              >
-                <option value="">Выберите тариф</option>
+        <Panel
+          icon={<Wallet size={16} />}
+          iconTone="brand"
+          subtitle={[clientName, clientPhone].filter(Boolean).join(" · ")}
+          title={<Wrap>Запись из баланса</Wrap>}
+        >
+          <div className="flex flex-col gap-7">
+            <ChoiceGroup legend="Списать с тарифа">
+              <div className="grid gap-3 sm:grid-cols-2">
                 {availableTariffs.map((ut) => (
-                  <option key={ut.id} value={ut.id}>
-                    {ut.tariff_name ?? `Тариф #${ut.tariff}`} (осталось{" "}
-                    {ut.lessons_left})
-                  </option>
+                  <ChoiceCard
+                    key={ut.id}
+                    selected={userTariffId === ut.id}
+                    onSelect={() => setUserTariffId(ut.id)}
+                  >
+                    <span className="flex flex-col gap-2.5">
+                      <span className="min-w-0 pr-7">
+                        <span className="block truncate font-semibold text-ink">
+                          {ut.tariff_name ?? `Тариф #${ut.tariff}`}
+                        </span>
+                        <span className="block text-xs text-gray-500 tabular-nums">
+                          осталось {ut.lessons_left}
+                          {ut.lessons_total ? ` / ${ut.lessons_total}` : ""}
+                        </span>
+                      </span>
+                      <Progress
+                        aria-label={ut.tariff_name ?? `Тариф #${ut.tariff}`}
+                        color="primary"
+                        size="sm"
+                        value={
+                          ut.lessons_total
+                            ? (ut.lessons_left / ut.lessons_total) * 100
+                            : 0
+                        }
+                      />
+                    </span>
+                  </ChoiceCard>
                 ))}
-              </select>
-            </div>
+              </div>
+            </ChoiceGroup>
 
             {renderBookingFormFields()}
+          </div>
 
-            <div className="flex justify-end pt-2">
-              <Button
-                className="bg-[#2d2d2d] text-white rounded-full px-6"
-                isDisabled={
-                  !userTariffId ||
-                  !specialistId ||
-                  !slotId ||
-                  (isOffline && !branchId)
-                }
-                isLoading={createLesson.isPending}
-                onPress={handleBookFromBalance}
-              >
-                Записать
-              </Button>
-            </div>
-          </CardBody>
-        </Card>
+          <PanelFooter>
+            {foundStudent ? (
+              backButton(() => setStep("existing"))
+            ) : (
+              <span className="hidden sm:block" />
+            )}
+            <Btn
+              className="w-full sm:w-auto"
+              isDisabled={
+                !userTariffId ||
+                !specialistId ||
+                !slotId ||
+                (isOffline && !branchId)
+              }
+              isLoading={createLesson.isPending}
+              startContent={!createLesson.isPending && <Check size={16} />}
+              tone="brand"
+              onPress={handleBookFromBalance}
+            >
+              Записать
+            </Btn>
+          </PanelFooter>
+        </Panel>
       )}
 
       {/* DONE */}
       {step === "done" && result && (
-        <Card className="bg-white shadow-sm">
-          <CardBody className="px-6 py-8 flex flex-col items-center gap-4 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#e7f9f0] flex items-center justify-center">
-              <CheckCircle2 size={36} className="text-[#22bb79]" />
+        <Panel>
+          <div className="flex animate-fade-up flex-col items-center gap-6 px-1 py-6 text-center sm:py-10">
+            <div className="relative">
+              <span
+                aria-hidden
+                className="absolute inset-0 -m-4 rounded-full bg-brand-100/60 blur-lg"
+              />
+              <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-brand-50 ring-8 ring-brand-50/60">
+                <CheckCircle2 className="text-brand-500" size={44} />
+              </span>
             </div>
-            <h2 className="text-xl font-medium">{result.message}</h2>
-            <div className="text-sm text-gray-600 flex flex-col gap-1 items-center">
-              {result.lessonName && <span>{result.lessonName}</span>}
-              {(result.startTime || result.endTime) && (
-                <span>{formatSlot(result.startTime ?? null, result.endTime ?? null)}</span>
+
+            <div className="flex flex-col gap-1.5">
+              <h2 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">
+                {result.message}
+              </h2>
+              {clientName && (
+                <p className="text-sm text-gray-500">
+                  {t("clientBooking.doneFor", { name: clientName })}
+                </p>
               )}
-              {result.branchName && <span>Филиал: {result.branchName}</span>}
+            </div>
+
+            {(result.lessonName ||
+              result.startTime ||
+              result.endTime ||
+              result.branchName) && (
+              <ul className="flex w-full max-w-sm flex-col divide-y divide-black/[0.05] rounded-2xl border border-black/[0.06] bg-gray-50/60 text-left text-sm">
+                {result.lessonName && (
+                  <li className="flex items-center gap-3 px-4 py-3">
+                    <BookOpen className="shrink-0 text-gray-400" size={16} />
+                    <span className="min-w-0 truncate text-ink">
+                      {result.lessonName}
+                    </span>
+                  </li>
+                )}
+                {(result.startTime || result.endTime) && (
+                  <li className="flex items-center gap-3 px-4 py-3">
+                    <CalendarClock
+                      className="shrink-0 text-gray-400"
+                      size={16}
+                    />
+                    <span className="text-ink tabular-nums">
+                      {formatSlot(
+                        result.startTime ?? null,
+                        result.endTime ?? null,
+                      )}
+                    </span>
+                  </li>
+                )}
+                {result.branchName && (
+                  <li className="flex items-center gap-3 px-4 py-3">
+                    <MapPin className="shrink-0 text-gray-400" size={16} />
+                    <span className="min-w-0 truncate text-ink">
+                      Филиал: {result.branchName}
+                    </span>
+                  </li>
+                )}
+              </ul>
+            )}
+
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               {result.meetLink && (
-                <a
+                <Btn
+                  as="a"
                   href={result.meetLink}
-                  target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[#0e6b3f] underline"
+                  startContent={<Video size={16} />}
+                  target="_blank"
+                  tone="brand"
                 >
                   Открыть Google Meet
-                </a>
+                </Btn>
               )}
+              <Btn
+                endContent={
+                  <AccentIcon>
+                    <Plus size={14} />
+                  </AccentIcon>
+                }
+                tone="dark"
+                onPress={resetAll}
+              >
+                Записать ещё одного
+              </Btn>
             </div>
-            <Button
-              className="bg-[#2d2d2d] text-white rounded-full px-6 mt-2"
-              onPress={resetAll}
-            >
-              Записать ещё одного
-            </Button>
-          </CardBody>
-        </Card>
+          </div>
+        </Panel>
       )}
     </div>
   );

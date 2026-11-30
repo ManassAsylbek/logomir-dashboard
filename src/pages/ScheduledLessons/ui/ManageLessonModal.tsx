@@ -1,22 +1,22 @@
-import {
-  Modal,
-  ModalContent,
-  ModalHeader,
-  ModalBody,
-  ModalFooter,
-} from "@heroui/modal";
-import { Button } from "@heroui/button";
+import type { Lesson, LessonType } from "@/shared/api/lessons/types";
+import type { ReactNode } from "react";
+
+import { Checkbox } from "@heroui/checkbox";
+import { Select, SelectItem } from "@heroui/select";
 import { Spinner } from "@heroui/spinner";
-import { useEffect, useMemo, useState } from "react";
+import { cn } from "@heroui/theme";
+import { AlertTriangle, Settings2 } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { Lesson, LessonType } from "@/shared/api/lessons/types";
-import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
+import { formatTimeRange, formatWeekdayDate } from "@/shared/lib/date";
 import { useBranches } from "@/shared/services/branches/useBranches";
-import { useRescheduleLesson } from "@/shared/services/lessons/useRescheduleLesson";
-import { useChangeLessonType } from "@/shared/services/lessons/useChangeLessonType";
 import { useChangeLessonBranch } from "@/shared/services/lessons/useChangeLessonBranch";
+import { useChangeLessonType } from "@/shared/services/lessons/useChangeLessonType";
 import { useDeleteLesson } from "@/shared/services/lessons/useDeleteLesson";
+import { useRescheduleLesson } from "@/shared/services/lessons/useRescheduleLesson";
+import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
+import { AppModal, Btn, Segmented } from "@/shared/ui/kit";
 
 type TabKey = "reschedule" | "type" | "branch" | "delete";
 
@@ -25,6 +25,11 @@ interface ManageLessonModalProps {
   onClose: () => void;
   lesson: Lesson | null;
 }
+
+const FIELD = {
+  labelPlacement: "outside",
+  variant: "bordered",
+} as const;
 
 function formatSlot(start: string | null, end: string | null): string {
   if (!start) return "—";
@@ -46,6 +51,52 @@ function formatSlot(start: string | null, end: string | null): string {
 
   return endStr ? `${date} ${startStr}–${endStr}` : `${date} ${startStr}`;
 }
+
+/** Selectable time slot: weekday + date on top, time range below. */
+function SlotChip({
+  start,
+  end,
+  active,
+  onPress,
+}: {
+  start: string | null;
+  end: string | null;
+  active: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <button
+      aria-pressed={active}
+      className={cn(
+        "flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors",
+        active
+          ? "border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500"
+          : "border-black/10 bg-white text-ink hover:border-black/25",
+      )}
+      type="button"
+      onClick={onPress}
+    >
+      <span
+        className={cn(
+          "text-[11px] capitalize",
+          active ? "text-brand-700" : "text-gray-500",
+        )}
+      >
+        {formatWeekdayDate(start) || "—"}
+      </span>
+      <span className="text-sm font-semibold tabular-nums">
+        {formatTimeRange(start, end) || "—"}
+      </span>
+    </button>
+  );
+}
+
+/** Calm text block for "nothing to choose" states. */
+const Hint = ({ children }: { children: ReactNode }) => (
+  <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-gray-500">
+    {children}
+  </p>
+);
 
 export default function ManageLessonModal({
   isOpen,
@@ -93,16 +144,6 @@ export default function ManageLessonModal({
 
   const isOffline = newType === "offline";
 
-  const branchOptions = useMemo(
-    () =>
-      branches.map((b) => (
-        <option key={b.id} value={b.id}>
-          {b.name ?? `Филиал #${b.id}`}
-        </option>
-      )),
-    [branches],
-  );
-
   if (!lesson) return null;
 
   const handleReschedule = () => {
@@ -147,229 +188,205 @@ export default function ManageLessonModal({
     { key: "delete", label: t("lessons.manage.delete") },
   ];
 
-  return (
-    <Modal isOpen={isOpen} onClose={onClose} size="2xl" scrollBehavior="inside">
-      <ModalContent>
-        {() => (
-          <>
-            <ModalHeader className="px-6 py-5 border-b text-xl font-medium flex flex-col items-start gap-1">
-              <span>{lesson.name ?? `Урок #${lesson.id}`}</span>
-              <span className="text-sm text-gray-500 font-normal">
-                {formatSlot(lesson.start_time, lesson.end_time)}
-                {lesson.branch_name ? ` · ${lesson.branch_name}` : ""}
-                {lesson.lesson_type ? ` · ${lesson.lesson_type}` : ""}
-              </span>
-            </ModalHeader>
+  const branchSelect = (
+    value: number | null,
+    onChange: (v: number | null) => void,
+  ) => (
+    <Select
+      {...FIELD}
+      isLoading={branchesLoading}
+      label={t("lessons.manage.branch")}
+      placeholder={
+        branchesLoading
+          ? t("lessons.manage.loading")
+          : t("lessons.manage.selectBranch")
+      }
+      selectedKeys={value ? [String(value)] : []}
+      onChange={(e) => onChange(e.target.value ? Number(e.target.value) : null)}
+    >
+      {branches.map((b) => (
+        <SelectItem key={String(b.id)}>
+          {b.name ?? `Филиал #${b.id}`}
+        </SelectItem>
+      ))}
+    </Select>
+  );
 
-            <ModalBody className="px-6 py-5">
-              <div className="flex gap-2 border-b border-gray-200 mb-4 overflow-x-auto">
-                {tabs.map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setActiveTab(tab.key)}
-                    className={`px-3 pb-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                      activeTab === tab.key
-                        ? "border-[#22bb79] text-[#0e6b3f]"
-                        : "border-transparent text-gray-500 hover:text-gray-800"
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
+  // The main action follows the active tab and lives in the modal footer.
+  const mainAction = (() => {
+    switch (activeTab) {
+      case "reschedule":
+        return (
+          <Btn
+            isDisabled={!selectedSlot}
+            isLoading={reschedule.isPending}
+            tone="dark"
+            onPress={handleReschedule}
+          >
+            {t("lessons.manage.applyReschedule")}
+          </Btn>
+        );
+      case "type":
+        return (
+          <Btn
+            isDisabled={isOffline && !typeBranch}
+            isLoading={changeType.isPending}
+            tone="dark"
+            onPress={handleChangeType}
+          >
+            {t("lessons.manage.applyType")}
+          </Btn>
+        );
+      case "branch":
+        return lesson.lesson_type === "offline" ? (
+          <Btn
+            isDisabled={!newBranch || newBranch === lesson.branch}
+            isLoading={changeBranch.isPending}
+            tone="dark"
+            onPress={handleChangeBranch}
+          >
+            {t("lessons.manage.applyBranch")}
+          </Btn>
+        ) : null;
+      case "delete":
+        return (
+          <Btn
+            isDisabled={!confirmDelete}
+            isLoading={remove.isPending}
+            tone="danger"
+            onPress={handleDelete}
+          >
+            {t("lessons.manage.deleteAction")}
+          </Btn>
+        );
+    }
+  })();
+
+  const typeLabel =
+    lesson.lesson_type === "online"
+      ? t("lessons.onlineShort")
+      : lesson.lesson_type === "offline"
+        ? t("lessons.offlineShort")
+        : lesson.lesson_type;
+
+  return (
+    <AppModal
+      footer={
+        <>
+          <Btn tone="ghost" onPress={onClose}>
+            {t("lessons.createModal.cancel")}
+          </Btn>
+          {mainAction}
+        </>
+      }
+      icon={<Settings2 size={20} />}
+      iconTone="gray"
+      isOpen={isOpen}
+      size="2xl"
+      subtitle={
+        <>
+          {formatSlot(lesson.start_time, lesson.end_time)}
+          {lesson.branch_name ? ` · ${lesson.branch_name}` : ""}
+          {typeLabel ? ` · ${typeLabel}` : ""}
+        </>
+      }
+      title={lesson.name ?? `${t("lessons.lesson")} #${lesson.id}`}
+      onClose={onClose}
+    >
+      <div className="flex flex-col gap-5">
+        <Segmented<TabKey>
+          className="self-start"
+          options={tabs}
+          size="sm"
+          value={activeTab}
+          onChange={setActiveTab}
+        />
+
+        {activeTab === "reschedule" && (
+          <div className="flex flex-col gap-3">
+            {!specialistId && <Hint>{t("lessons.manage.noSpecialist")}</Hint>}
+            {specialistId && slotsLoading && (
+              <div className="flex justify-center py-6">
+                <Spinner />
+              </div>
+            )}
+            {specialistId && !slotsLoading && slots.length === 0 && (
+              <Hint>{t("lessons.manage.noSlots")}</Hint>
+            )}
+            {specialistId && !slotsLoading && slots.length > 0 && (
+              <div className="grid max-h-[320px] grid-cols-2 gap-2 overflow-auto p-0.5 sm:grid-cols-3">
+                {slots.map((slot) => (
+                  <SlotChip
+                    key={slot.id}
+                    active={selectedSlot === slot.id}
+                    end={slot.end_time}
+                    start={slot.start_time}
+                    onPress={() => setSelectedSlot(slot.id)}
+                  />
                 ))}
               </div>
-
-              {activeTab === "reschedule" && (
-                <div className="flex flex-col gap-3">
-                  {!specialistId && (
-                    <p className="text-sm text-gray-500">
-                      {t("lessons.manage.noSpecialist")}
-                    </p>
-                  )}
-                  {specialistId && slotsLoading && (
-                    <div className="flex justify-center py-6">
-                      <Spinner />
-                    </div>
-                  )}
-                  {specialistId && !slotsLoading && slots.length === 0 && (
-                    <p className="text-sm text-gray-500">
-                      {t("lessons.manage.noSlots")}
-                    </p>
-                  )}
-                  {specialistId && !slotsLoading && slots.length > 0 && (
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[320px] overflow-auto">
-                      {slots.map((slot) => {
-                        const active = selectedSlot === slot.id;
-
-                        return (
-                          <button
-                            key={slot.id}
-                            type="button"
-                            className={`text-sm p-2 rounded-lg border transition-colors ${
-                              active
-                                ? "border-[#22bb79] bg-[#e7f9f0] text-[#0e6b3f]"
-                                : "border-gray-200 bg-white hover:border-gray-400"
-                            }`}
-                            onClick={() => setSelectedSlot(slot.id)}
-                          >
-                            {formatSlot(slot.start_time, slot.end_time)}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  )}
-                  <div className="flex justify-end gap-2 pt-3">
-                    <Button
-                      className="bg-[#2d2d2d] text-white rounded-full px-6"
-                      isDisabled={!selectedSlot}
-                      isLoading={reschedule.isPending}
-                      onPress={handleReschedule}
-                    >
-                      {t("lessons.manage.applyReschedule")}
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "type" && (
-                <div className="flex flex-col gap-3">
-                  <label className="text-sm font-medium text-gray-700">
-                    {t("lessons.createModal.lessonType")}
-                  </label>
-                  <select
-                    value={newType}
-                    onChange={(e) => setNewType(e.target.value as LessonType)}
-                    className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                  >
-                    <option value="online">
-                      {t("lessons.createModal.online")}
-                    </option>
-                    <option value="offline">
-                      {t("lessons.createModal.offline")}
-                    </option>
-                  </select>
-
-                  {isOffline && (
-                    <>
-                      <label className="text-sm font-medium text-gray-700">
-                        {t("lessons.manage.branch")}
-                      </label>
-                      <select
-                        value={typeBranch ?? ""}
-                        onChange={(e) =>
-                          setTypeBranch(
-                            e.target.value ? Number(e.target.value) : null,
-                          )
-                        }
-                        className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                      >
-                        <option value="">
-                          {branchesLoading
-                            ? t("lessons.manage.loading")
-                            : t("lessons.manage.selectBranch")}
-                        </option>
-                        {branchOptions}
-                      </select>
-                    </>
-                  )}
-
-                  <div className="flex justify-end pt-3">
-                    <Button
-                      className="bg-[#2d2d2d] text-white rounded-full px-6"
-                      isLoading={changeType.isPending}
-                      isDisabled={isOffline && !typeBranch}
-                      onPress={handleChangeType}
-                    >
-                      {t("lessons.manage.applyType")}
-                    </Button>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "branch" && (
-                <div className="flex flex-col gap-3">
-                  {lesson.lesson_type !== "offline" ? (
-                    <p className="text-sm text-gray-500">
-                      {t("lessons.manage.onlyOffline")}
-                    </p>
-                  ) : (
-                    <>
-                      <label className="text-sm font-medium text-gray-700">
-                        {t("lessons.manage.branch")}
-                      </label>
-                      <select
-                        value={newBranch ?? ""}
-                        onChange={(e) =>
-                          setNewBranch(
-                            e.target.value ? Number(e.target.value) : null,
-                          )
-                        }
-                        className="w-full h-12 rounded-xl border border-gray-300 bg-white px-3 text-sm"
-                      >
-                        <option value="">
-                          {branchesLoading
-                            ? t("lessons.manage.loading")
-                            : t("lessons.manage.selectBranch")}
-                        </option>
-                        {branchOptions}
-                      </select>
-                      <div className="flex justify-end pt-3">
-                        <Button
-                          className="bg-[#2d2d2d] text-white rounded-full px-6"
-                          isLoading={changeBranch.isPending}
-                          isDisabled={
-                            !newBranch || newBranch === lesson.branch
-                          }
-                          onPress={handleChangeBranch}
-                        >
-                          {t("lessons.manage.applyBranch")}
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-
-              {activeTab === "delete" && (
-                <div className="flex flex-col gap-3">
-                  <p className="text-sm text-gray-600">
-                    {t("lessons.manage.deleteWarning")}
-                  </p>
-                  <label className="flex items-center gap-2 text-sm">
-                    <input
-                      type="checkbox"
-                      checked={confirmDelete}
-                      onChange={(e) => setConfirmDelete(e.target.checked)}
-                    />
-                    {t("lessons.manage.deleteConfirm")}
-                  </label>
-                  <div className="flex justify-end pt-3">
-                    <Button
-                      color="danger"
-                      className="rounded-full px-6"
-                      isLoading={remove.isPending}
-                      isDisabled={!confirmDelete}
-                      onPress={handleDelete}
-                    >
-                      {t("lessons.manage.deleteAction")}
-                    </Button>
-                  </div>
-                </div>
-              )}
-            </ModalBody>
-
-            <ModalFooter className="px-6 pb-5 border-t flex justify-end">
-              <Button
-                variant="light"
-                onPress={onClose}
-                className="rounded-full text-gray-600 px-6"
-              >
-                {t("lessons.createModal.cancel")}
-              </Button>
-            </ModalFooter>
-          </>
+            )}
+          </div>
         )}
-      </ModalContent>
-    </Modal>
+
+        {activeTab === "type" && (
+          <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-2 md:grid-cols-2">
+            <Select
+              {...FIELD}
+              disallowEmptySelection
+              label={t("lessons.createModal.lessonType")}
+              placeholder={t("lessons.createModal.lessonType")}
+              selectedKeys={[newType]}
+              onChange={(e) => setNewType(e.target.value as LessonType)}
+            >
+              <SelectItem key="online">
+                {t("lessons.createModal.online")}
+              </SelectItem>
+              <SelectItem key="offline">
+                {t("lessons.createModal.offline")}
+              </SelectItem>
+            </Select>
+
+            {isOffline && branchSelect(typeBranch, setTypeBranch)}
+          </div>
+        )}
+
+        {activeTab === "branch" && (
+          <div className="flex flex-col gap-3">
+            {lesson.lesson_type !== "offline" ? (
+              <Hint>{t("lessons.manage.onlyOffline")}</Hint>
+            ) : (
+              <div className="pt-2 md:max-w-sm">
+                {branchSelect(newBranch, setNewBranch)}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "delete" && (
+          <div className="flex flex-col gap-4 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
+            <div className="flex gap-3">
+              <AlertTriangle
+                className="mt-0.5 shrink-0 text-rose-500"
+                size={18}
+              />
+              <p className="text-sm text-gray-700">
+                {t("lessons.manage.deleteWarning")}
+              </p>
+            </div>
+            <Checkbox
+              color="danger"
+              isSelected={confirmDelete}
+              size="sm"
+              onValueChange={setConfirmDelete}
+            >
+              <span className="text-sm">
+                {t("lessons.manage.deleteConfirm")}
+              </span>
+            </Checkbox>
+          </div>
+        )}
+      </div>
+    </AppModal>
   );
 }

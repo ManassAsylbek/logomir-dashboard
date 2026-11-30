@@ -1,25 +1,46 @@
-import { Card, CardBody } from "@heroui/card";
-import { Button } from "@heroui/button";
-import { Input } from "@heroui/input";
-import { Spinner } from "@heroui/spinner";
-import { Plus, Search, Edit, Trash2, Award, X } from "lucide-react";
+import { Select, SelectItem } from "@heroui/select";
+import { cn } from "@heroui/theme";
+import {
+  Award,
+  CalendarDays,
+  Pencil,
+  Plus,
+  Star,
+  Trash2,
+  Trophy,
+  UserRound,
+  X,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+import CreateAchievementModal from "./CreateAchievementModal";
+import GrantAchievementModal from "./GrantAchievementModal";
 
 import {
   Achievement,
   AchievementCategory,
   UserAchievement,
 } from "@/shared/api/achievements/types";
+import { formatDate } from "@/shared/lib/date";
 import { useAchievements } from "@/shared/services/achievements/useAchievements";
 import { useDeleteAchievement } from "@/shared/services/achievements/useDeleteAchievement";
-import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
 import { useDeleteUserAchievement } from "@/shared/services/achievements/useDeleteUserAchievement";
+import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
 import { useStudents } from "@/shared/services/students/useStudents";
 import { ConfirmModal } from "@/shared/ui/ConfirmModal";
-
-import CreateAchievementModal from "./CreateAchievementModal";
-import GrantAchievementModal from "./GrantAchievementModal";
+import {
+  Btn,
+  IconTile,
+  SearchInput,
+  Segmented,
+  StatusBadge,
+  SURFACE,
+  Toolbar,
+  type Tone,
+} from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { QueryState } from "@/shared/ui/QueryState";
 
 type Tab = "catalog" | "students";
 
@@ -31,6 +52,54 @@ const CATEGORIES: (AchievementCategory | "all")[] = [
   "progress",
   "other",
 ];
+
+const CATEGORY_TONE: Record<AchievementCategory, Tone> = {
+  study: "sky",
+  behavior: "violet",
+  activity: "orange",
+  progress: "brand",
+  other: "gray",
+};
+
+/** Achievement picture on a soft tile, or a trophy when there is none. */
+const AchievementIcon = ({
+  src,
+  alt,
+  size = "lg",
+}: {
+  src?: string | null;
+  alt: string;
+  size?: "md" | "lg";
+}) =>
+  src ? (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gray-50",
+        size === "lg" ? "h-14 w-14" : "h-11 w-11 rounded-xl",
+      )}
+    >
+      <img alt={alt} className="h-full w-full object-contain p-1" src={src} />
+    </span>
+  ) : (
+    <IconTile
+      className={size === "lg" ? "h-14 w-14" : "h-11 w-11 rounded-xl"}
+      size="lg"
+      tone="amber"
+    >
+      <Trophy size={size === "lg" ? 24 : 20} />
+    </IconTile>
+  );
+
+const PointsBadge = ({ points }: { points: number }) => {
+  const { t } = useTranslation();
+
+  return (
+    <StatusBadge className="tabular-nums" dot={false} tone="amber">
+      <Star className="fill-current" size={12} />
+      {points} {t("achievements.pointsShort")}
+    </StatusBadge>
+  );
+};
 
 function AchievementCard({
   achievement,
@@ -46,72 +115,64 @@ function AchievementCard({
   const { t } = useTranslation();
 
   return (
-    <Card className="bg-white shadow-sm">
-      <CardBody className="p-5 flex flex-col gap-3">
-        <div className="flex items-start gap-3">
-          <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
-            {achievement.icon ? (
-              <img
-                src={achievement.icon}
-                alt={achievement.name}
-                className="w-full h-full object-contain"
-              />
-            ) : (
-              <Award size={26} className="text-gray-400" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-gray-900 leading-snug">
-              {achievement.name}
-            </h3>
-            <div className="flex items-center gap-2 mt-1 flex-wrap">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-[#e7f9f0] text-[#0e6b3f] font-medium">
-                {achievement.category_display ??
-                  t(`achievements.categories.${achievement.category}`)}
-              </span>
-              <span className="text-xs text-gray-500">
-                {achievement.points} {t("achievements.pointsShort")}
-              </span>
-            </div>
+    <article
+      className={cn(
+        SURFACE,
+        "flex flex-col gap-3 p-5 transition-shadow hover:shadow-card-hover",
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <AchievementIcon alt={achievement.name} src={achievement.icon} />
+        <div className="min-w-0 flex-1">
+          <h3 className="line-clamp-2 font-semibold leading-snug text-ink">
+            {achievement.name}
+          </h3>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusBadge tone={CATEGORY_TONE[achievement.category] ?? "gray"}>
+              {achievement.category_display ??
+                t(`achievements.categories.${achievement.category}`)}
+            </StatusBadge>
+            <PointsBadge points={achievement.points} />
           </div>
         </div>
-        {achievement.description && (
-          <p className="text-sm text-gray-600 leading-snug line-clamp-3">
-            {achievement.description}
-          </p>
-        )}
-        <div className="flex justify-end gap-2 mt-1">
-          <Button
-            size="sm"
-            variant="bordered"
-            className="rounded-full"
-            startContent={<Award size={14} />}
-            onPress={() => onGrant(achievement)}
-          >
-            {t("achievements.card.grant")}
-          </Button>
-          <Button
-            size="sm"
+      </div>
+      {achievement.description && (
+        <p className="line-clamp-3 text-sm leading-snug text-gray-500">
+          {achievement.description}
+        </p>
+      )}
+      <div className="mt-auto flex items-center justify-between gap-2 border-t border-black/[0.05] pt-3">
+        <Btn
+          size="sm"
+          startContent={<Award size={14} />}
+          tone="soft"
+          onPress={() => onGrant(achievement)}
+        >
+          {t("achievements.card.grant")}
+        </Btn>
+        <div className="flex gap-1">
+          <Btn
             isIconOnly
-            variant="light"
-            onPress={() => onEdit(achievement)}
             aria-label={t("achievements.card.edit")}
-          >
-            <Edit size={16} />
-          </Button>
-          <Button
             size="sm"
+            tone="ghost"
+            onPress={() => onEdit(achievement)}
+          >
+            <Pencil size={16} />
+          </Btn>
+          <Btn
             isIconOnly
-            variant="light"
-            color="danger"
-            onPress={() => onDelete(achievement)}
             aria-label={t("achievements.card.delete")}
+            className="text-rose-600"
+            size="sm"
+            tone="ghost"
+            onPress={() => onDelete(achievement)}
           >
             <Trash2 size={16} />
-          </Button>
+          </Btn>
         </div>
-      </CardBody>
-    </Card>
+      </div>
+    </article>
   );
 }
 
@@ -126,56 +187,42 @@ function GrantedCard({
   const a = ua.achievement_detail;
 
   return (
-    <Card className="bg-white shadow-sm">
-      <CardBody className="p-4 flex items-start gap-3">
-        <div className="w-12 h-12 rounded-xl bg-gray-50 flex items-center justify-center shrink-0 overflow-hidden">
-          {a?.icon ? (
-            <img
-              src={a.icon}
-              alt={a.name}
-              className="w-full h-full object-contain"
-            />
-          ) : (
-            <Award size={22} className="text-gray-400" />
-          )}
+    <article className={cn(SURFACE, "flex items-start gap-3 p-4")}>
+      <AchievementIcon alt={a?.name ?? ""} size="md" src={a?.icon} />
+      <div className="min-w-0 flex-1">
+        <div className="text-sm font-semibold leading-snug text-ink">
+          {a?.name ?? `#${ua.achievement}`}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="font-medium text-gray-900 text-sm leading-snug">
-            {a?.name ?? `#${ua.achievement}`}
-          </div>
-          {a?.points != null && (
-            <div className="text-xs text-gray-500 mt-0.5">
-              {a.points} {t("achievements.pointsShort")}
-            </div>
-          )}
-          {ua.comment && (
-            <p className="text-xs text-gray-600 mt-1 italic line-clamp-2">
-              «{ua.comment}»
-            </p>
-          )}
+        <div className="mt-1 flex flex-wrap items-center gap-1.5">
+          {a?.points != null && <PointsBadge points={a.points} />}
           {ua.awarded_at && (
-            <div className="text-[11px] text-gray-400 mt-1">
-              {new Date(ua.awarded_at).toLocaleDateString("ru-RU", {
-                day: "2-digit",
-                month: "2-digit",
-                year: "numeric",
-              })}
-            </div>
+            <span className="inline-flex items-center gap-1 text-xs text-gray-400 tabular-nums">
+              <CalendarDays size={12} />
+              {formatDate(ua.awarded_at)}
+            </span>
           )}
         </div>
-        <Button
-          size="sm"
-          isIconOnly
-          variant="light"
-          onPress={() => onRevoke(ua)}
-          aria-label={t("achievements.card.revoke")}
-        >
-          <X size={16} />
-        </Button>
-      </CardBody>
-    </Card>
+        {ua.comment && (
+          <p className="mt-1.5 line-clamp-2 text-xs italic text-gray-500">
+            «{ua.comment}»
+          </p>
+        )}
+      </div>
+      <Btn
+        isIconOnly
+        aria-label={t("achievements.card.revoke")}
+        className="-mr-1 -mt-1"
+        size="sm"
+        tone="ghost"
+        onPress={() => onRevoke(ua)}
+      >
+        <X size={16} />
+      </Btn>
+    </article>
   );
 }
+
+const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 export default function AchievementsPage() {
   const { t } = useTranslation();
@@ -195,7 +242,9 @@ export default function AchievementsPage() {
 
   // Students tab state
   const [selectedStudent, setSelectedStudent] = useState<number | null>(null);
-  const [revokeTarget, setRevokeTarget] = useState<UserAchievement | null>(null);
+  const [revokeTarget, setRevokeTarget] = useState<UserAchievement | null>(
+    null,
+  );
 
   const catalogParams = useMemo(
     () => ({
@@ -205,27 +254,38 @@ export default function AchievementsPage() {
     [search, category],
   );
 
-  const { data: achievements = [], isLoading: catalogLoading } =
-    useAchievements(catalogParams);
+  const {
+    data: achievements = [],
+    isLoading: catalogLoading,
+    isError: catalogError,
+    refetch: refetchCatalog,
+  } = useAchievements(catalogParams);
   const removeAchievement = useDeleteAchievement();
 
   const { data: students } = useStudents();
-  const { data: studentAwards = [], isLoading: awardsLoading } =
-    useUserAchievements(
-      { user: selectedStudent ?? undefined },
-      Boolean(selectedStudent) && tab === "students",
-    );
+  const {
+    data: studentAwards = [],
+    isLoading: awardsLoading,
+    isError: awardsError,
+    refetch: refetchAwards,
+  } = useUserAchievements(
+    { user: selectedStudent ?? undefined },
+    Boolean(selectedStudent) && tab === "students",
+  );
   const revokeAward = useDeleteUserAchievement();
 
-  const openGrant = (achievement: Achievement | null, studentId?: number | null) => {
+  const openGrant = (
+    achievement: Achievement | null,
+    studentId?: number | null,
+  ) => {
     setGrantInitial(achievement);
     setGrantStudentId(studentId ?? null);
     setGrantOpen(true);
   };
 
-  const tabs: { key: Tab; labelKey: string }[] = [
-    { key: "catalog", labelKey: "achievements.tabs.catalog" },
-    { key: "students", labelKey: "achievements.tabs.students" },
+  const tabs: { key: Tab; label: string }[] = [
+    { key: "catalog", label: t("achievements.tabs.catalog") },
+    { key: "students", label: t("achievements.tabs.students") },
   ];
 
   const categoryLabel = (c: AchievementCategory | "all") =>
@@ -233,145 +293,154 @@ export default function AchievementsPage() {
       ? t("achievements.categoryAll")
       : t(`achievements.categories.${c}`);
 
+  const isCatalogEmpty = achievements.length === 0;
+  const isAwardsEmpty = !selectedStudent || studentAwards.length === 0;
+  const showCatalogState = catalogLoading || catalogError || isCatalogEmpty;
+  const showAwardsState =
+    !selectedStudent || awardsLoading || awardsError || isAwardsEmpty;
+
   return (
     <div className="flex flex-col gap-6">
-      {/* Tabs */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
-        <div className="flex gap-2 border-b border-gray-200">
-          {tabs.map((tabItem) => (
-            <button
-              key={tabItem.key}
-              type="button"
-              onClick={() => setTab(tabItem.key)}
-              className={`px-3 pb-2 text-sm font-medium whitespace-nowrap border-b-2 transition-colors ${
-                tab === tabItem.key
-                  ? "border-[#22bb79] text-[#0e6b3f]"
-                  : "border-transparent text-gray-500 hover:text-gray-800"
-              }`}
+      <PageHeader
+        actions={
+          tab === "catalog" ? (
+            <Btn
+              startContent={<Plus size={18} />}
+              tone="dark"
+              onPress={() => setIsCreateOpen(true)}
             >
-              {t(tabItem.labelKey)}
-            </button>
-          ))}
-        </div>
-        {tab === "catalog" && (
-          <Button
-            color="success"
-            className="rounded-full"
-            startContent={<Plus size={16} />}
-            onPress={() => setIsCreateOpen(true)}
-          >
-            {t("achievements.createBtn")}
-          </Button>
-        )}
-        {tab === "students" && (
-          <Button
-            color="success"
-            className="rounded-full"
-            startContent={<Award size={16} />}
-            isDisabled={!selectedStudent}
-            onPress={() => openGrant(null, selectedStudent)}
-          >
-            {t("achievements.grantBtn")}
-          </Button>
-        )}
-      </div>
+              {t("achievements.createBtn")}
+            </Btn>
+          ) : (
+            <Btn
+              isDisabled={!selectedStudent}
+              startContent={<Award size={18} />}
+              tone="dark"
+              onPress={() => openGrant(null, selectedStudent)}
+            >
+              {t("achievements.grantBtn")}
+            </Btn>
+          )
+        }
+        subtitle={t("achievements.subtitle")}
+        title={t("achievements.title")}
+      />
+
+      <Segmented
+        className="self-start"
+        options={tabs}
+        value={tab}
+        onChange={setTab}
+      />
 
       {/* CATALOG */}
       {tab === "catalog" && (
         <>
-          <div className="flex items-center gap-3 flex-wrap">
-            <Input
+          <Toolbar>
+            <SearchInput
               placeholder={t("achievements.search")}
-              startContent={<Search size={18} className="text-default-400" />}
-              className="max-w-md"
-              classNames={{ inputWrapper: "bg-white" }}
-              variant="bordered"
-              size="md"
-              radius="full"
               value={search}
               onValueChange={setSearch}
             />
-            <div className="flex gap-1 flex-wrap">
-              {CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCategory(c)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${
-                    category === c
-                      ? "bg-[#22bb79] text-white"
-                      : "bg-white border border-gray-200 text-gray-700 hover:border-gray-400"
-                  }`}
-                >
-                  {categoryLabel(c)}
-                </button>
-              ))}
-            </div>
-          </div>
+            <Segmented
+              options={CATEGORIES.map((c) => ({
+                key: c,
+                label: categoryLabel(c),
+              }))}
+              value={category}
+              onChange={setCategory}
+            />
+          </Toolbar>
 
-          {catalogLoading ? (
-            <div className="flex justify-center py-16">
-              <Spinner size="lg" />
-            </div>
-          ) : achievements.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              {t("achievements.notFound")}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {achievements.map((a) => (
-                <AchievementCard
-                  key={a.id}
-                  achievement={a}
-                  onEdit={setEditTarget}
-                  onDelete={setDeleteTarget}
-                  onGrant={(ach) => openGrant(ach, null)}
-                />
-              ))}
-            </div>
-          )}
+          <div className={cn(showCatalogState && SURFACE)}>
+            <QueryState
+              emptyIcon={<Trophy size={22} />}
+              emptyTitle={t("achievements.notFound")}
+              isEmpty={isCatalogEmpty}
+              isError={catalogError}
+              isLoading={catalogLoading}
+              onRetry={() => refetchCatalog()}
+            >
+              <div className={GRID}>
+                {achievements.map((a) => (
+                  <AchievementCard
+                    key={a.id}
+                    achievement={a}
+                    onDelete={setDeleteTarget}
+                    onEdit={setEditTarget}
+                    onGrant={(ach) => openGrant(ach, null)}
+                  />
+                ))}
+              </div>
+            </QueryState>
+          </div>
         </>
       )}
 
       {/* STUDENTS */}
       {tab === "students" && (
         <>
-          <div className="flex items-center gap-3 flex-wrap">
-            <select
-              value={selectedStudent ?? ""}
-              onChange={(e) =>
-                setSelectedStudent(e.target.value ? Number(e.target.value) : null)
+          <Toolbar>
+            <Select
+              aria-label={t("achievements.grant.studentLabel")}
+              className="w-full sm:max-w-xs"
+              classNames={{
+                trigger:
+                  "bg-white border border-black/[0.08] shadow-card data-[hover=true]:border-black/20 data-[open=true]:border-brand-500 data-[focus=true]:border-brand-500",
+              }}
+              placeholder={t("achievements.selectStudent")}
+              radius="full"
+              selectedKeys={selectedStudent ? [String(selectedStudent)] : []}
+              startContent={
+                <UserRound className="shrink-0 text-gray-400" size={16} />
               }
-              className="h-11 rounded-full border border-gray-300 bg-white px-4 text-sm min-w-[260px]"
-            >
-              <option value="">{t("achievements.selectStudent")}</option>
-              {students?.results?.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.full_name || s.username}
-                </option>
-              ))}
-            </select>
-          </div>
+              variant="bordered"
+              onSelectionChange={(keys) => {
+                const key = keys === "all" ? undefined : Array.from(keys)[0];
 
-          {!selectedStudent ? (
-            <div className="py-16 text-center text-gray-500">
-              {t("achievements.selectStudentHint")}
-            </div>
-          ) : awardsLoading ? (
-            <div className="flex justify-center py-16">
-              <Spinner size="lg" />
-            </div>
-          ) : studentAwards.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              {t("achievements.studentNoAwards")}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {studentAwards.map((ua) => (
-                <GrantedCard key={ua.id} ua={ua} onRevoke={setRevokeTarget} />
+                setSelectedStudent(key ? Number(key) : null);
+              }}
+            >
+              {(students?.results ?? []).map((s) => (
+                <SelectItem key={String(s.id)}>
+                  {s.full_name || s.username}
+                </SelectItem>
               ))}
-            </div>
-          )}
+            </Select>
+          </Toolbar>
+
+          <div className={cn(showAwardsState && SURFACE)}>
+            {!selectedStudent ? (
+              <QueryState
+                isEmpty
+                emptyIcon={<UserRound size={22} />}
+                emptyTitle={t("achievements.selectStudentHint")}
+                isError={false}
+                isLoading={false}
+              >
+                {null}
+              </QueryState>
+            ) : (
+              <QueryState
+                emptyIcon={<Award size={22} />}
+                emptyTitle={t("achievements.studentNoAwards")}
+                isEmpty={isAwardsEmpty}
+                isError={awardsError}
+                isLoading={awardsLoading}
+                onRetry={() => refetchAwards()}
+              >
+                <div className={GRID}>
+                  {studentAwards.map((ua) => (
+                    <GrantedCard
+                      key={ua.id}
+                      ua={ua}
+                      onRevoke={setRevokeTarget}
+                    />
+                  ))}
+                </div>
+              </QueryState>
+            )}
+          </div>
         </>
       )}
 
@@ -383,21 +452,21 @@ export default function AchievementsPage() {
 
       {/* Edit */}
       <CreateAchievementModal
+        achievement={editTarget}
         isOpen={editTarget !== null}
         onClose={() => setEditTarget(null)}
-        achievement={editTarget}
       />
 
       {/* Delete confirm */}
       <ConfirmModal
+        confirmText={t("achievements.deleteConfirm.confirm")}
+        isLoading={removeAchievement.isPending}
         isOpen={deleteTarget !== null}
-        onClose={() => setDeleteTarget(null)}
-        title={t("achievements.deleteConfirm.title")}
         message={t("achievements.deleteConfirm.message", {
           name: deleteTarget?.name ?? "",
         })}
-        confirmText={t("achievements.deleteConfirm.confirm")}
-        isLoading={removeAchievement.isPending}
+        title={t("achievements.deleteConfirm.title")}
+        onClose={() => setDeleteTarget(null)}
         onConfirm={() => {
           if (deleteTarget) {
             removeAchievement.mutate(deleteTarget.id, {
@@ -409,14 +478,14 @@ export default function AchievementsPage() {
 
       {/* Revoke confirm */}
       <ConfirmModal
+        confirmText={t("achievements.revokeConfirm.confirm")}
+        isLoading={revokeAward.isPending}
         isOpen={revokeTarget !== null}
-        onClose={() => setRevokeTarget(null)}
-        title={t("achievements.revokeConfirm.title")}
         message={t("achievements.revokeConfirm.message", {
           name: revokeTarget?.achievement_detail?.name ?? "",
         })}
-        confirmText={t("achievements.revokeConfirm.confirm")}
-        isLoading={revokeAward.isPending}
+        title={t("achievements.revokeConfirm.title")}
+        onClose={() => setRevokeTarget(null)}
         onConfirm={() => {
           if (revokeTarget) {
             revokeAward.mutate(revokeTarget.id, {
@@ -428,10 +497,10 @@ export default function AchievementsPage() {
 
       {/* Grant */}
       <GrantAchievementModal
+        initialAchievement={grantInitial}
+        initialStudentId={grantStudentId}
         isOpen={grantOpen}
         onClose={() => setGrantOpen(false)}
-        initialStudentId={grantStudentId}
-        initialAchievement={grantInitial}
       />
     </div>
   );

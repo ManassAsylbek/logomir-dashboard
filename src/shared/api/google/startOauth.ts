@@ -13,3 +13,13 @@ export const startGoogleOauth = (): Promise<
 > => {
   return requester.get(`/activity/google/oauth2/start/`);
 };
+
+export interface GoogleStatus {
+  connected: boolean;
+  email?: string | null;
+  connected_at?: string | null;
+}
+
+/** Updated backend only; an older one answers 404 (status unknown). */
+export const getGoogleStatus = (): Promise<AxiosResponse<GoogleStatus>> =>
+  requester.get(`/activity/google/status/`);

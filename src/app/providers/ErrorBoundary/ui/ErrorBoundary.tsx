@@ -1,48 +1,71 @@
-// import React, { ErrorInfo, ReactNode, Suspense } from 'react';
-// import { ErrorPage } from '@/widgets/ErrorPage';
+import React, { ErrorInfo, ReactNode } from "react";
 
-// interface ErrorBoundaryProps {
-//     children: ReactNode;
-// }
+import { ErrorPage, isChunkLoadError } from "@/widgets/ErrorPage";
 
-// interface ErrorBoundaryState {
-//     hasError: boolean;
-// }
+interface ErrorBoundaryProps {
+  children: ReactNode;
+  /** Render the fallback inside the page area (sidebar stays usable). */
+  embedded?: boolean;
+  /** When this changes (e.g. the route), a shown error is cleared. */
+  resetKey?: string;
+}
 
-// class ErrorBoundary extends React.Component<
-//     ErrorBoundaryProps,
-//     ErrorBoundaryState
-// > {
-//     constructor(props: ErrorBoundaryProps) {
-//         super(props);
-//         this.state = { hasError: false };
-//     }
+interface ErrorBoundaryState {
+  error: unknown;
+  hasError: boolean;
+}
 
-//     static getDerivedStateFromError(error: Error) {
-//         // Update state so the next render will show the fallback UI.
-//         return { hasError: true };
-//     }
+const CHUNK_RELOAD_FLAG = "logomir:chunk-reload";
 
-//     componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-//         // You can also log the error to an error reporting service
-//         console.log(error, errorInfo);
-//     }
+/**
+ * Catches render errors below it so one broken widget shows a friendly
+ * screen instead of a blank page. Page-level instances reset on navigation.
+ */
+class ErrorBoundary extends React.Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { error: null, hasError: false };
 
-//     render() {
-//         const { hasError } = this.state;
-//         const { children } = this.props;
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { error, hasError: true };
+  }
 
-//         if (hasError) {
-//             // You can render any custom fallback UI
-//             return (
-//                 <Suspense fallback="">
-//                     <ErrorPage />
-//                 </Suspense>
-//             );
-//         }
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    // A new version was deployed and this tab still references old chunks:
+    // reload once to pick up the new build (guarded against reload loops).
+    if (isChunkLoadError(error) && !sessionStorage.getItem(CHUNK_RELOAD_FLAG)) {
+      sessionStorage.setItem(CHUNK_RELOAD_FLAG, "1");
+      window.location.reload();
 
-//         return children;
-//     }
-// }
+      return;
+    }
+    // eslint-disable-next-line no-console
+    console.error("Unhandled UI error:", error, errorInfo);
+  }
 
-// export default ErrorBoundary;
+  componentDidUpdate(prev: ErrorBoundaryProps) {
+    if (this.state.hasError && prev.resetKey !== this.props.resetKey) {
+      this.reset();
+    }
+  }
+
+  reset = () => this.setState({ error: null, hasError: false });
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <ErrorPage
+          embedded={this.props.embedded}
+          error={this.state.error}
+          variant="crash"
+          onRetry={this.reset}
+        />
+      );
+    }
+
+    return this.props.children;
+  }
+}
+
+export default ErrorBoundary;

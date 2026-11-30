@@ -1,35 +1,44 @@
 import React from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+
 import {
   getRouteAuth,
   getRouteLessons,
   getRouteMain,
 } from "@/shared/const/router";
+import { getUserRole, UserRole } from "@/shared/lib/session";
 import useUser from "@/shared/services/user/useUser";
 import { PageLoader } from "@/widgets/PageLoader";
 
+export const getHomeRoute = (role: UserRole | null) =>
+  role === "student" ? getRouteLessons() : getRouteMain();
+
 const RequireAuth: React.FC<{
   children: React.ReactElement;
-  allowedRoles?: string[];
+  allowedRoles?: UserRole[];
 }> = ({ children, allowedRoles }) => {
   const { data, isLoading, isError } = useUser();
+  const location = useLocation();
 
   if (isLoading) return <PageLoader />;
 
   if (isError || !data) {
-    return <Navigate to={getRouteAuth()} replace />;
+    return (
+      <Navigate
+        replace
+        state={{ from: location.pathname }}
+        to={getRouteAuth()}
+      />
+    );
   }
 
-  if (allowedRoles) {
-    const role = localStorage.getItem("user_role") ?? "";
-    if (!allowedRoles.includes(role)) {
-      return (
-        <Navigate
-          to={role === "student" ? getRouteLessons() : getRouteMain()}
-          replace
-        />
-      );
-    }
+  // Role comes from the loaded profile, not from localStorage: a stale or
+  // missing "user_role" key used to bounce staff between /dashboard and
+  // /lessons in an endless redirect loop.
+  const role = getUserRole(data);
+
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
+    return <Navigate replace to={getHomeRoute(role)} />;
   }
 
   return children;

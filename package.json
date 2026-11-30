@@ -20,6 +20,7 @@
     "@heroui/autocomplete": "^2.3.27",
     "@heroui/breadcrumbs": "^2.2.21",
     "@heroui/button": "2.2.25",
+    "@heroui/calendar": "2.2.27",
     "@heroui/card": "^2.2.24",
     "@heroui/checkbox": "^2.3.25",
     "@heroui/code": "2.2.19",
@@ -96,5 +97,8 @@
     "vite": "6.0.11",
     "vite-tsconfig-paths": "5.1.4",
     "vitest": "^2.1.9"
+  },
+  "overrides": {
+    "@react-aria/i18n": "3.12.13"
   }
 }

@@ -22,7 +22,7 @@ const TanStackProvider = ({ children }: { children: ReactNode }) => {
             retry: 2,
           },
         },
-      })
+      }),
   );
 
   return (

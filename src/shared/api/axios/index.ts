@@ -28,15 +28,31 @@ const plain = axios.create({
 });
 
 let isRefreshing = false;
-let refreshSubscribers: Array<(token: string) => void> = [];
+let refreshSubscribers: Array<(token: string | null) => void> = [];
 
-function subscribeTokenRefresh(cb: (token: string) => void) {
+function subscribeTokenRefresh(cb: (token: string | null) => void) {
   refreshSubscribers.push(cb);
 }
 
-function onRefreshed(token: string) {
+/** Resolves (token) or rejects (null) every request queued during a refresh. */
+function onRefreshed(token: string | null) {
   refreshSubscribers.forEach((cb) => cb(token));
   refreshSubscribers = [];
+}
+
+const AUTH_ROUTE = "/auth";
+
+/** Session is dead: wipe it and send the user to the login page once. */
+function forceLogout() {
+  setAccessToken(null);
+  setRefreshToken(null);
+  localStorage.removeItem("user_role");
+
+  const publicPaths = ["/", AUTH_ROUTE];
+
+  if (!publicPaths.includes(window.location.pathname)) {
+    window.location.href = AUTH_ROUTE;
+  }
 }
 
 requester.interceptors.request.use((config) => {
@@ -75,59 +91,43 @@ requester.interceptors.response.use(
         });
       }
 
+      const refresh = getRefreshToken();
+
+      if (!refresh) {
+        // No refresh token — nothing to retry with.
+        forceLogout();
+
+        return Promise.reject(error);
+      }
+
       isRefreshing = true;
 
       try {
-        const refresh = getRefreshToken();
-
-        if (!refresh) {
-          // no refresh token: clear access and reject
-          setAccessToken(null);
-          isRefreshing = false;
-
-          return Promise.reject(error);
-        }
-
-        // call refresh endpoint
         const refreshResp = await plain.post(`/accounts/refresh/`, {
           refresh,
         });
 
-        const newAccess =
+        const newAccess: string | null =
           refreshResp?.data?.access ?? refreshResp?.data?.token ?? null;
-        const newRefresh = refreshResp?.data?.refresh ?? null;
+        const newRefresh: string | null = refreshResp?.data?.refresh ?? null;
 
-        if (newAccess) {
-          setAccessToken(newAccess);
-        }
+        if (!newAccess) throw new Error("Refresh response has no access token");
 
-        if (newRefresh) {
-          setRefreshToken(newRefresh);
-        }
+        setAccessToken(newAccess);
+        if (newRefresh) setRefreshToken(newRefresh);
 
+        isRefreshing = false;
         onRefreshed(newAccess);
 
-        // retry original request
         (originalRequest.headers as any).Authorization = `Bearer ${newAccess}`;
-        isRefreshing = false;
 
         return requester(originalRequest);
       } catch (refreshError) {
-        // refresh failed => clear tokens and redirect to login
-        setAccessToken(null);
-        setRefreshToken(null);
-        localStorage.removeItem("user_role");
         isRefreshing = false;
-        // navigate to login
-        try {
-          // dynamic import to avoid circular deps
-
-          const { getRouteAuth } = require("@/shared/const/router");
-
-          window.location.href = getRouteAuth();
-        } catch (e) {
-          window.location.href = "/auth";
-        }
+        // Reject everything that was waiting for the refresh — otherwise
+        // those requests hang forever and their spinners never stop.
+        onRefreshed(null);
+        forceLogout();
 
         return Promise.reject(refreshError);
       }

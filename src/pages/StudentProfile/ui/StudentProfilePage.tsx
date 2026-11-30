@@ -1,208 +1,599 @@
-import { Card, CardBody, CardHeader } from "@heroui/card";
-import { User } from "@heroui/user";
-import { Progress } from "@heroui/progress";
-import { Button } from "@heroui/button";
+import type { Lesson } from "@/shared/api/lessons/types";
+import type { ReactNode } from "react";
 
-interface LessonHistory {
-  id: number;
-  name: string;
-  date: string;
-  lessonsCount: number;
-  sum: number;
+import { cn } from "@heroui/theme";
+import {
+  BarChart3,
+  Building2,
+  Cake,
+  CalendarCheck,
+  CalendarDays,
+  CalendarPlus,
+  FileText,
+  Phone,
+  Receipt,
+  Trophy,
+  UserRound,
+  Video,
+  Wallet,
+} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useLocation, useParams } from "react-router-dom";
+
+import { ErrorPage } from "@/widgets/ErrorPage";
+import {
+  formatAttendance,
+  normalizeGender,
+  type Student,
+} from "@/shared/api/students/types";
+import EnrollStudentModal from "@/pages/Students/ui/EnrollStudentModal";
+import { getRouteStudents } from "@/shared/const/router";
+import {
+  formatDate,
+  formatTimeRange,
+  formatWeekdayDate,
+} from "@/shared/lib/date";
+import { displayPhone } from "@/shared/lib/phone";
+import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
+import { useLessons } from "@/shared/services/lessons/useLessons";
+import {
+  useStudent,
+  useStudentHistory,
+} from "@/shared/services/students/useStudents";
+import { useUserTariffs } from "@/shared/services/userTariffs/useUserTariffs";
+import {
+  AccentIcon,
+  Btn,
+  DataTable,
+  IconTile,
+  Panel,
+  StatCard,
+  StatusBadge,
+  Td,
+  Th,
+  TR,
+  type Tone,
+} from "@/shared/ui/kit";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Pager } from "@/shared/ui/Pager";
+import { QueryState } from "@/shared/ui/QueryState";
+import { UserAvatar } from "@/shared/ui/UserAvatar";
+
+/** Lesson status → tone (docs/DESIGN.md). */
+const STATUS_TONE: Record<string, Tone> = {
+  scheduled: "sky",
+  completed: "brand",
+  active: "brand",
+  cancelled: "rose",
+};
+
+/** Icon + small label + value, used in the profile summary. */
+function InfoItem({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-center gap-3">
+      <IconTile size="sm" tone="gray">
+        {icon}
+      </IconTile>
+      <div className="min-w-0">
+        <div className="text-xs text-gray-500">{label}</div>
+        <div className="truncate text-sm font-medium text-ink">{children}</div>
+      </div>
+    </div>
+  );
 }
 
-const mockLessonHistory: LessonHistory[] = [
-  {
-    id: 1,
-    name: "Хасан Иманалиев",
-    date: "24.03.2024",
-    lessonsCount: 2,
-    sum: 1999,
-  },
-  {
-    id: 2,
-    name: "Хасан Иманалиев",
-    date: "12.02.2024",
-    lessonsCount: 1,
-    sum: 1000,
-  },
-  {
-    id: 3,
-    name: "Хасан Иманалиев",
-    date: "12.02.2024",
-    lessonsCount: 1,
-    sum: 1000,
-  },
-];
-
-export default function StudentProfilePage() {
-  const studentData = {
-    name: "Хасан Иманалиев",
-    phone: "+996 (777)-44-55-66",
-    age: "24 года",
-    attendanceRatio: "15/33",
-    attendancePercent: 45.45,
-    joinDate: "11.02.23 11:28",
-    status: "АКТИВЕН",
-    avatar: "https://i.pravatar.cc/150?u=student",
-  };
+function LessonTableRow({ lesson }: { lesson: Lesson }) {
+  const { t } = useTranslation();
+  const status = lesson.lesson_status ?? "";
+  const isOnline = lesson.lesson_type === "online";
 
   return (
-    <div className="space-y-6">
-      {/* Profile Card */}
-      <Card className="border-2 bg-[#272727]">
-        <CardBody className="p-6">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center gap-4">
-              <img
-                src={studentData.avatar}
-                alt={studentData.name}
-                className="w-20 h-20 rounded-full object-cover"
-              />
-              <div className="text-white">
-                <p className="text-sm  mb-1">Профиль</p>
-                <h2 className="text-2xl font-medium mb-1">
-                  {studentData.name}
-                </h2>
-                <p className="text-sm ">{studentData.phone}</p>
-              </div>
-            </div>
+    <tr className={TR}>
+      <Td className="whitespace-nowrap">
+        <div className="font-medium capitalize text-ink">
+          {formatWeekdayDate(lesson.start_time) || "—"}
+        </div>
+        <div className="text-xs text-gray-500 tabular-nums">
+          {formatTimeRange(lesson.start_time, lesson.end_time)}
+        </div>
+      </Td>
+      <Td className="max-w-[280px]">
+        <div className="truncate text-ink">
+          {lesson.name || `${t("lessons.lesson")} #${lesson.id}`}
+        </div>
+        {(lesson.branch_name || lesson.specialist_name) && (
+          <div className="truncate text-xs text-gray-500">
+            {[lesson.specialist_name, lesson.branch_name]
+              .filter(Boolean)
+              .join(" · ")}
           </div>
-        </CardBody>
-      </Card>
+        )}
+        {lesson.description && (
+          <div className="mt-1 flex gap-1.5 text-xs text-gray-600">
+            <FileText className="mt-0.5 shrink-0 text-gray-400" size={12} />
+            <span className="line-clamp-2 whitespace-normal">
+              {lesson.description}
+            </span>
+          </div>
+        )}
+      </Td>
+      <Td>
+        <StatusBadge dot={false} tone={isOnline ? "violet" : "orange"}>
+          {isOnline ? <Video size={12} /> : <Building2 size={12} />}
+          {isOnline ? t("lessons.onlineShort") : t("lessons.offlineShort")}
+        </StatusBadge>
+      </Td>
+      <Td>
+        {status ? (
+          <StatusBadge tone={STATUS_TONE[status] ?? "gray"}>
+            {t(`lessons.status.${status}`, { defaultValue: status })}
+          </StatusBadge>
+        ) : (
+          <span className="text-gray-400">—</span>
+        )}
+      </Td>
+      <Td className="text-right">
+        {isOnline && lesson.meet_link ? (
+          <Btn
+            as="a"
+            href={lesson.meet_link}
+            rel="noopener noreferrer"
+            size="sm"
+            startContent={<Video size={14} />}
+            target="_blank"
+            tone="soft"
+          >
+            Meet
+          </Btn>
+        ) : null}
+      </Td>
+    </tr>
+  );
+}
 
-      {/* Information Card */}
-      <Card>
-        <CardHeader>
-          <h3 className="text-3xl font-medium">Информация</h3>
-        </CardHeader>
-        <CardBody>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Имя
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Возраст
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Телефон
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Успеваемость
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Дата старта
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Статус
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-b">
-                  <td className="py-4 px-4">
-                    <User
-                      name={studentData.name}
-                      avatarProps={{
-                        src: studentData.avatar,
-                        size: "sm",
-                      }}
-                    />
-                  </td>
-                  <td className="py-4 px-4 text-sm">{studentData.age}</td>
-                  <td className="py-4 px-4 text-sm">{studentData.phone}</td>
-                  <td className="py-4 px-4">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium">
-                        {studentData.attendanceRatio}
-                      </span>
-                      <Progress
-                        value={studentData.attendancePercent}
-                        color="success"
-                        size="sm"
-                        className="max-w-[100px]"
-                      />
-                    </div>
-                  </td>
-                  <td className="py-4 px-4 text-sm">{studentData.joinDate}</td>
-                  <td className="py-4 px-4">
-                    <Button
-                      size="sm"
-                      className="bg-transparent border border-gray-300 text-gray-700 min-w-[100px]"
-                      variant="bordered"
+export default function StudentProfilePage() {
+  const { t } = useTranslation();
+  const { id: idParam } = useParams();
+  const location = useLocation();
+  const id = Number(idParam);
+  const initial = (location.state as { student?: Student } | null)?.student;
+  const [lessonsPage, setLessonsPage] = useState(1);
+  const [isEnrollOpen, setIsEnrollOpen] = useState(false);
+
+  const student = useStudent(id, initial?.id === id ? initial : null);
+  const tariffs = useUserTariffs(id);
+  const achievements = useUserAchievements({ user: id }, Number.isFinite(id));
+  const lessons = useLessons({
+    user: id,
+    page: lessonsPage,
+    ordering: "-time_slot__start_time",
+  });
+  const [historyPage, setHistoryPage] = useState(1);
+  const history = useStudentHistory(id, historyPage);
+
+  const s = student.data;
+  const balance = useMemo(
+    () =>
+      (tariffs.data ?? []).reduce(
+        (sum, ut) => sum + (Number(ut.lessons_left) || 0),
+        0,
+      ),
+    [tariffs.data],
+  );
+
+  const back = { to: getRouteStudents(), label: t("students.title") };
+
+  if (student.isLoading && !s) {
+    return (
+      <QueryState isLoading isEmpty={false} isError={false}>
+        {null}
+      </QueryState>
+    );
+  }
+
+  // Unknown or malformed id in the URL → a proper "not found" with a way back.
+  const status = (student.error as { response?: { status?: number } } | null)
+    ?.response?.status;
+
+  if (!s && (!Number.isFinite(id) || id <= 0 || status === 404)) {
+    return (
+      <ErrorPage
+        embedded
+        homeHref={getRouteStudents()}
+        homeLabel={t("errors.toStudents")}
+        text={t("errors.studentNotFoundText")}
+        title={t("errors.studentNotFoundTitle")}
+        variant="notFound"
+      />
+    );
+  }
+
+  if (!s) {
+    return (
+      <div className="flex flex-col gap-6">
+        <PageHeader back={back} title={t("students.profile")} />
+        <Panel>
+          <QueryState
+            isError
+            isEmpty={false}
+            isLoading={false}
+            onRetry={() => student.refetch()}
+          >
+            {null}
+          </QueryState>
+          <p className="-mt-8 pb-6 text-center text-xs text-gray-400">
+            {t("students.profileOpenFromList")}
+          </p>
+        </Panel>
+      </div>
+    );
+  }
+
+  const phone = s.phone_number || s.username;
+  const gender = normalizeGender(s.gender);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        actions={
+          <Btn
+            endContent={
+              <AccentIcon>
+                <CalendarPlus size={15} />
+              </AccentIcon>
+            }
+            tone="dark"
+            onPress={() => setIsEnrollOpen(true)}
+          >
+            {t("students.enroll")}
+          </Btn>
+        }
+        back={back}
+        subtitle={t("students.profile")}
+        title={s.full_name || s.username}
+      />
+
+      {/* Profile summary */}
+      <Panel>
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+          <div className="relative w-fit shrink-0">
+            <UserAvatar name={s.full_name} size="xl" src={s.avatar} />
+            {s.is_active === true && (
+              <span className="absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white bg-brand-500" />
+            )}
+          </div>
+          <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
+            <InfoItem icon={<Phone size={15} />} label={t("students.phone")}>
+              {phone ? (
+                <a
+                  className="transition-colors hover:text-brand-700"
+                  href={`tel:${phone}`}
+                >
+                  {displayPhone(phone)}
+                </a>
+              ) : (
+                "—"
+              )}
+            </InfoItem>
+            <InfoItem icon={<Cake size={15} />} label={t("students.age")}>
+              {s.age ? `${s.age} ${t("students.years")}` : "—"}
+            </InfoItem>
+            <InfoItem
+              icon={<UserRound size={15} />}
+              label={t("students.gender")}
+            >
+              {gender === "Male"
+                ? t("students.male")
+                : gender === "Female"
+                  ? t("students.female")
+                  : "—"}
+            </InfoItem>
+            <InfoItem
+              icon={<CalendarCheck size={15} />}
+              label={t("students.status")}
+            >
+              <span className="flex items-center gap-2">
+                {s.is_active === false && (
+                  <StatusBadge tone="gray">
+                    {t("students.inactive")}
+                  </StatusBadge>
+                )}
+                {s.is_active === true && (
+                  <StatusBadge tone="brand">{t("students.active")}</StatusBadge>
+                )}
+                {(s.joined_at ?? s.date_joined) ? (
+                  <span className="truncate text-gray-500">
+                    {t("students.since")}{" "}
+                    {formatDate(s.joined_at ?? s.date_joined)}
+                  </span>
+                ) : (
+                  s.is_active == null && "—"
+                )}
+              </span>
+            </InfoItem>
+          </div>
+        </div>
+      </Panel>
+
+      {/* KPIs */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <StatCard
+          icon={<Wallet size={16} />}
+          label={t("students.kpi.lessonsLeft")}
+          tone="brand"
+          value={tariffs.isLoading ? "…" : balance}
+        />
+        <StatCard
+          icon={<CalendarDays size={16} />}
+          label={t("students.kpi.lessonsTotal")}
+          tone="sky"
+          value={lessons.data?.count ?? "…"}
+        />
+        <StatCard
+          icon={<Trophy size={16} />}
+          label={t("students.kpi.achievements")}
+          tone="amber"
+          value={achievements.data?.length ?? "…"}
+        />
+        <StatCard
+          icon={<BarChart3 size={16} />}
+          label={t("students.kpi.attendance")}
+          tone="violet"
+          value={formatAttendance(s.attendance)}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
+          {/* Lessons history */}
+          <div className="flex flex-col gap-3">
+            <Panel
+              flush
+              icon={<CalendarDays size={16} />}
+              iconTone="sky"
+              subtitle={
+                typeof lessons.data?.count === "number"
+                  ? t("common.totalItems", { count: lessons.data.count })
+                  : undefined
+              }
+              title={t("students.lessonsHistory")}
+            >
+              <QueryState
+                emptyIcon={<CalendarDays size={22} />}
+                emptyTitle={t("students.noLessons")}
+                isEmpty={(lessons.data?.results?.length ?? 0) === 0}
+                isError={lessons.isError}
+                isLoading={lessons.isLoading}
+                onRetry={() => lessons.refetch()}
+              >
+                <DataTable
+                  className={cn(
+                    "transition-opacity",
+                    lessons.isFetching && "opacity-60",
+                  )}
+                  minWidth={640}
+                >
+                  <thead>
+                    <tr>
+                      <Th>{t("students.date")}</Th>
+                      <Th>{t("lessons.lesson")}</Th>
+                      <Th>{t("students.format")}</Th>
+                      <Th>{t("students.status")}</Th>
+                      <Th>
+                        <span className="sr-only">Meet</span>
+                      </Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {lessons.data?.results.map((l) => (
+                      <LessonTableRow key={l.id} lesson={l} />
+                    ))}
+                  </tbody>
+                </DataTable>
+              </QueryState>
+            </Panel>
+            <Pager
+              hasNext={Boolean(lessons.data?.next)}
+              hasPrev={Boolean(lessons.data?.previous)}
+              isFetching={lessons.isFetching}
+              page={lessonsPage}
+              pageItems={lessons.data?.results?.length}
+              total={lessons.data?.count}
+              onPageChange={setLessonsPage}
+            />
+          </div>
+
+          {/* Purchases: GET /accounts/children/{id}/history/ */}
+          <div className="flex flex-col gap-3">
+            <Panel
+              flush
+              icon={<Receipt size={16} />}
+              iconTone="brand"
+              title={t("students.purchases")}
+            >
+              <QueryState
+                emptyIcon={<Receipt size={22} />}
+                emptyTitle={t("students.noPurchases")}
+                isEmpty={(history.data?.results?.length ?? 0) === 0}
+                isError={history.isError}
+                isLoading={history.isLoading}
+                onRetry={() => history.refetch()}
+              >
+                <DataTable
+                  className={cn(
+                    "transition-opacity",
+                    history.isFetching && "opacity-60",
+                  )}
+                  minWidth={360}
+                >
+                  <thead>
+                    <tr>
+                      <Th>{t("students.purchaseDate")}</Th>
+                      <Th>{t("students.purchaseLessons")}</Th>
+                      <Th className="text-right">
+                        {t("students.purchaseAmount")}
+                      </Th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.data?.results.map((h) => (
+                      <tr key={h.id} className={TR}>
+                        <Td className="whitespace-nowrap">
+                          {formatDate(h.date) || h.date}
+                        </Td>
+                        <Td className="tabular-nums">{h.lessons_count}</Td>
+                        <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
+                          {Number(h.amount_som)
+                            ? `${Math.round(Number(h.amount_som)).toLocaleString("ru-RU")} сом`
+                            : h.amount_som}
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </DataTable>
+              </QueryState>
+            </Panel>
+            <Pager
+              hasNext={Boolean(history.data?.next)}
+              hasPrev={Boolean(history.data?.previous)}
+              isFetching={history.isFetching}
+              page={historyPage}
+              pageItems={history.data?.results?.length}
+              total={history.data?.count}
+              onPageChange={setHistoryPage}
+            />
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Tariffs */}
+          <Panel
+            icon={<Wallet size={16} />}
+            iconTone="brand"
+            title={t("students.tariffs")}
+          >
+            <QueryState
+              emptyIcon={<Wallet size={22} />}
+              emptyTitle={t("students.noTariffs")}
+              isEmpty={(tariffs.data?.length ?? 0) === 0}
+              isError={tariffs.isError}
+              isLoading={tariffs.isLoading}
+              onRetry={() => tariffs.refetch()}
+            >
+              <div className="flex flex-col gap-3">
+                {tariffs.data?.map((ut) => {
+                  const pct = ut.lessons_total
+                    ? Math.min(100, (ut.lessons_used / ut.lessons_total) * 100)
+                    : 0;
+                  const left = Number(ut.lessons_left) || 0;
+
+                  return (
+                    <div
+                      key={ut.id}
+                      className="rounded-xl border border-black/[0.06] bg-canvas/60 p-3.5"
                     >
-                      {studentData.status}
-                    </Button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </CardBody>
-      </Card>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-medium text-ink">
+                          {ut.tariff_name ||
+                            `${t("students.tariff")} #${ut.tariff}`}
+                        </span>
+                        <StatusBadge
+                          dot={false}
+                          tone={ut.lessons_left > 0 ? "brand" : "gray"}
+                        >
+                          {t("students.left", { count: left })}
+                        </StatusBadge>
+                      </div>
+                      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/70">
+                        <div
+                          className="h-full rounded-full bg-brand-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                      <div className="mt-2 flex justify-between text-[11px] text-gray-500 tabular-nums">
+                        <span>
+                          {ut.lessons_used}/{ut.lessons_total}
+                        </span>
+                        {ut.purchased_at && (
+                          <span>{formatDate(ut.purchased_at)}</span>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </QueryState>
+          </Panel>
 
-      {/* Lesson History Card */}
-      <Card>
-        <CardHeader>
-          <h3 className="text-3xl font-medium">История занятий</h3>
-        </CardHeader>
-        <CardBody>
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="border-b">
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Имя
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Дата занятия
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Количество часов
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600">
-                    Сумма (сом)
-                  </th>
-                  <th className="text-left py-3 px-4 text-sm font-medium text-gray-600"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {mockLessonHistory.map((lesson) => (
-                  <tr
-                    key={lesson.id}
-                    className="border-b hover:bg-gray-50 transition-colors"
-                  >
-                    <td className="py-4 px-4">
-                      <User
-                        name={lesson.name}
-                        avatarProps={{
-                          src: `https://i.pravatar.cc/150?u=${lesson.id}`,
-                          size: "sm",
-                        }}
+          {/* Achievements */}
+          <Panel
+            icon={<Trophy size={16} />}
+            iconTone="amber"
+            title={t("students.achievements")}
+          >
+            <QueryState
+              emptyIcon={<Trophy size={22} />}
+              emptyTitle={t("students.noAchievements")}
+              isEmpty={(achievements.data?.length ?? 0) === 0}
+              isError={achievements.isError}
+              isLoading={achievements.isLoading}
+              onRetry={() => achievements.refetch()}
+            >
+              <ul className="flex flex-col gap-3">
+                {achievements.data?.map((ua) => (
+                  <li key={ua.id} className="flex items-center gap-3">
+                    {ua.achievement_detail?.icon ? (
+                      <img
+                        alt=""
+                        className="h-10 w-10 shrink-0 rounded-xl bg-amber-50 object-contain p-1"
+                        loading="lazy"
+                        src={ua.achievement_detail.icon}
                       />
-                    </td>
-                    <td className="py-4 px-4 text-sm">{lesson.date}</td>
-                    <td className="py-4 px-4 text-sm">{lesson.lessonsCount}</td>
-                    <td className="py-4 px-4 text-sm">{lesson.sum}</td>
-                    <td className="py-4 px-4">
-                      <Button
-                        size="sm"
-                        className="bg-transparent border border-gray-300 text-gray-700"
-                        variant="bordered"
-                      >
-                        Добавить примечание
-                      </Button>
-                    </td>
-                  </tr>
+                    ) : (
+                      <IconTile tone="amber">
+                        <Trophy size={16} />
+                      </IconTile>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-sm font-medium text-ink">
+                        {ua.achievement_detail?.name ?? `#${ua.achievement}`}
+                      </div>
+                      <div className="truncate text-[11px] text-gray-500">
+                        {[
+                          ua.awarded_at && formatDate(ua.awarded_at),
+                          ua.specialist_name,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </div>
+                    </div>
+                    {ua.achievement_detail?.points ? (
+                      <StatusBadge dot={false} tone="amber">
+                        +{ua.achievement_detail.points}
+                      </StatusBadge>
+                    ) : null}
+                  </li>
                 ))}
-              </tbody>
-            </table>
-          </div>
-        </CardBody>
-      </Card>
+              </ul>
+            </QueryState>
+          </Panel>
+        </div>
+      </div>
+
+      <EnrollStudentModal
+        isOpen={isEnrollOpen}
+        student={s}
+        onClose={() => setIsEnrollOpen(false)}
+      />
     </div>
   );
 }

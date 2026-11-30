@@ -5,6 +5,8 @@ import {
 } from "@/shared/api/auth/updateProfile";
 import { KEYS_USER } from "../keys";
 import { toast } from "react-hot-toast";
+import i18n from "@/shared/config/i18n";
+import { getApiErrorMessage } from "@/shared/helpers/formatDjangoError";
 
 export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
@@ -14,14 +16,13 @@ export const useUpdateProfile = () => {
       const response = await updateProfile(data);
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (user) => {
+      queryClient.setQueryData([KEYS_USER.user], user);
       queryClient.invalidateQueries({ queryKey: [KEYS_USER.user] });
-      toast.success("Профиль успешно обновлен");
+      toast.success(i18n.t("settings.saved"));
     },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.detail || "Ошибка при обновлении профиля";
-      toast.error(message);
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, i18n.t("settings.saveError")));
     },
   });
 };

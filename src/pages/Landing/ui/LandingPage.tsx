@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MotionConfig } from "framer-motion";
 
 import { HeroSection } from "./components/HeroSection";
 import { LandingNavbar } from "./components/LandingNavbar";
@@ -29,41 +30,47 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen font-sans text-gray-800 bg-white">
-      <LoginModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
-      <BookingModal
-        isOpen={isBookingOpen}
-        preset={bookingPreset}
-        onClose={() => setIsBookingOpen(false)}
-      />
-      <TariffModal
-        isOpen={tariffNumber !== null}
-        tariffNumber={tariffNumber}
-        onBook={(preset) => openBooking(preset)}
-        onClose={() => setTariffNumber(null)}
-      />
-      <LandingNavbar onOpenModal={() => setIsModalOpen(true)} />
-      <HeroSection onOpenModal={() => setIsModalOpen(true)} />
-      <div className="bg-gradient-to-b from-[#CFF2E8] via-white via-55% to-[#FFFDF8]">
-        <div id="why">
+    // reducedMotion="user": framer drops transform animations (keeps fades)
+    // for visitors with prefers-reduced-motion.
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen font-sans text-gray-800 bg-white">
+        <LoginModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
+        <BookingModal
+          isOpen={isBookingOpen}
+          preset={bookingPreset}
+          onClose={() => setIsBookingOpen(false)}
+        />
+        <TariffModal
+          isOpen={tariffNumber !== null}
+          tariffNumber={tariffNumber}
+          onBook={(preset) => openBooking(preset)}
+          onClose={() => setTariffNumber(null)}
+        />
+        <LandingNavbar
+          onBook={() => openBooking(null)}
+          onOpenModal={() => setIsModalOpen(true)}
+        />
+        <HeroSection onBook={() => openBooking(null)} />
+        <div className="bg-gradient-to-b from-[#CFF2E8] via-white via-55% to-[#FFFDF8]">
           <WhyUsSection />
-        </div>
 
-        <AboutSection />
-        <HowLessonsGoSection />
+          <AboutSection />
+          <HowLessonsGoSection />
 
-        <HowItWorksSection onOpenModal={() => openBooking(null)} />
-        <WeAndChildrenSection />
+          <HowItWorksSection onOpenModal={() => openBooking(null)} />
+          <WeAndChildrenSection />
 
-        <NewsSection />
-        <div id="formats">
+          <NewsSection />
           <FormatsSection
             onOpenModal={() => openBooking(null)}
             onOpenTariff={setTariffNumber}
           />
+          <LandingFooter />
         </div>
-        <LandingFooter />
       </div>
-    </div>
+    </MotionConfig>
   );
 }

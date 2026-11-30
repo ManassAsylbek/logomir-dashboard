@@ -1,4 +1,16 @@
+import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
+
+import {
+  CARD_HOVER,
+  INNER,
+  SECTION,
+  SHEET,
+  SUBTITLE,
+  SectionHeading,
+  TITLE,
+  btn,
+} from "./landingUi";
 
 export const steps = [
   {
@@ -37,72 +49,81 @@ export function HowItWorksSection({
   onOpenModal: () => void;
 }) {
   const { t } = useTranslation();
+
   return (
-    <section
-      id="how"
-      // className="p-7 md:p-16 max-w-6xl mx-auto"
-      className="mt-2 p-7 md:p-16 max-w-6xl mx-auto rounded-4xl md:rounded-[48px] bg-white grid  gap-10 relative z-10 -mt-8 "
-    >
-      <div>
-        {/* <div className=" w-24 h-24 bg-white rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-          <img src="/logo.png" alt="Logomir" className="h-20 w-auto" />
-        </div> */}
-        <h2 className="text-4xl md:text-6xl font-bold text-center mb-10">
-          {t("landing.howItWorks.title")}
-        </h2>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
-          {steps.map((item) => (
-            <div>
-              <div
+    <section className={cn(SECTION, SHEET, "scroll-mt-24")} id="how">
+      <div className={cn(INNER, "grid gap-16 md:gap-24")}>
+        <div>
+          <SectionHeading
+            eyebrow={t("landing.howItWorks.eyebrow", "4 простых шага")}
+            title={t("landing.howItWorks.title")}
+          />
+          <ol className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
+            {steps.map((item) => (
+              <li
                 key={item.num}
-                className={`${item.bg} rounded-2xl  p-0 flex flex-col gap-3`}
+                className={cn(
+                  item.bg,
+                  "flex flex-col overflow-hidden rounded-3xl ring-1 ring-black/5",
+                  CARD_HOVER,
+                )}
               >
                 <span
-                  className={`text-5xl mt-4 ml-4 font-semibold ${item.color}`}
+                  aria-hidden="true"
+                  className={`px-4 pt-4 text-4xl font-bold leading-none tabular-nums md:px-5 md:pt-5 md:text-5xl ${item.color}`}
                 >
                   {item.num}
                 </span>
-                <div className="w-full aspect-square overflow-hidden rounded-xl">
+                <div className="aspect-square w-full overflow-hidden">
                   <img
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-cover"
+                    decoding="async"
+                    loading="lazy"
                     src={item.img}
-                    alt={t(`landing.howItWorks.${item.key}`)}
-                    className="w-full h-full object-cover"
                   />
                 </div>
-              </div>
-              <p className="mt-4 font-bold text-lg text-gray-800 leading-snug">
-                {t(`landing.howItWorks.${item.key}`)}
-              </p>
-            </div>
-          ))}
+                <p className="flex flex-1 items-start bg-white/70 p-4 text-base font-bold leading-snug text-ink md:p-5 md:text-lg">
+                  {t(`landing.howItWorks.${item.key}`)}
+                </p>
+              </li>
+            ))}
+          </ol>
         </div>
-      </div>
-      <div className="flex flex-col md:flex-row items-center">
-        <div className="w-full flex-1 flex flex-col items-center md:items-start text-center md:text-start gap-4 mb-10 md:mb-0">
-          <h2 className="text-4xl text-center md:text-start md:text-5xl font-extrabold leading-tight mb-4">
-            {t("landing.howItWorks.consultTitle")}
-          </h2>
-          <p className="w-full mb-6 text-lg text-center md:text-start font-bold">
-            {t("landing.howItWorks.consultDesc")}
-          </p>
-          <button
-            onClick={onOpenModal}
-            className="bg-[#3cb96a] text-white px-8 py-4 md:px-10 md:py-5 rounded-2xl font-bold text-2xl md:text-3xl hover:bg-[#2fa85e] hover:scale-105 transition-all shadow-lg shadow-[#3cb96a]/30 flex items-center gap-3"
-          >
-            {t("landing.howItWorks.consultBtn")}
+
+        {/* Consultation CTA */}
+        <div className="flex flex-col items-center gap-10 md:flex-row md:gap-8">
+          <div className="flex w-full flex-1 flex-col items-center gap-5 text-center md:items-start md:text-left">
+            <h2 className={TITLE}>{t("landing.howItWorks.consultTitle")}</h2>
+            <p className={cn(SUBTITLE, "max-w-md")}>
+              {t("landing.howItWorks.consultDesc")}
+            </p>
+            <button
+              className={btn("primary", "lg", "mt-2 pr-5 md:pr-6")}
+              type="button"
+              onClick={onOpenModal}
+            >
+              {t("landing.howItWorks.consultBtn")}
+              <img
+                alt=""
+                aria-hidden="true"
+                className="h-9 w-9 object-contain md:h-10 md:w-10"
+                decoding="async"
+                loading="lazy"
+                src={"/how_is_work/bear-icon.png"}
+              />
+            </button>
+          </div>
+          <div className="flex flex-1 justify-center">
             <img
-              src={"/how_is_work/bear-icon.png"}
-              alt="Мишка"
-              className="w-9 h-9 md:w-11 md:h-11 object-contain"
+              alt="Запись на консультацию"
+              className="w-full max-w-lg object-contain"
+              decoding="async"
+              loading="lazy"
+              src="/how_is_work/consultation.webp"
             />
-          </button>
-        </div>
-        <div className="flex-1 flex justify-center">
-          <img
-            src="/how_is_work/consultation.webp"
-            alt="Запись на консультацию"
-            className="w-full max-w-lg object-contain"
-          />
+          </div>
         </div>
       </div>
     </section>

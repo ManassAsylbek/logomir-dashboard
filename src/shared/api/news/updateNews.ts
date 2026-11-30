@@ -11,7 +11,10 @@ export const updateNews = (
   const formData = new FormData();
 
   if (data.name) formData.append("name", data.name);
-  if (data.decription) formData.append("decription", data.decription);
+  if (data.decription !== undefined) {
+    formData.append("description", data.decription);
+    formData.append("decription", data.decription);
+  }
   if (data.link) formData.append("link", data.link);
   if (data.image) formData.append("image", data.image);
 

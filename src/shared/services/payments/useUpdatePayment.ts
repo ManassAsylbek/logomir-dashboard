@@ -5,6 +5,8 @@ import { KEYS_PAYMENTS } from "../keys";
 
 import { updatePayment } from "@/shared/api/payments/updatePayment";
 import { UpdatePaymentRequest } from "@/shared/api/payments/types";
+import i18n from "@/shared/config/i18n";
+import { getApiErrorMessage } from "@/shared/helpers/formatDjangoError";
 
 export const useUpdatePayment = () => {
   const queryClient = useQueryClient();
@@ -17,15 +19,10 @@ export const useUpdatePayment = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [KEYS_PAYMENTS.payments] });
-      toast.success("Платеж успешно обновлен");
+      toast.success(i18n.t("payments.updated"));
     },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message ||
-        error?.response?.data?.detail ||
-        "Ошибка при обновлении платежа";
-
-      toast.error(message);
+    onError: (error) => {
+      toast.error(getApiErrorMessage(error, i18n.t("payments.updateError")));
     },
   });
 };
