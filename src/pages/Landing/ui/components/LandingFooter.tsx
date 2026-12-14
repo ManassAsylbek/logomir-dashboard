@@ -3,12 +3,13 @@ import { useTranslation } from "react-i18next";
 
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { displayPhone } from "@/shared/lib/phone";
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/shared/config/stores";
 
 const FOOTER_LINK =
   "-mx-2 rounded-lg px-2 py-1 text-green-50 transition-colors outline-none hover:text-white hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-white/70";
 
 const STORE_BADGE =
-  "h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
+  "block h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
 
 export function LandingFooter() {
   const { t } = useTranslation();
@@ -37,7 +38,12 @@ export function LandingFooter() {
               {t("landing.footer.desc")}
             </p>
             <div className="flex gap-3">
-              <button className={STORE_BADGE} type="button">
+              <a
+                className={STORE_BADGE}
+                href={APP_STORE_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 <img
                   alt="App Store"
                   className="h-full w-auto object-contain"
@@ -45,8 +51,13 @@ export function LandingFooter() {
                   loading="lazy"
                   src="/app/apple.png"
                 />
-              </button>
-              <button className={STORE_BADGE} type="button">
+              </a>
+              <a
+                className={STORE_BADGE}
+                href={GOOGLE_PLAY_URL}
+                rel="noopener noreferrer"
+                target="_blank"
+              >
                 <img
                   alt="Google Play"
                   className="h-full w-auto object-contain"
@@ -54,7 +65,7 @@ export function LandingFooter() {
                   loading="lazy"
                   src="/app/google.png"
                 />
-              </button>
+              </a>
             </div>
           </div>
           <div className="flex flex-col gap-10 text-base sm:flex-row sm:gap-16">

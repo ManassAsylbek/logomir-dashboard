@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 
 import { SectionHeading } from "./landingUi";
 
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/shared/config/stores";
+
 const phones = [
   { img: "/app/1.png", label: "Логомир" },
   { img: "/app/2.png", label: "Игры" },
@@ -16,7 +18,7 @@ const phones = [
 ];
 
 const STORE_BADGE =
-  "h-12 cursor-pointer overflow-hidden rounded-xl transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 md:h-14";
+  "block h-12 cursor-pointer overflow-hidden rounded-xl transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95 md:h-14";
 
 export function AppSection() {
   const { t } = useTranslation();
@@ -37,7 +39,12 @@ export function AppSection() {
         title={t("landing.app.title")}
       />
       <div className="mb-10 flex justify-center gap-3 md:mb-14 md:gap-4">
-        <button className={STORE_BADGE} type="button">
+        <a
+          className={STORE_BADGE}
+          href={APP_STORE_URL}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           <img
             alt="App Store"
             className="h-full w-auto object-contain"
@@ -45,8 +52,13 @@ export function AppSection() {
             loading="lazy"
             src="/app/apple.png"
           />
-        </button>
-        <button className={STORE_BADGE} type="button">
+        </a>
+        <a
+          className={STORE_BADGE}
+          href={GOOGLE_PLAY_URL}
+          rel="noopener noreferrer"
+          target="_blank"
+        >
           <img
             alt="Google Play"
             className="h-full w-auto object-contain"
@@ -54,7 +66,7 @@ export function AppSection() {
             loading="lazy"
             src="/app/google.png"
           />
-        </button>
+        </a>
       </div>
 
       {/* Desktop: static row that scales with the column (no overflow at md) */}

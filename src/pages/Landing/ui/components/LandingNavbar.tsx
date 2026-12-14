@@ -5,9 +5,11 @@ import { Button } from "@heroui/button";
 import { cn } from "@heroui/theme";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
+  ArrowRight,
   BookOpen,
   ChevronRight,
   Heart,
+  LayoutDashboard,
   LogIn,
   LogOut,
   Newspaper,
@@ -20,7 +22,14 @@ import { useTranslation } from "react-i18next";
 import { FOCUS_RING, btn } from "./landingUi";
 
 import { getAccessToken } from "@/shared/api/axios";
-import { logout } from "@/shared/lib/session";
+import { getRouteMain } from "@/shared/const/router";
+import {
+  getRememberedRole,
+  getStaffRoleLabelKey,
+  getUserRole,
+  logout,
+} from "@/shared/lib/session";
+import useUser from "@/shared/services/user/useUser";
 
 interface LandingNavbarProps {
   /** Opens the login modal. */
@@ -126,8 +135,26 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
   const toggleRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
+  // Staff who come back to the landing get a way into the admin panel.
+  // The profile decides; the role remembered at login covers the first paint.
+  const { data: me } = useUser();
+  const role = isLoggedIn ? (me ? getUserRole(me) : getRememberedRole()) : null;
+  const isStaff = role === "therapist";
+  const adminHref = getRouteMain();
+  // "Айгуль · Логопед"; one word when the name is the role itself.
+  const staffLine = [
+    ...new Set([me?.full_name?.trim(), t(getStaffRoleLabelKey(me))]),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
   const menuItems = [
-    { label: t("landing.nav.lessons"), href: "/lessons", icon: BookOpen },
+    // "Занятия" is the student cabinet; staff have the admin link instead.
+    ...(isStaff
+      ? []
+      : [
+          { label: t("landing.nav.lessons"), href: "/lessons", icon: BookOpen },
+        ]),
     { label: t("landing.nav.whyUs"), href: "#why", icon: Heart },
     { label: t("landing.nav.app"), href: "#app", icon: Smartphone },
     { label: t("landing.nav.news"), href: "#news", icon: Newspaper },
@@ -298,8 +325,35 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
               </Button>
             </NavbarItem>
           )}
-          <NavbarItem className={onBook ? "hidden lg:flex" : undefined}>
-            {isLoggedIn ? (
+          <NavbarItem
+            className={cn(
+              onBook ? "hidden lg:flex" : undefined,
+              isStaff && "items-center gap-1.5",
+            )}
+          >
+            {isStaff ? (
+              <>
+                <Link
+                  className={btn("secondary", "sm", "h-10 min-w-0 px-4")}
+                  to={adminHref}
+                >
+                  <LayoutDashboard aria-hidden="true" size={16} />
+                  {t("landing.nav.admin", "Админ-панель")}
+                </Link>
+                <button
+                  aria-label={t("landing.nav.logout")}
+                  className={cn(
+                    "flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-ink",
+                    FOCUS_RING,
+                  )}
+                  title={t("landing.nav.logout")}
+                  type="button"
+                  onClick={handleLogout}
+                >
+                  <LogOut aria-hidden="true" size={17} />
+                </button>
+              </>
+            ) : isLoggedIn ? (
               <Button
                 disableRipple
                 className={btn(
@@ -352,6 +406,39 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
               id={menuId}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
+              {isStaff && (
+                <Link
+                  className={cn(
+                    "group mb-1 flex items-center gap-3 rounded-2xl bg-ink p-3 text-white transition-colors hover:bg-ink-soft",
+                    FOCUS_RING,
+                    "focus-visible:ring-offset-0",
+                  )}
+                  to={adminHref}
+                  onClick={() => closeMenu(false)}
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#4ade80]">
+                    <LayoutDashboard
+                      aria-hidden="true"
+                      size={19}
+                      strokeWidth={2}
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] font-semibold">
+                      {t("landing.nav.admin", "Админ-панель")}
+                    </span>
+                    <span className="block truncate text-xs text-white/60">
+                      {staffLine}
+                    </span>
+                  </span>
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5"
+                    size={18}
+                  />
+                </Link>
+              )}
+
               <nav aria-label={t("landing.nav.menu", "Меню")}>
                 <ul className="flex flex-col">
                   {menuItems.map(({ href, label, icon: Icon }, i) => (
