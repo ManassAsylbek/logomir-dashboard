@@ -29,6 +29,14 @@ export interface UserProfile {
   /** Updated backend: normalised role. */
   role?: "student" | "therapist" | "admin" | string | null;
   date_joined?: string | null;
+  /**
+   * New backend: "all" — admin/manager see the whole centre and money;
+   * "own" — a speech therapist (or a student) sees only their own data.
+   * Absent on the old backend: fall back to the role (see getSeesAll).
+   */
+  scope?: "all" | "own" | null;
+  /** New backend: the user's speech therapist profile id (lessons, slots). */
+  specialist_id?: number | null;
 }
 
 export const getMe = (): Promise<AxiosResponse<UserProfile>> => {

@@ -90,6 +90,15 @@ export const isAdminUser = (user: RoleFields) => {
 };
 
 /**
+ * Whole centre and money (admin, manager, superuser) or only one's own data
+ * (speech therapist). The server's `scope` wins; the old backend has none, so
+ * the role decides.
+ */
+export const getSeesAll = (
+  user: (RoleFields & { scope?: string | null }) | null | undefined,
+) => (user?.scope ? user.scope === "all" : isAdminUser(user));
+
+/**
  * i18n key of the staff role label. The exact DB role (`roles`) wins, so a
  * manager is "Управляющий", not "Администратор".
  */

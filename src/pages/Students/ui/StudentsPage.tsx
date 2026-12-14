@@ -32,6 +32,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
 import { QueryState } from "@/shared/ui/QueryState";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
+import { useAccess } from "@/shared/services/user/useAccess";
 
 /** Name substring, or 3+ digits anywhere in the phone/login. */
 const matches = (s: Student, q: string) => {
@@ -53,6 +54,7 @@ export default function StudentsPage() {
   const [page, setPage] = useState(1);
   const [enrollStudent, setEnrollStudent] = useState<Student | null>(null);
   const search = useDebouncedValue(searchQuery.trim());
+  const { seesAll } = useAccess();
 
   const { data, isLoading, isError, isFetching, refetch } = useStudents(
     page,
@@ -113,19 +115,22 @@ export default function StudentsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         actions={
-          <Btn
-            as={Link}
-            endContent={
-              <AccentIcon>
-                <UserPlus size={15} />
-              </AccentIcon>
-            }
-            tone="dark"
-            // Btn is typed as a button; `as={Link}` forwards `to`.
-            {...{ to: getRouteClientBooking() }}
-          >
-            {t("nav.clientBooking")}
-          </Btn>
+          // Booking a new client sells a tariff: admin only.
+          seesAll && (
+            <Btn
+              as={Link}
+              endContent={
+                <AccentIcon>
+                  <UserPlus size={15} />
+                </AccentIcon>
+              }
+              tone="dark"
+              // Btn is typed as a button; `as={Link}` forwards `to`.
+              {...{ to: getRouteClientBooking() }}
+            >
+              {t("nav.clientBooking")}
+            </Btn>
+          )
         }
         subtitle={
           typeof data?.count === "number"
@@ -152,7 +157,12 @@ export default function StudentsPage() {
       <Panel flush>
         <QueryState
           emptyIcon={<Users size={22} />}
-          emptyTitle={t("students.notFound")}
+          emptyText={!seesAll && !search ? t("students.emptyOwn") : undefined}
+          emptyTitle={
+            !seesAll && !search
+              ? t("students.emptyOwnTitle")
+              : t("students.notFound")
+          }
           isEmpty={students.length === 0}
           isError={isError}
           isLoading={isLoading}

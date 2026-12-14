@@ -36,6 +36,7 @@ import {
   Toolbar,
   Row,
 } from "@/shared/ui/kit";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
 import { QueryState } from "@/shared/ui/QueryState";
@@ -46,6 +47,10 @@ const fullNameOf = (s: Specialist) =>
 
 export default function TherapistsPage() {
   const { t } = useTranslation();
+  // Admin: everyone. Speech therapist: edits only their own card, can't add
+  // or delete (the server answers 403).
+  const { seesAll, specialistId } = useAccess();
+  const canEdit = (s: Specialist) => seesAll || s.id === specialistId;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [therapistToEdit, setTherapistToEdit] = useState<Specialist | null>(
     null,
@@ -123,13 +128,15 @@ export default function TherapistsPage() {
       <div className="flex flex-col gap-6">
         <PageHeader
           actions={
-            <Btn
-              startContent={<Plus size={18} />}
-              tone="dark"
-              onPress={() => setIsModalOpen(true)}
-            >
-              {t("therapists.createNew")}
-            </Btn>
+            seesAll && (
+              <Btn
+                startContent={<Plus size={18} />}
+                tone="dark"
+                onPress={() => setIsModalOpen(true)}
+              >
+                {t("therapists.createNew")}
+              </Btn>
+            )
           }
           subtitle={t("therapists.subtitle")}
           title={t("therapists.title")}
@@ -176,7 +183,11 @@ export default function TherapistsPage() {
                   {rows.map(({ specialist, fullName, phone, rating }) => (
                     <Row
                       key={specialist.id}
-                      onOpen={() => handleEdit(specialist)}
+                      onOpen={
+                        canEdit(specialist)
+                          ? () => handleEdit(specialist)
+                          : undefined
+                      }
                     >
                       <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
@@ -203,36 +214,50 @@ export default function TherapistsPage() {
                         {rating ?? <span className="text-gray-400">—</span>}
                       </Td>
                       <Td className="text-right">
-                        <Dropdown placement="bottom-end">
-                          <DropdownTrigger>
+                        {!seesAll ? (
+                          canEdit(specialist) && (
                             <Btn
                               isIconOnly
-                              aria-label={t("therapists.actions")}
+                              aria-label={t("therapists.edit")}
                               size="sm"
                               tone="ghost"
-                            >
-                              <MoreVertical size={16} />
-                            </Btn>
-                          </DropdownTrigger>
-                          <DropdownMenu aria-label={t("therapists.actions")}>
-                            <DropdownItem
-                              key="edit"
-                              startContent={<Pencil size={16} />}
                               onPress={() => handleEdit(specialist)}
                             >
-                              {t("therapists.edit")}
-                            </DropdownItem>
-                            <DropdownItem
-                              key="delete"
-                              className="text-danger"
-                              color="danger"
-                              startContent={<Trash2 size={16} />}
-                              onPress={() => handleDeleteClick(specialist.id)}
-                            >
-                              {t("therapists.delete")}
-                            </DropdownItem>
-                          </DropdownMenu>
-                        </Dropdown>
+                              <Pencil size={16} />
+                            </Btn>
+                          )
+                        ) : (
+                          <Dropdown placement="bottom-end">
+                            <DropdownTrigger>
+                              <Btn
+                                isIconOnly
+                                aria-label={t("therapists.actions")}
+                                size="sm"
+                                tone="ghost"
+                              >
+                                <MoreVertical size={16} />
+                              </Btn>
+                            </DropdownTrigger>
+                            <DropdownMenu aria-label={t("therapists.actions")}>
+                              <DropdownItem
+                                key="edit"
+                                startContent={<Pencil size={16} />}
+                                onPress={() => handleEdit(specialist)}
+                              >
+                                {t("therapists.edit")}
+                              </DropdownItem>
+                              <DropdownItem
+                                key="delete"
+                                className="text-danger"
+                                color="danger"
+                                startContent={<Trash2 size={16} />}
+                                onPress={() => handleDeleteClick(specialist.id)}
+                              >
+                                {t("therapists.delete")}
+                              </DropdownItem>
+                            </DropdownMenu>
+                          </Dropdown>
+                        )}
                       </Td>
                     </Row>
                   ))}
@@ -245,24 +270,28 @@ export default function TherapistsPage() {
                 <MobileCard
                   key={specialist.id}
                   actions={
-                    <>
-                      <Btn
-                        size="sm"
-                        startContent={<Pencil size={14} />}
-                        tone="outline"
-                        onPress={() => handleEdit(specialist)}
-                      >
-                        {t("therapists.edit")}
-                      </Btn>
-                      <Btn
-                        size="sm"
-                        startContent={<Trash2 size={14} />}
-                        tone="danger"
-                        onPress={() => handleDeleteClick(specialist.id)}
-                      >
-                        {t("therapists.delete")}
-                      </Btn>
-                    </>
+                    canEdit(specialist) && (
+                      <>
+                        <Btn
+                          size="sm"
+                          startContent={<Pencil size={14} />}
+                          tone="outline"
+                          onPress={() => handleEdit(specialist)}
+                        >
+                          {t("therapists.edit")}
+                        </Btn>
+                        {seesAll && (
+                          <Btn
+                            size="sm"
+                            startContent={<Trash2 size={14} />}
+                            tone="danger"
+                            onPress={() => handleDeleteClick(specialist.id)}
+                          >
+                            {t("therapists.delete")}
+                          </Btn>
+                        )}
+                      </>
+                    )
                   }
                   badge={rating}
                   leading={
@@ -271,7 +300,11 @@ export default function TherapistsPage() {
                   meta={[{ label: t("therapists.phone"), value: phone ?? "—" }]}
                   subtitle={specialist.description || undefined}
                   title={fullName || "—"}
-                  onPress={() => handleEdit(specialist)}
+                  onPress={
+                    canEdit(specialist)
+                      ? () => handleEdit(specialist)
+                      : undefined
+                  }
                 />
               ))}
             </MobileList>

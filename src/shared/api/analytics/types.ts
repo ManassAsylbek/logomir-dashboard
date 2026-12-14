@@ -12,7 +12,9 @@ export interface DashboardKpi {
   success_rate: KpiMetric;
   upcoming_lessons: KpiMetric;
   active_students: KpiMetric;
-  revenue_usd: KpiMetric;
+  /** Absent for a speech therapist (scope "own"): no money. */
+  revenue_som?: KpiMetric;
+  revenue_usd?: KpiMetric;
 }
 
 export interface LessonTypeShare {
@@ -33,6 +35,8 @@ export interface WeeklyActivityPoint {
 }
 
 export interface DashboardAnalytics {
+  /** New backend: "own" — only the therapist's lessons. */
+  scope?: "all" | "own";
   kpi: DashboardKpi;
   lesson_types: LessonTypeShare[];
   upcoming_lessons: UpcomingLesson[];

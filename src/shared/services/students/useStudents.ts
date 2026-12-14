@@ -41,10 +41,14 @@ export const useStudent = (id: number, initial?: Student | null) => {
   });
 };
 
-export const useStudentHistory = (id: number, page = 1) => {
+export const useStudentHistory = (
+  id: number,
+  page = 1,
+  options: { enabled?: boolean } = {},
+) => {
   return useQuery({
     queryKey: [KEYS_STUDENTS.student(id), "history", page],
-    enabled: Number.isFinite(id) && id > 0,
+    enabled: (options.enabled ?? true) && Number.isFinite(id) && id > 0,
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const response = await getStudentHistory(id, page);

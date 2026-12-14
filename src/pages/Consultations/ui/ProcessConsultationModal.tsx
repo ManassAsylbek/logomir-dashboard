@@ -32,6 +32,8 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   request: ConsultationRequest | null;
+  /** Speech therapist: sees requests assigned to them, changes nothing. */
+  readOnly?: boolean;
 }
 
 const datetimeLocalValue = (iso: string | null | undefined): string => {
@@ -83,6 +85,7 @@ export default function ProcessConsultationModal({
   isOpen,
   onClose,
   request,
+  readOnly = false,
 }: Props) {
   const [specialistId, setSpecialistId] = useState<number | null>(null);
   const [scheduledLocal, setScheduledLocal] = useState("");
@@ -174,7 +177,11 @@ export default function ProcessConsultationModal({
     });
   };
 
-  const footer = (
+  const footer = readOnly ? (
+    <Btn tone="ghost" onPress={onClose}>
+      Закрыть
+    </Btn>
+  ) : (
     <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
       <Btn
         isDisabled={update.isPending}
@@ -298,6 +305,7 @@ export default function ProcessConsultationModal({
             </label>
             <select
               className={NATIVE_FIELD}
+              disabled={readOnly}
               id="consultation-specialist"
               value={specialistId ?? ""}
               onChange={(e) => {
@@ -324,6 +332,7 @@ export default function ProcessConsultationModal({
             </label>
             <input
               className={NATIVE_FIELD}
+              disabled={readOnly}
               id="consultation-datetime"
               type="datetime-local"
               value={scheduledLocal}
@@ -332,7 +341,7 @@ export default function ProcessConsultationModal({
           </div>
         </div>
 
-        {specialistId && (slotsData?.results?.length ?? 0) > 0 && (
+        {!readOnly && specialistId && (slotsData?.results?.length ?? 0) > 0 && (
           <div className="flex flex-col gap-2">
             <SectionLabel>Свободные слоты у специалиста:</SectionLabel>
             <div className="flex flex-wrap gap-1.5">
@@ -374,6 +383,7 @@ export default function ProcessConsultationModal({
             inputWrapper:
               "bg-white border-black/10 data-[hover=true]:border-black/20 group-data-[focus=true]:border-brand-500",
           }}
+          isReadOnly={readOnly}
           label="Заметка"
           labelPlacement="outside"
           minRows={2}

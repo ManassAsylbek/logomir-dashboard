@@ -30,8 +30,7 @@ import {
   getRouteGames,
   getRouteStaff,
 } from "@/shared/const/router";
-import { isAdminUser } from "@/shared/lib/session";
-import useUser from "@/shared/services/user/useUser";
+import { useAccess } from "@/shared/services/user/useAccess";
 
 export interface SidebarLink {
   id: string;
@@ -40,8 +39,8 @@ export interface SidebarLink {
   href: string;
   /** Key of a live counter shown as a badge (see Sidebar). */
   badge?: "newConsultations";
-  /** Only for admins and managers (server checks it too). */
-  adminOnly?: boolean;
+  /** Admin / manager only: money and staff (the server checks it too). */
+  seesAllOnly?: boolean;
 }
 
 export interface SidebarSection {
@@ -58,8 +57,7 @@ const ICON = { size: 18, strokeWidth: 1.75 } as const;
  */
 export const useSidebarSections = (): SidebarSection[] => {
   const { t } = useTranslation();
-  const { data: me } = useUser();
-  const isAdmin = isAdminUser(me);
+  const { seesAll } = useAccess();
 
   const sections: SidebarSection[] = [
     {
@@ -84,6 +82,7 @@ export const useSidebarSections = (): SidebarSection[] => {
           label: t("nav.clientBooking"),
           icon: <UserPlus {...ICON} />,
           href: getRouteClientBooking(),
+          seesAllOnly: true,
         },
         {
           id: "scheduledLessons",
@@ -102,6 +101,7 @@ export const useSidebarSections = (): SidebarSection[] => {
           label: t("nav.paymentRequests"),
           icon: <Wallet {...ICON} />,
           href: getRoutePaymentRequests(),
+          seesAllOnly: true,
         },
       ],
     },
@@ -150,7 +150,7 @@ export const useSidebarSections = (): SidebarSection[] => {
           label: t("nav.staff"),
           icon: <UserCog {...ICON} />,
           href: getRouteStaff(),
-          adminOnly: true,
+          seesAllOnly: true,
         },
       ],
     },
@@ -159,7 +159,7 @@ export const useSidebarSections = (): SidebarSection[] => {
   return sections
     .map((section) => ({
       ...section,
-      links: section.links.filter((link) => !link.adminOnly || isAdmin),
+      links: section.links.filter((link) => !link.seesAllOnly || seesAll),
     }))
     .filter((section) => section.links.length > 0);
 };

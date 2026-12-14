@@ -30,6 +30,7 @@ import {
   Row,
   type Tone,
 } from "@/shared/ui/kit";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
 import { QueryState } from "@/shared/ui/QueryState";
@@ -41,6 +42,9 @@ const GAME_TYPE_TONE: Record<GameType, Tone> = {
 
 export default function GamesPage() {
   const { t } = useTranslation();
+  // Everyone sees every game; a speech therapist changes only their own.
+  const { seesAll, meId } = useAccess();
+  const canChange = (game: Game) => seesAll || game.creator === meId;
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
@@ -145,7 +149,12 @@ export default function GamesPage() {
                 </thead>
                 <tbody>
                   {rows.map(({ game, typeTone, typeLabel, questionsCount }) => (
-                    <Row key={game.id} onOpen={() => handleEdit(game)}>
+                    <Row
+                      key={game.id}
+                      onOpen={
+                        canChange(game) ? () => handleEdit(game) : undefined
+                      }
+                    >
                       <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
                           <IconTile size="sm" tone="brand">
@@ -174,36 +183,38 @@ export default function GamesPage() {
                         <StatusBadge tone={typeTone}>{typeLabel}</StatusBadge>
                       </Td>
                       <Td className="text-right">
-                        <Dropdown placement="bottom-end">
-                          <DropdownTrigger>
-                            <Btn
-                              isIconOnly
-                              aria-label={t("games.actions")}
-                              size="sm"
-                              tone="ghost"
-                            >
-                              <MoreVertical size={16} />
-                            </Btn>
-                          </DropdownTrigger>
-                          <DropdownMenu aria-label={t("games.actions")}>
-                            <DropdownItem
-                              key="edit"
-                              startContent={<Pencil size={16} />}
-                              onPress={() => handleEdit(game)}
-                            >
-                              {t("games.edit")}
-                            </DropdownItem>
-                            <DropdownItem
-                              key="delete"
-                              className="text-danger"
-                              color="danger"
-                              startContent={<Trash2 size={16} />}
-                              onPress={() => handleDeleteClick(game.id)}
-                            >
-                              {t("games.delete")}
-                            </DropdownItem>
-                          </DropdownMenu>
-                        </Dropdown>
+                        {canChange(game) && (
+                          <Dropdown placement="bottom-end">
+                            <DropdownTrigger>
+                              <Btn
+                                isIconOnly
+                                aria-label={t("games.actions")}
+                                size="sm"
+                                tone="ghost"
+                              >
+                                <MoreVertical size={16} />
+                              </Btn>
+                            </DropdownTrigger>
+                            <DropdownMenu aria-label={t("games.actions")}>
+                              <DropdownItem
+                                key="edit"
+                                startContent={<Pencil size={16} />}
+                                onPress={() => handleEdit(game)}
+                              >
+                                {t("games.edit")}
+                              </DropdownItem>
+                              <DropdownItem
+                                key="delete"
+                                className="text-danger"
+                                color="danger"
+                                startContent={<Trash2 size={16} />}
+                                onPress={() => handleDeleteClick(game.id)}
+                              >
+                                {t("games.delete")}
+                              </DropdownItem>
+                            </DropdownMenu>
+                          </Dropdown>
+                        )}
                       </Td>
                     </Row>
                   ))}
@@ -216,24 +227,26 @@ export default function GamesPage() {
                 <MobileCard
                   key={game.id}
                   actions={
-                    <>
-                      <Btn
-                        size="sm"
-                        startContent={<Pencil size={14} />}
-                        tone="outline"
-                        onPress={() => handleEdit(game)}
-                      >
-                        {t("games.edit")}
-                      </Btn>
-                      <Btn
-                        size="sm"
-                        startContent={<Trash2 size={14} />}
-                        tone="danger"
-                        onPress={() => handleDeleteClick(game.id)}
-                      >
-                        {t("games.delete")}
-                      </Btn>
-                    </>
+                    canChange(game) && (
+                      <>
+                        <Btn
+                          size="sm"
+                          startContent={<Pencil size={14} />}
+                          tone="outline"
+                          onPress={() => handleEdit(game)}
+                        >
+                          {t("games.edit")}
+                        </Btn>
+                        <Btn
+                          size="sm"
+                          startContent={<Trash2 size={14} />}
+                          tone="danger"
+                          onPress={() => handleDeleteClick(game.id)}
+                        >
+                          {t("games.delete")}
+                        </Btn>
+                      </>
+                    )
                   }
                   badge={
                     // Long type labels would squeeze the title: cap the chip width.
@@ -256,7 +269,7 @@ export default function GamesPage() {
                   ]}
                   subtitle={game.theme || undefined}
                   title={game.name}
-                  onPress={() => handleEdit(game)}
+                  onPress={canChange(game) ? () => handleEdit(game) : undefined}
                 />
               ))}
             </MobileList>

@@ -64,6 +64,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
 import { QueryState } from "@/shared/ui/QueryState";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
+import { useAccess } from "@/shared/services/user/useAccess";
 
 /** Lesson status → tone (docs/DESIGN.md). */
 const STATUS_TONE: Record<string, Tone> = {
@@ -244,7 +245,8 @@ export default function StudentProfilePage() {
     ordering: "-time_slot__start_time",
   });
   const [historyPage, setHistoryPage] = useState(1);
-  const history = useStudentHistory(id, historyPage);
+  const { seesAll } = useAccess();
+  const history = useStudentHistory(id, historyPage, { enabled: seesAll });
 
   const s = student.data;
   const balance = useMemo(
@@ -496,99 +498,104 @@ export default function StudentProfilePage() {
             />
           </div>
 
-          {/* Purchases: GET /accounts/children/{id}/history/ */}
-          <div className="flex flex-col gap-3">
-            <Panel
-              flush
-              icon={<Receipt size={16} />}
-              iconTone="brand"
-              title={t("students.purchases")}
-            >
-              <QueryState
-                emptyIcon={<Receipt size={22} />}
-                emptyTitle={t("students.noPurchases")}
-                isEmpty={(history.data?.results?.length ?? 0) === 0}
-                isError={history.isError}
-                isLoading={history.isLoading}
-                onRetry={() => history.refetch()}
+          {/* Purchases: GET /accounts/children/{id}/history/ — money, admin only */}
+          {seesAll && (
+            <div className="flex flex-col gap-3">
+              <Panel
+                flush
+                icon={<Receipt size={16} />}
+                iconTone="brand"
+                title={t("students.purchases")}
               >
-                <DataTable
-                  className={cn(
-                    "hidden transition-opacity md:block",
-                    history.isFetching && "opacity-60",
-                  )}
-                  minWidth={360}
+                <QueryState
+                  emptyIcon={<Receipt size={22} />}
+                  emptyTitle={t("students.noPurchases")}
+                  isEmpty={(history.data?.results?.length ?? 0) === 0}
+                  isError={history.isError}
+                  isLoading={history.isLoading}
+                  onRetry={() => history.refetch()}
                 >
-                  <thead>
-                    <tr>
-                      <Th>{t("students.purchaseDate")}</Th>
-                      <Th>{t("students.purchaseLessons")}</Th>
-                      <Th className="text-right">
-                        {t("students.purchaseAmount")}
-                      </Th>
-                    </tr>
-                  </thead>
-                  <tbody>
+                  <DataTable
+                    className={cn(
+                      "hidden transition-opacity md:block",
+                      history.isFetching && "opacity-60",
+                    )}
+                    minWidth={360}
+                  >
+                    <thead>
+                      <tr>
+                        <Th>{t("students.purchaseDate")}</Th>
+                        <Th>{t("students.purchaseLessons")}</Th>
+                        <Th className="text-right">
+                          {t("students.purchaseAmount")}
+                        </Th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {history.data?.results.map((h) => {
+                        const v = purchaseView(h);
+
+                        return (
+                          <tr key={h.id} className={TR}>
+                            <Td className="whitespace-nowrap">{v.date}</Td>
+                            <Td className="tabular-nums">{h.lessons_count}</Td>
+                            <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
+                              {v.amount}
+                            </Td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </DataTable>
+                  <MobileList
+                    className={cn(
+                      "transition-opacity md:hidden",
+                      history.isFetching && "opacity-60",
+                    )}
+                  >
                     {history.data?.results.map((h) => {
                       const v = purchaseView(h);
 
                       return (
-                        <tr key={h.id} className={TR}>
-                          <Td className="whitespace-nowrap">{v.date}</Td>
-                          <Td className="tabular-nums">{h.lessons_count}</Td>
-                          <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
-                            {v.amount}
-                          </Td>
-                        </tr>
+                        <MobileCard
+                          key={h.id}
+                          leading={
+                            <IconTile size="sm" tone="brand">
+                              <Receipt size={15} />
+                            </IconTile>
+                          }
+                          meta={[
+                            {
+                              label: t("students.purchaseDate"),
+                              value: v.date,
+                            },
+                            {
+                              label: t("students.purchaseLessons"),
+                              value: h.lessons_count,
+                            },
+                          ]}
+                          title={
+                            <span className="font-semibold tabular-nums">
+                              {v.amount}
+                            </span>
+                          }
+                        />
                       );
                     })}
-                  </tbody>
-                </DataTable>
-                <MobileList
-                  className={cn(
-                    "transition-opacity md:hidden",
-                    history.isFetching && "opacity-60",
-                  )}
-                >
-                  {history.data?.results.map((h) => {
-                    const v = purchaseView(h);
-
-                    return (
-                      <MobileCard
-                        key={h.id}
-                        leading={
-                          <IconTile size="sm" tone="brand">
-                            <Receipt size={15} />
-                          </IconTile>
-                        }
-                        meta={[
-                          { label: t("students.purchaseDate"), value: v.date },
-                          {
-                            label: t("students.purchaseLessons"),
-                            value: h.lessons_count,
-                          },
-                        ]}
-                        title={
-                          <span className="font-semibold tabular-nums">
-                            {v.amount}
-                          </span>
-                        }
-                      />
-                    );
-                  })}
-                </MobileList>
-              </QueryState>
-            </Panel>
-            <Pager
-              hasNext={Boolean(history.data?.next)}
-              hasPrev={Boolean(history.data?.previous)}
-              isFetching={history.isFetching}
-              page={historyPage}
-              pageItems={history.data?.results?.length}
-              total={history.data?.count}
-              onPageChange={setHistoryPage}
-            />
-          </div>
+                  </MobileList>
+                </QueryState>
+              </Panel>
+              <Pager
+                hasNext={Boolean(history.data?.next)}
+                hasPrev={Boolean(history.data?.previous)}
+                isFetching={history.isFetching}
+                page={historyPage}
+                pageItems={history.data?.results?.length}
+                total={history.data?.count}
+                onPageChange={setHistoryPage}
+              />
+            </div>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
