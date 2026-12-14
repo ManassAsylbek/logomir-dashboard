@@ -28,9 +28,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The API URL is public (it ends up in the JS bundle), so it lives here
+      # rather than in a repo secret. The old secret pointed to the dead
+      # api.logomir.info host.
       - name: Write .env
         run: |
-          echo "VITE_PUBLIC_API_BASE_URL=${{ secrets.VITE_PUBLIC_API_BASE_URL }}" > .env
+          echo "VITE_PUBLIC_API_BASE_URL=https://api.logomir.org/api" > .env
 
       # Zero-downtime: the old container keeps serving while the image builds.
       - name: Build image
