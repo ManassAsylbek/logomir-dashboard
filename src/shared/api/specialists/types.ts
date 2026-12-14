@@ -18,7 +18,8 @@ export interface CreateSpecialistRequest {
   phone_number?: string;
   description?: string;
   raiting?: number;
-  user?: number;
+  /** Staff account id (admin/manager only); null unbinds. */
+  user?: number | null;
   branch?: number;
 }
 
@@ -28,7 +29,8 @@ export interface UpdateSpecialistRequest {
   phone_number?: string;
   description?: string;
   raiting?: number;
-  user?: number;
+  /** Staff account id (admin/manager only); null unbinds. */
+  user?: number | null;
   branch?: number;
 }
 

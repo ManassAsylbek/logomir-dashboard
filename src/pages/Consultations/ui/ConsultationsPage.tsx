@@ -36,7 +36,7 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
 } from "@/shared/ui/kit";
 
 const STATUS_TABS: ConsultationStatus[] = [
@@ -126,7 +126,7 @@ function RequestRow({ request, onOpen }: RequestItemProps) {
   const v = useRequestView(request, onOpen);
 
   return (
-    <tr className={TR}>
+    <Row onOpen={() => onOpen(request)}>
       {/* Client + child + message */}
       <Td className="max-w-[320px]">
         <div className="flex items-start gap-3">
@@ -189,7 +189,7 @@ function RequestRow({ request, onOpen }: RequestItemProps) {
 
       {/* Action */}
       <Td className="text-right">{v.openButton}</Td>
-    </tr>
+    </Row>
   );
 }
 
@@ -231,6 +231,7 @@ function RequestCard({ request, onOpen }: RequestItemProps) {
       ]}
       subtitle={v.phoneLink}
       title={request.full_name}
+      onPress={() => onOpen(request)}
     />
   );
 }

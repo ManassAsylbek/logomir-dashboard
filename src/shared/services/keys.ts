@@ -28,6 +28,10 @@ export const KEYS_GAMES = {
   game: (id: string) => getKey(`GAME_${id}`, "QUERY"),
 };
 
+export const KEYS_STAFF = {
+  staff: getKey("STAFF", "QUERY"),
+};
+
 export const KEYS_SPECIALISTS = {
   specialists: getKey("SPECIALISTS", "QUERY"),
   specialist: (id: number) => getKey(`SPECIALIST_${id}`, "QUERY"),

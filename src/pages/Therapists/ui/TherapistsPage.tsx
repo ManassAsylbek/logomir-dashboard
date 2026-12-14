@@ -34,7 +34,7 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
 } from "@/shared/ui/kit";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
@@ -174,7 +174,10 @@ export default function TherapistsPage() {
                 </thead>
                 <tbody>
                   {rows.map(({ specialist, fullName, phone, rating }) => (
-                    <tr key={specialist.id} className={TR}>
+                    <Row
+                      key={specialist.id}
+                      onOpen={() => handleEdit(specialist)}
+                    >
                       <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
                           <UserAvatar
@@ -231,7 +234,7 @@ export default function TherapistsPage() {
                           </DropdownMenu>
                         </Dropdown>
                       </Td>
-                    </tr>
+                    </Row>
                   ))}
                 </tbody>
               </DataTable>
@@ -268,6 +271,7 @@ export default function TherapistsPage() {
                   meta={[{ label: t("therapists.phone"), value: phone ?? "—" }]}
                   subtitle={specialist.description || undefined}
                   title={fullName || "—"}
+                  onPress={() => handleEdit(specialist)}
                 />
               ))}
             </MobileList>

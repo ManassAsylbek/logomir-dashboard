@@ -36,7 +36,7 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
 } from "@/shared/ui/kit";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
@@ -132,7 +132,10 @@ export default function PresentationsPage() {
                 </thead>
                 <tbody>
                   {rows.map(({ presentation, ext, createdAt }) => (
-                    <tr key={presentation.id} className={TR}>
+                    <Row
+                      key={presentation.id}
+                      onOpen={() => setEditPresentation(presentation)}
+                    >
                       <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
                           <IconTile size="sm" tone="sky">
@@ -211,7 +214,7 @@ export default function PresentationsPage() {
                           </Dropdown>
                         </div>
                       </Td>
-                    </tr>
+                    </Row>
                   ))}
                 </tbody>
               </DataTable>
@@ -271,6 +274,7 @@ export default function PresentationsPage() {
                   ]}
                   subtitle={presentation.description || undefined}
                   title={presentation.name}
+                  onPress={() => setEditPresentation(presentation)}
                 />
               ))}
             </MobileList>

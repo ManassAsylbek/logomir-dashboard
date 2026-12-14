@@ -38,6 +38,7 @@ import {
 import { displayPhone } from "@/shared/lib/phone";
 import { useUserAchievements } from "@/shared/services/achievements/useUserAchievements";
 import { useLessons } from "@/shared/services/lessons/useLessons";
+import ManageLessonModal from "@/pages/ScheduledLessons/ui/ManageLessonModal";
 import {
   useStudent,
   useStudentHistory,
@@ -55,6 +56,7 @@ import {
   StatusBadge,
   Td,
   Th,
+  Row,
   TR,
   type Tone,
 } from "@/shared/ui/kit";
@@ -135,11 +137,17 @@ function useLessonView(lesson: Lesson) {
   };
 }
 
-function LessonTableRow({ lesson }: { lesson: Lesson }) {
+interface LessonItemProps {
+  lesson: Lesson;
+  /** Opens the lesson in the same manage modal as the schedule. */
+  onOpen: () => void;
+}
+
+function LessonTableRow({ lesson, onOpen }: LessonItemProps) {
   const v = useLessonView(lesson);
 
   return (
-    <tr className={TR}>
+    <Row onOpen={onOpen}>
       <Td className="whitespace-nowrap">
         <div className="font-medium capitalize text-ink">{v.date}</div>
         <div className="text-xs text-gray-500 tabular-nums">{v.time}</div>
@@ -161,11 +169,11 @@ function LessonTableRow({ lesson }: { lesson: Lesson }) {
       <Td>{v.formatBadge}</Td>
       <Td>{v.statusBadge ?? <span className="text-gray-400">—</span>}</Td>
       <Td className="text-right">{v.meetButton}</Td>
-    </tr>
+    </Row>
   );
 }
 
-function LessonCard({ lesson }: { lesson: Lesson }) {
+function LessonCard({ lesson, onOpen }: LessonItemProps) {
   const { t } = useTranslation();
   const v = useLessonView(lesson);
 
@@ -204,6 +212,7 @@ function LessonCard({ lesson }: { lesson: Lesson }) {
         </>
       }
       title={v.title}
+      onPress={onOpen}
     />
   );
 }
@@ -224,6 +233,7 @@ export default function StudentProfilePage() {
   const initial = (location.state as { student?: Student } | null)?.student;
   const [lessonsPage, setLessonsPage] = useState(1);
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
+  const [manageLesson, setManageLesson] = useState<Lesson | null>(null);
 
   const student = useStudent(id, initial?.id === id ? initial : null);
   const tariffs = useUserTariffs(id);
@@ -451,7 +461,11 @@ export default function StudentProfilePage() {
                   </thead>
                   <tbody>
                     {lessons.data?.results.map((l) => (
-                      <LessonTableRow key={l.id} lesson={l} />
+                      <LessonTableRow
+                        key={l.id}
+                        lesson={l}
+                        onOpen={() => setManageLesson(l)}
+                      />
                     ))}
                   </tbody>
                 </DataTable>
@@ -462,7 +476,11 @@ export default function StudentProfilePage() {
                   )}
                 >
                   {lessons.data?.results.map((l) => (
-                    <LessonCard key={l.id} lesson={l} />
+                    <LessonCard
+                      key={l.id}
+                      lesson={l}
+                      onOpen={() => setManageLesson(l)}
+                    />
                   ))}
                 </MobileList>
               </QueryState>
@@ -692,6 +710,11 @@ export default function StudentProfilePage() {
         isOpen={isEnrollOpen}
         student={s}
         onClose={() => setIsEnrollOpen(false)}
+      />
+      <ManageLessonModal
+        isOpen={manageLesson !== null}
+        lesson={manageLesson}
+        onClose={() => setManageLesson(null)}
       />
     </div>
   );

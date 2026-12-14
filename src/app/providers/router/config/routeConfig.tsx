@@ -14,6 +14,7 @@ import {
   getRouteConsultations,
   getRoutePaymentRequests,
   getRouteTherapists,
+  getRouteStaff,
   getRouteNews,
   getRoutePresentations,
   getRouteGames,
@@ -70,6 +71,7 @@ const PaymentRequestsPage = lazy(
 const TherapistsPage = lazy(
   () => import("@/pages/Therapists/ui/TherapistsPage"),
 );
+const StaffPage = lazy(() => import("@/pages/Staff/ui/StaffPage"));
 const NewsPage = lazy(() => import("@/pages/News/ui/NewsPage"));
 const PresentationsPage = lazy(
   () => import("@/pages/Presentations/ui/PresentationsPage"),
@@ -125,6 +127,10 @@ export const routeConfig: Record<AppRoutes, AppRoutesProps> = {
   [AppRoutes.THERAPISTS]: {
     path: getRouteTherapists(),
     element: withLayout(<TherapistsPage />),
+  },
+  [AppRoutes.STAFF]: {
+    path: getRouteStaff(),
+    element: withLayout(<StaffPage />),
   },
   [AppRoutes.NEWS]: {
     path: getRouteNews(),

@@ -27,7 +27,7 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
   type Tone,
 } from "@/shared/ui/kit";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -145,7 +145,7 @@ export default function GamesPage() {
                 </thead>
                 <tbody>
                   {rows.map(({ game, typeTone, typeLabel, questionsCount }) => (
-                    <tr key={game.id} className={TR}>
+                    <Row key={game.id} onOpen={() => handleEdit(game)}>
                       <Td className="w-full max-w-0">
                         <div className="flex min-w-0 items-center gap-3">
                           <IconTile size="sm" tone="brand">
@@ -205,7 +205,7 @@ export default function GamesPage() {
                           </DropdownMenu>
                         </Dropdown>
                       </Td>
-                    </tr>
+                    </Row>
                   ))}
                 </tbody>
               </DataTable>
@@ -256,6 +256,7 @@ export default function GamesPage() {
                   ]}
                   subtitle={game.theme || undefined}
                   title={game.name}
+                  onPress={() => handleEdit(game)}
                 />
               ))}
             </MobileList>
