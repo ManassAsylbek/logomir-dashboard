@@ -39,6 +39,7 @@ import {
   Toolbar,
   type Tone,
 } from "@/shared/ui/kit";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { QueryState } from "@/shared/ui/QueryState";
 
@@ -106,11 +107,14 @@ function AchievementCard({
   onEdit,
   onDelete,
   onGrant,
+  canChange = true,
 }: {
   achievement: Achievement;
   onEdit: (a: Achievement) => void;
   onDelete: (a: Achievement) => void;
   onGrant: (a: Achievement) => void;
+  /** Edit and delete: admin, or the speech therapist who created it. */
+  canChange?: boolean;
 }) {
   const { t } = useTranslation();
 
@@ -150,27 +154,29 @@ function AchievementCard({
         >
           {t("achievements.card.grant")}
         </Btn>
-        <div className="flex gap-1">
-          <Btn
-            isIconOnly
-            aria-label={t("achievements.card.edit")}
-            size="sm"
-            tone="ghost"
-            onPress={() => onEdit(achievement)}
-          >
-            <Pencil size={16} />
-          </Btn>
-          <Btn
-            isIconOnly
-            aria-label={t("achievements.card.delete")}
-            className="text-rose-600"
-            size="sm"
-            tone="ghost"
-            onPress={() => onDelete(achievement)}
-          >
-            <Trash2 size={16} />
-          </Btn>
-        </div>
+        {canChange && (
+          <div className="flex gap-1">
+            <Btn
+              isIconOnly
+              aria-label={t("achievements.card.edit")}
+              size="sm"
+              tone="ghost"
+              onPress={() => onEdit(achievement)}
+            >
+              <Pencil size={16} />
+            </Btn>
+            <Btn
+              isIconOnly
+              aria-label={t("achievements.card.delete")}
+              className="text-rose-600"
+              size="sm"
+              tone="ghost"
+              onPress={() => onDelete(achievement)}
+            >
+              <Trash2 size={16} />
+            </Btn>
+          </div>
+        )}
       </div>
     </article>
   );
@@ -179,9 +185,12 @@ function AchievementCard({
 function GrantedCard({
   ua,
   onRevoke,
+  canRevoke = true,
 }: {
   ua: UserAchievement;
   onRevoke: (ua: UserAchievement) => void;
+  /** Admin, or the speech therapist who gave it. */
+  canRevoke?: boolean;
 }) {
   const { t } = useTranslation();
   const a = ua.achievement_detail;
@@ -208,16 +217,18 @@ function GrantedCard({
           </p>
         )}
       </div>
-      <Btn
-        isIconOnly
-        aria-label={t("achievements.card.revoke")}
-        className="-mr-1 -mt-1"
-        size="sm"
-        tone="ghost"
-        onPress={() => onRevoke(ua)}
-      >
-        <X size={16} />
-      </Btn>
+      {canRevoke && (
+        <Btn
+          isIconOnly
+          aria-label={t("achievements.card.revoke")}
+          className="-mr-1 -mt-1"
+          size="sm"
+          tone="ghost"
+          onPress={() => onRevoke(ua)}
+        >
+          <X size={16} />
+        </Btn>
+      )}
     </article>
   );
 }
@@ -226,6 +237,7 @@ const GRID = "grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
 export default function AchievementsPage() {
   const { t } = useTranslation();
+  const { seesAll, specialistId } = useAccess();
   const [tab, setTab] = useState<Tab>("catalog");
 
   // Catalog tab state
@@ -366,6 +378,10 @@ export default function AchievementsPage() {
                   <AchievementCard
                     key={a.id}
                     achievement={a}
+                    canChange={
+                      seesAll ||
+                      (specialistId != null && a.created_by === specialistId)
+                    }
                     onDelete={setDeleteTarget}
                     onEdit={setEditTarget}
                     onGrant={(ach) => openGrant(ach, null)}
@@ -433,6 +449,10 @@ export default function AchievementsPage() {
                   {studentAwards.map((ua) => (
                     <GrantedCard
                       key={ua.id}
+                      canRevoke={
+                        seesAll ||
+                        (specialistId != null && ua.specialist === specialistId)
+                      }
                       ua={ua}
                       onRevoke={setRevokeTarget}
                     />

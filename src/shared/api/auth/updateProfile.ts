@@ -1,5 +1,7 @@
 import { AxiosResponse } from "axios";
+
 import { requester } from "../axios";
+
 import { UserProfile } from "./me";
 
 export interface UpdateProfileRequest {
@@ -11,7 +13,7 @@ export interface UpdateProfileRequest {
 }
 
 export const updateProfile = (
-  data: UpdateProfileRequest
+  data: UpdateProfileRequest,
 ): Promise<AxiosResponse<UserProfile>> => {
   return requester.patch<UserProfile>(`/accounts/me/`, data);
 };

@@ -13,6 +13,7 @@ import { useCreateLesson } from "@/shared/services/lessons/useCreateLesson";
 import { useSpecialists } from "@/shared/services/specialists/useSpecialists";
 import { useStudents } from "@/shared/services/students/useStudents";
 import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { AppModal, Btn } from "@/shared/ui/kit";
 
 interface FormData {
@@ -60,6 +61,9 @@ function formatSlot(start: string | null, end: string | null): string {
 
 export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
   const { t } = useTranslation();
+  // A speech therapist creates lessons only in their own slots (else 403).
+  const { seesAll, specialistId: mySpecialist } = useAccess();
+  const noProfile = !seesAll && !mySpecialist;
   const {
     control,
     handleSubmit,
@@ -100,6 +104,12 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
   }, [isOpen, reset]);
 
   useEffect(() => {
+    if (isOpen && !seesAll) {
+      setValue("specialist", mySpecialist ? String(mySpecialist) : "");
+    }
+  }, [isOpen, seesAll, mySpecialist, setValue]);
+
+  useEffect(() => {
     setValue("time_slot", "");
   }, [specialistId, setValue]);
 
@@ -134,6 +144,7 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
             {t("lessons.createModal.cancel")}
           </Btn>
           <Btn
+            isDisabled={noProfile}
             isLoading={isPending}
             tone="dark"
             onPress={() => handleSubmit(onSubmit)()}
@@ -200,6 +211,7 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
           render={({ field }) => (
             <Select
               {...FIELD}
+              isDisabled={!seesAll}
               label={t("lessons.createModal.specialist")}
               name={field.name}
               placeholder={t("lessons.createModal.selectSpecialist")}
@@ -207,12 +219,14 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
               onBlur={field.onBlur}
               onChange={field.onChange}
             >
-              {(specialistsData?.results ?? []).map((sp) => (
-                <SelectItem key={String(sp.id)}>
-                  {[sp.name, sp.last_name].filter(Boolean).join(" ") ||
-                    `#${sp.id}`}
-                </SelectItem>
-              ))}
+              {(specialistsData?.results ?? [])
+                .filter((sp) => seesAll || sp.id === mySpecialist)
+                .map((sp) => (
+                  <SelectItem key={String(sp.id)}>
+                    {[sp.name, sp.last_name].filter(Boolean).join(" ") ||
+                      `#${sp.id}`}
+                  </SelectItem>
+                ))}
             </Select>
           )}
         />
@@ -286,7 +300,9 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
                 {t("lessons.createModal.timeSlot")}
               </span>
               <div className="flex min-h-10 items-center gap-2 rounded-medium border border-dashed border-black/10 px-3 text-sm text-gray-500">
-                {!specialistNum ? (
+                {noProfile ? (
+                  t("access.noProfile")
+                ) : !specialistNum ? (
                   t("lessons.createModal.selectSpecialist")
                 ) : slotsLoading ? (
                   <>

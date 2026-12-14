@@ -18,6 +18,7 @@ import { useTariffs } from "@/shared/services/tariffs/useTariffs";
 import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
 import { useCreateUserTariff } from "@/shared/services/userTariffs/useCreateUserTariff";
 import { useUserTariffs } from "@/shared/services/userTariffs/useUserTariffs";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { AppModal, Btn, SectionLabel, Segmented } from "@/shared/ui/kit";
 
 type TabKey = "balance" | "lessons";
@@ -89,6 +90,8 @@ export default function EnrollStudentModal({
   student,
 }: EnrollStudentModalProps) {
   const { t } = useTranslation();
+  // A speech therapist books only into their own slots and can't sell tariffs.
+  const { seesAll, specialistId: mySpecialist } = useAccess();
   const [activeTab, setActiveTab] = useState<TabKey>("balance");
 
   // Issue-tariff state
@@ -104,16 +107,16 @@ export default function EnrollStudentModal({
 
   useEffect(() => {
     if (isOpen) {
-      setActiveTab("balance");
+      setActiveTab(seesAll ? "balance" : "lessons");
       setSelectedTariff(null);
-      setSpecialist(null);
+      setSpecialist(seesAll ? null : mySpecialist);
       setLessonType("online");
       setBranch(null);
       setDeductTariff(null);
       setName("Курс");
       setSelectedSlots([]);
     }
-  }, [isOpen, student]);
+  }, [isOpen, student, seesAll, mySpecialist]);
 
   const fromISO = useMemo(
     () => new Date().toISOString(),
@@ -189,18 +192,24 @@ export default function EnrollStudentModal({
             {t("common.close")}
           </Btn>
           {activeTab === "balance" ? (
-            <Btn
-              isDisabled={!selectedTariff}
-              isLoading={issueTariff.isPending}
-              startContent={<Wallet size={16} />}
-              tone="dark"
-              onPress={handleIssueTariff}
-            >
-              {t("students.enrollModal.issueTariff")}
-            </Btn>
+            seesAll && (
+              <Btn
+                isDisabled={!selectedTariff}
+                isLoading={issueTariff.isPending}
+                startContent={<Wallet size={16} />}
+                tone="dark"
+                onPress={handleIssueTariff}
+              >
+                {t("students.enrollModal.issueTariff")}
+              </Btn>
+            )
           ) : (
             <Btn
-              isDisabled={selectedSlots.length === 0 || (isOffline && !branch)}
+              isDisabled={
+                !specialist ||
+                selectedSlots.length === 0 ||
+                (isOffline && !branch)
+              }
               isLoading={bookLessons.isPending}
               startContent={<CalendarPlus size={16} />}
               tone="brand"
@@ -280,34 +289,36 @@ export default function EnrollStudentModal({
               )}
             </div>
 
-            {/* Issue tariff */}
-            <div className="flex flex-col gap-3 border-t border-black/[0.06] pt-5">
-              <SectionLabel>
-                {t("students.enrollModal.issueTariff")}
-              </SectionLabel>
-              <Select
-                {...FIELD}
-                aria-label={t("students.enrollModal.issueTariff")}
-                isLoading={tariffsLoading}
-                placeholder={
-                  tariffsLoading
-                    ? t("common.loading")
-                    : t("students.enrollModal.selectTariff")
-                }
-                selectedKeys={selectedTariff ? [String(selectedTariff)] : []}
-                onChange={(e) => setSelectedTariff(idOrNull(e.target.value))}
-              >
-                {tariffs.map((tr) => (
-                  <SelectItem key={String(tr.id)}>
-                    {t("students.enrollModal.tariffOption", {
-                      name: tr.name,
-                      lessons: tr.lesson_count,
-                      price: tr.price,
-                    })}
-                  </SelectItem>
-                ))}
-              </Select>
-            </div>
+            {/* Issue tariff — admin only (user-tariffs answers 403 otherwise) */}
+            {seesAll && (
+              <div className="flex flex-col gap-3 border-t border-black/[0.06] pt-5">
+                <SectionLabel>
+                  {t("students.enrollModal.issueTariff")}
+                </SectionLabel>
+                <Select
+                  {...FIELD}
+                  aria-label={t("students.enrollModal.issueTariff")}
+                  isLoading={tariffsLoading}
+                  placeholder={
+                    tariffsLoading
+                      ? t("common.loading")
+                      : t("students.enrollModal.selectTariff")
+                  }
+                  selectedKeys={selectedTariff ? [String(selectedTariff)] : []}
+                  onChange={(e) => setSelectedTariff(idOrNull(e.target.value))}
+                >
+                  {tariffs.map((tr) => (
+                    <SelectItem key={String(tr.id)}>
+                      {t("students.enrollModal.tariffOption", {
+                        name: tr.name,
+                        lessons: tr.lesson_count,
+                        price: tr.price,
+                      })}
+                    </SelectItem>
+                  ))}
+                </Select>
+              </div>
+            )}
           </div>
         )}
 
@@ -316,6 +327,7 @@ export default function EnrollStudentModal({
             <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-2 md:grid-cols-2">
               <Select
                 {...FIELD}
+                isDisabled={!seesAll}
                 label={t("students.enrollModal.specialist")}
                 placeholder={t("students.enrollModal.selectSpecialist")}
                 selectedKeys={specialist ? [String(specialist)] : []}
@@ -324,12 +336,14 @@ export default function EnrollStudentModal({
                   setSelectedSlots([]);
                 }}
               >
-                {(specialistsData?.results ?? []).map((sp) => (
-                  <SelectItem key={String(sp.id)}>
-                    {[sp.name, sp.last_name].filter(Boolean).join(" ") ||
-                      `#${sp.id}`}
-                  </SelectItem>
-                ))}
+                {(specialistsData?.results ?? [])
+                  .filter((sp) => seesAll || sp.id === mySpecialist)
+                  .map((sp) => (
+                    <SelectItem key={String(sp.id)}>
+                      {[sp.name, sp.last_name].filter(Boolean).join(" ") ||
+                        `#${sp.id}`}
+                    </SelectItem>
+                  ))}
               </Select>
 
               <Select
@@ -413,7 +427,11 @@ export default function EnrollStudentModal({
                 )}
               </div>
               {!specialist ? (
-                <Hint>{t("students.enrollModal.pickSpecialistFirst")}</Hint>
+                <Hint>
+                  {seesAll
+                    ? t("students.enrollModal.pickSpecialistFirst")
+                    : t("access.noProfile")}
+                </Hint>
               ) : slotsLoading ? (
                 <div className="flex justify-center py-6">
                   <Spinner />

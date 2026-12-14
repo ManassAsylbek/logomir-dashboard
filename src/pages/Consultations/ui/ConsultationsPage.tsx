@@ -38,6 +38,7 @@ import {
   Toolbar,
   Row,
 } from "@/shared/ui/kit";
+import { useAccess } from "@/shared/services/user/useAccess";
 
 const STATUS_TABS: ConsultationStatus[] = [
   "new",
@@ -238,7 +239,12 @@ function RequestCard({ request, onOpen }: RequestItemProps) {
 
 export default function ConsultationsPage() {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<ConsultationStatus>("new");
+  const { seesAll } = useAccess();
+  // A speech therapist sees only requests assigned to them: already scheduled.
+  // Derived until the user picks a tab, so a late /me doesn't strand anyone.
+  const [pickedStatus, setStatus] = useState<ConsultationStatus | null>(null);
+  const status: ConsultationStatus =
+    pickedStatus ?? (seesAll ? "new" : "scheduled");
   const [format, setFormat] = useState<ConsultationFormat | "all">("all");
   const [search, setSearch] = useState("");
   const searchDebounced = useDebouncedValue(search.trim(), 300);
@@ -374,6 +380,7 @@ export default function ConsultationsPage() {
 
       <ProcessConsultationModal
         isOpen={openRequest !== null}
+        readOnly={!seesAll}
         request={openRequest}
         onClose={() => setOpenRequest(null)}
       />

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getInitials,
+  getSeesAll,
   getStaffRoleLabelKey,
   getUserRole,
   isAdminUser,
@@ -41,6 +42,21 @@ describe("isAdminUser", () => {
     [null, false],
   ])("%o → %s", (user, expected) => {
     expect(isAdminUser(user)).toBe(expected);
+  });
+});
+
+describe("getSeesAll", () => {
+  it.each([
+    // New backend: scope decides.
+    [{ scope: "all", roles: "employee" }, true],
+    [{ scope: "own", roles: "manager" }, false],
+    // Old backend: no scope, the role decides.
+    [{ roles: "admin", role: "admin" }, true],
+    [{ roles: "manager", role: "admin" }, true],
+    [{ roles: "employee", role: "therapist" }, false],
+    [null, false],
+  ])("%o → %s", (user, expected) => {
+    expect(getSeesAll(user)).toBe(expected);
   });
 });
 

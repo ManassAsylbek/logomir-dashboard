@@ -3,15 +3,13 @@ import { isAxiosError } from "axios";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
-import { KEYS_AUTH, KEYS_USER } from "../keys";
+import { KEYS_AUTH } from "../keys";
+
+import { completeLogin } from "./completeLogin";
 
 import { auth, LoginRequest } from "@/shared/api/auth/auth";
-import { getMe } from "@/shared/api/auth/me";
 import { formatDjangoError } from "@/shared/helpers/formatDjangoError";
-import { setAccessToken, setRefreshToken } from "@/shared/api/axios";
-import { getRouteMain, getRouteLessons } from "@/shared/const/router";
 import i18n from "@/shared/config/i18n";
-import { getUserRole, rememberRole } from "@/shared/lib/session";
 
 export const useAuth = (options?: { noRedirect?: boolean }) => {
   const navigate = useNavigate();
@@ -34,27 +32,9 @@ export const useAuth = (options?: { noRedirect?: boolean }) => {
 
     onSuccess: async (response) => {
       const { access, refresh } = response.data;
+      const { home } = await completeLogin(queryClient, access, refresh);
 
-      setAccessToken(access);
-      setRefreshToken(refresh);
-
-      // Determine role from /me and prime the user cache so RequireAuth
-      // doesn't have to fetch the profile a second time.
-      try {
-        const me = await getMe();
-        const role = getUserRole(me.data);
-
-        queryClient.setQueryData([KEYS_USER.user], me.data);
-        rememberRole(role);
-
-        if (!options?.noRedirect) {
-          navigate(role === "student" ? getRouteLessons() : getRouteMain());
-        }
-      } catch {
-        if (!options?.noRedirect) {
-          navigate(getRouteMain());
-        }
-      }
+      if (!options?.noRedirect) navigate(home);
 
       toast.success(i18n.t("auth.success"));
       queryClient.invalidateQueries({

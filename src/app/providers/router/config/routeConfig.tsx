@@ -23,6 +23,7 @@ import {
 import { AppRoutesProps } from "@/shared/types/router";
 import { DefaultLayout } from "@/shared/layouts";
 import { RouteErrorBoundary } from "@/app/providers/ErrorBoundary";
+import { SeesAllOnly } from "@/shared/ui/AccessGate";
 import { PageLoader } from "@/widgets/PageLoader";
 
 /** Оборачивает lazy-страницу в Suspense без DefaultLayout */
@@ -110,7 +111,11 @@ export const routeConfig: Record<AppRoutes, AppRoutesProps> = {
   },
   [AppRoutes.CLIENT_BOOKING]: {
     path: getRouteClientBooking(),
-    element: withLayout(<ClientBookingPage />),
+    element: withLayout(
+      <SeesAllOnly>
+        <ClientBookingPage />
+      </SeesAllOnly>,
+    ),
   },
   [AppRoutes.ACHIEVEMENTS]: {
     path: getRouteAchievements(),
@@ -122,7 +127,11 @@ export const routeConfig: Record<AppRoutes, AppRoutesProps> = {
   },
   [AppRoutes.PAYMENT_REQUESTS]: {
     path: getRoutePaymentRequests(),
-    element: withLayout(<PaymentRequestsPage />),
+    element: withLayout(
+      <SeesAllOnly>
+        <PaymentRequestsPage />
+      </SeesAllOnly>,
+    ),
   },
   [AppRoutes.THERAPISTS]: {
     path: getRouteTherapists(),
