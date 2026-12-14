@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { BookingDateTimePicker } from "./BookingDateTimePicker";
 import { BookingPreset } from "./TariffModal";
 import {
   FIELD_ERROR,
@@ -71,17 +72,6 @@ const toIsoWithOffset = (local: string): string => {
   return (
     `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
     `T${pad(d.getHours())}:${pad(d.getMinutes())}:00${sign}${hh}:${mm}`
-  );
-};
-
-/** local datetime-input min value = now (rounded down to current minute) */
-const nowLocalInputValue = (): string => {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, "0");
-
-  return (
-    `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}` +
-    `T${pad(d.getHours())}:${pad(d.getMinutes())}`
   );
 };
 
@@ -522,22 +512,14 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
               top={indicator}
             />
 
-            <input
-              aria-describedby={
-                fieldErrors.desired_datetime
-                  ? fieldId("desired_datetime-error")
-                  : undefined
-              }
-              aria-invalid={Boolean(fieldErrors.desired_datetime)}
-              aria-labelledby={titleId}
-              className={cn(
-                INPUT,
-                fieldErrors.desired_datetime && INPUT_INVALID,
-              )}
-              min={nowLocalInputValue()}
-              type="datetime-local"
+            <BookingDateTimePicker
+              invalid={Boolean(fieldErrors.desired_datetime)}
+              labelledBy={titleId}
               value={desiredLocal}
-              onChange={(e) => setDesiredLocal(e.target.value)}
+              onChange={(v) => {
+                setDesiredLocal(v);
+                if (fieldErrors.desired_datetime) setFieldErrors({});
+              }}
             />
             {fieldErrors.desired_datetime && (
               <p className={FIELD_ERROR} id={fieldId("desired_datetime-error")}>
@@ -545,7 +527,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
               </p>
             )}
 
-            <div className="mt-8 flex items-center justify-between gap-3">
+            <div className="mt-6 flex items-center justify-between gap-3">
               <button
                 className={backBtn}
                 type="button"
