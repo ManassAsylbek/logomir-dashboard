@@ -12,6 +12,7 @@ import {
   UserPlus,
   Trophy,
   PhoneCall,
+  UserCog,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -27,7 +28,10 @@ import {
   getRouteNews,
   getRoutePresentations,
   getRouteGames,
+  getRouteStaff,
 } from "@/shared/const/router";
+import { isAdminUser } from "@/shared/lib/session";
+import useUser from "@/shared/services/user/useUser";
 
 export interface SidebarLink {
   id: string;
@@ -36,6 +40,8 @@ export interface SidebarLink {
   href: string;
   /** Key of a live counter shown as a badge (see Sidebar). */
   badge?: "newConsultations";
+  /** Only for admins and managers (server checks it too). */
+  adminOnly?: boolean;
 }
 
 export interface SidebarSection {
@@ -52,8 +58,10 @@ const ICON = { size: 18, strokeWidth: 1.75 } as const;
  */
 export const useSidebarSections = (): SidebarSection[] => {
   const { t } = useTranslation();
+  const { data: me } = useUser();
+  const isAdmin = isAdminUser(me);
 
-  return [
+  const sections: SidebarSection[] = [
     {
       id: "work",
       title: t("nav.sectionWork"),
@@ -137,9 +145,23 @@ export const useSidebarSections = (): SidebarSection[] => {
           icon: <Stethoscope {...ICON} />,
           href: getRouteTherapists(),
         },
+        {
+          id: "staff",
+          label: t("nav.staff"),
+          icon: <UserCog {...ICON} />,
+          href: getRouteStaff(),
+          adminOnly: true,
+        },
       ],
     },
   ];
+
+  return sections
+    .map((section) => ({
+      ...section,
+      links: section.links.filter((link) => !link.adminOnly || isAdmin),
+    }))
+    .filter((section) => section.links.length > 0);
 };
 
 /** Active for the page itself and its children (/students/42 → Ученики). */

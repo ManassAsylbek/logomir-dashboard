@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
+import type { UserProfile } from "@/shared/api/auth/me";
 
 import { publicRequester } from "@/shared/api/axios";
-import type { UserProfile } from "@/shared/api/auth/me";
 
 export type UserRole = "student" | "therapist";
 
@@ -15,14 +15,21 @@ const ROLE_STORAGE_KEY = "user_role";
  * backend starts sending `roles`, it takes priority.
  */
 export const getUserRole = (
-  user: (Pick<UserProfile, "is_child"> & { roles?: string | null; role?: string | null }) | null | undefined,
+  user:
+    | (Pick<UserProfile, "is_child"> & {
+        roles?: string | null;
+        role?: string | null;
+      })
+    | null
+    | undefined,
 ): UserRole | null => {
   if (!user) return null;
   // Backend enum (/api/schema/ RolesEnum): admin | manager | employee | child.
   const role = user.role ?? user.roles;
 
   if (role === "child" || role === "student") return "student";
-  if (role && ["admin", "manager", "employee", "therapist"].includes(role)) return "therapist";
+  if (role && ["admin", "manager", "employee", "therapist"].includes(role))
+    return "therapist";
 
   return user.is_child ? "student" : "therapist";
 };
@@ -63,14 +70,40 @@ export const logout = (queryClient: QueryClient) => {
   queryClient.clear();
 };
 
-/** "Администратор" / "Логопед" label key for the staff role, if known. */
-export const getStaffRoleLabelKey = (
-  user: { role?: string | null; roles?: string | null } | null | undefined,
-) => {
-  const role = user?.role ?? user?.roles;
+type RoleFields =
+  | { role?: string | null; roles?: string | null }
+  | null
+  | undefined;
 
-  if (role === "admin" || role === "manager") return "nav.roleAdmin";
-  if (role === "therapist" || role === "employee") return "nav.roleSpecialist";
+/**
+ * Admin or manager (server role "admin"): may manage staff accounts and bind
+ * a speech therapist profile to an account. The server treats both the same.
+ */
+export const isAdminUser = (user: RoleFields) => {
+  if (!user) return false;
+  // DB role first: a manager who also has a specialist profile gets
+  // role "therapist" from the server but keeps admin rights.
+  if (user.roles === "admin" || user.roles === "manager") return true;
+
+  // Superusers: role "admin" whatever `roles` says.
+  return user.role === "admin";
+};
+
+/**
+ * i18n key of the staff role label. The exact DB role (`roles`) wins, so a
+ * manager is "Управляющий", not "Администратор".
+ */
+export const getStaffRoleLabelKey = (user: RoleFields) => {
+  switch (user?.roles) {
+    case "admin":
+      return "nav.roleAdmin";
+    case "manager":
+      return "nav.roleManager";
+    case "employee":
+      return "nav.roleSpecialist";
+  }
+  if (user?.role === "admin") return "nav.roleAdmin";
+  if (user?.role === "therapist") return "nav.roleSpecialist";
 
   return "nav.roleTherapist";
 };

@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { normalizeUserTariff } from "@/shared/services/userTariffs/useUserTariffs";
+import {
+  getInitials,
+  getStaffRoleLabelKey,
+  getUserRole,
+  isAdminUser,
+} from "./session";
 
-import { getInitials, getUserRole } from "./session";
+import { normalizeUserTariff } from "@/shared/services/userTariffs/useUserTariffs";
 
 describe("getUserRole", () => {
   it.each([
@@ -19,6 +24,35 @@ describe("getUserRole", () => {
 
   it("returns null without a user", () => {
     expect(getUserRole(undefined)).toBeNull();
+  });
+});
+
+describe("isAdminUser", () => {
+  it.each([
+    [{ roles: "admin", role: "admin" }, true],
+    [{ roles: "manager", role: "admin" }, true],
+    [{ roles: "employee", role: "therapist" }, false],
+    // A specialist profile makes the server say "therapist"; the DB role wins.
+    [{ roles: "manager", role: "therapist" }, true],
+    // Superuser: role "admin" whatever roles is.
+    [{ roles: "employee", role: "admin" }, true],
+    [{ roles: "manager" }, true],
+    [{ roles: "child", role: "student" }, false],
+    [null, false],
+  ])("%o → %s", (user, expected) => {
+    expect(isAdminUser(user)).toBe(expected);
+  });
+});
+
+describe("getStaffRoleLabelKey", () => {
+  it.each([
+    [{ roles: "admin", role: "admin" }, "nav.roleAdmin"],
+    [{ roles: "manager", role: "admin" }, "nav.roleManager"],
+    [{ roles: "employee", role: "therapist" }, "nav.roleSpecialist"],
+    [{ role: "admin" }, "nav.roleAdmin"],
+    [{}, "nav.roleTherapist"],
+  ])("%o → %s", (user, expected) => {
+    expect(getStaffRoleLabelKey(user)).toBe(expected);
   });
 });
 
@@ -49,7 +83,9 @@ describe("formatAttendance", () => {
   it("handles the object the API really sends and the documented string", async () => {
     const { formatAttendance } = await import("@/shared/api/students/types");
 
-    expect(formatAttendance({ attended: 3, total: 10, percent: 30 })).toBe("3/10 · 30%");
+    expect(formatAttendance({ attended: 3, total: 10, percent: 30 })).toBe(
+      "3/10 · 30%",
+    );
     expect(formatAttendance("15/33")).toBe("15/33");
     expect(formatAttendance(null)).toBe("—");
   });

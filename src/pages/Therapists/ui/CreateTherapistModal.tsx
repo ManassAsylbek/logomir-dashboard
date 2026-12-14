@@ -1,6 +1,7 @@
 import type { Specialist } from "@/shared/api/specialists/types";
 
 import { Input, Textarea } from "@heroui/input";
+import { Select, SelectItem } from "@heroui/select";
 import { UserPen, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
@@ -11,7 +12,13 @@ import {
   isValidPhone,
   normalizePhone,
 } from "@/shared/lib/phone";
+import { isAdminUser } from "@/shared/lib/session";
 import { useCreateSpecialist } from "@/shared/services/specialists/useCreateSpecialist";
+import {
+  isStaffApiMissing,
+  useStaffList,
+} from "@/shared/services/staff/useStaff";
+import useUser from "@/shared/services/user/useUser";
 import { useUpdateSpecialist } from "@/shared/services/specialists/useUpdateSpecialist";
 import { AppModal, Btn } from "@/shared/ui/kit";
 
@@ -38,6 +45,16 @@ export default function CreateTherapistModal({
   const { t } = useTranslation();
   const isEdit = Boolean(specialist);
   const [formData, setFormData] = useState(EMPTY_FORM);
+  // Staff account the profile is bound to ("none" = not bound). Only admins and
+  // managers may change it; the server answers 400 to anyone else.
+  const [account, setAccount] = useState("none");
+  const { data: me } = useUser();
+  const isAdmin = isAdminUser(me);
+  const staff = useStaffList(
+    { page_size: 100, ordering: "full_name" },
+    { enabled: isOpen && isAdmin },
+  );
+  const staffMissing = staff.isError && isStaffApiMissing(staff.error);
 
   const { mutate: createSpecialist, isPending: isCreating } =
     useCreateSpecialist();
@@ -59,7 +76,30 @@ export default function CreateTherapistModal({
           }
         : EMPTY_FORM,
     );
+    setAccount(specialist?.user ? String(specialist.user) : "none");
   }, [isOpen, specialist]);
+
+  const initialAccount = specialist?.user ? String(specialist.user) : "none";
+  const accountPayload =
+    isAdmin && !staffMissing && account !== initialAccount
+      ? { user: account === "none" ? null : Number(account) }
+      : {};
+  const staffOptions = [
+    { key: "none", label: t("therapists.createModal.accountNone"), hint: "" },
+    ...(staff.data?.results ?? []).map((m) => ({
+      key: String(m.id),
+      label: m.full_name?.trim() || m.username,
+      hint:
+        m.specialist && m.specialist.id !== specialist?.id
+          ? `${m.username} · ${m.specialist.full_name ?? ""}`
+          : m.username,
+    })),
+  ];
+
+  // The bound account may be outside the loaded page.
+  if (account !== "none" && !staffOptions.some((o) => o.key === account)) {
+    staffOptions.push({ key: account, label: `#${account}`, hint: "" });
+  }
 
   const handleSubmit = () => {
     if (!formData.name.trim()) {
@@ -75,11 +115,18 @@ export default function CreateTherapistModal({
 
     if (specialist) {
       updateSpecialist(
-        { id: specialist.id, data: formData },
+        { id: specialist.id, data: { ...formData, ...accountPayload } },
         { onSuccess: onClose },
       );
     } else {
-      createSpecialist(formData, { onSuccess: onClose });
+      createSpecialist(
+        {
+          ...formData,
+          ...accountPayload,
+          user: accountPayload.user ?? undefined,
+        },
+        { onSuccess: onClose },
+      );
     }
   };
 
@@ -154,6 +201,38 @@ export default function CreateTherapistModal({
             })
           }
         />
+        {isAdmin && (
+          <div className="md:col-span-2">
+            <Select
+              description={
+                staffMissing
+                  ? t("therapists.createModal.accountMissing")
+                  : t("therapists.createModal.accountHint")
+              }
+              isDisabled={staffMissing}
+              isLoading={staff.isLoading}
+              items={staffOptions}
+              label={t("therapists.createModal.account")}
+              labelPlacement="outside"
+              placeholder={t("therapists.createModal.accountNone")}
+              selectedKeys={[account]}
+              variant="bordered"
+              onSelectionChange={(keys) =>
+                setAccount(String(Array.from(keys)[0] ?? "none"))
+              }
+            >
+              {(o) => (
+                <SelectItem
+                  key={o.key}
+                  description={o.hint || undefined}
+                  textValue={o.label}
+                >
+                  {o.label}
+                </SelectItem>
+              )}
+            </Select>
+          </div>
+        )}
         <Textarea
           className="md:col-span-2"
           label={t("therapists.description")}

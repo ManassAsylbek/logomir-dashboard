@@ -11,6 +11,7 @@ export enum AppRoutes {
   CONSULTATIONS = "consultations",
   PAYMENT_REQUESTS = "payment-requests",
   THERAPISTS = "therapists",
+  STAFF = "staff",
   NEWS = "news",
   PRESENTATIONS = "presentations",
   GAMES = "games",
@@ -30,6 +31,7 @@ export const getRouteAchievements = () => "/achievements";
 export const getRouteConsultations = () => "/consultation-requests";
 export const getRoutePaymentRequests = () => "/payment-requests";
 export const getRouteTherapists = () => "/therapists";
+export const getRouteStaff = () => "/staff";
 export const getRouteNews = () => "/news";
 export const getRoutePresentations = () => "/presentations";
 export const getRouteGames = () => "/games";
@@ -50,6 +52,7 @@ export const AppRouteByPathPattern: Record<string, AppRoutes> = {
   [getRouteConsultations()]: AppRoutes.CONSULTATIONS,
   [getRoutePaymentRequests()]: AppRoutes.PAYMENT_REQUESTS,
   [getRouteTherapists()]: AppRoutes.THERAPISTS,
+  [getRouteStaff()]: AppRoutes.STAFF,
   [getRouteNews()]: AppRoutes.NEWS,
   [getRoutePresentations()]: AppRoutes.PRESENTATIONS,
   [getRouteGames()]: AppRoutes.GAMES,
