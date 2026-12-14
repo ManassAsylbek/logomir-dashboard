@@ -4,7 +4,13 @@
  * pages stay consistent (radius, borders, shadows, colours, spacing).
  */
 import type { ButtonProps } from "@heroui/button";
-import type { ReactNode, ThHTMLAttributes, TdHTMLAttributes } from "react";
+import type {
+  HTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  TdHTMLAttributes,
+  ThHTMLAttributes,
+} from "react";
 
 import { Button } from "@heroui/button";
 import { Input, type InputProps } from "@heroui/input";
@@ -446,6 +452,69 @@ export const Td = ({
 export const TR =
   "border-t border-black/[0.05] transition-colors hover:bg-gray-50/60";
 
+/** Controls inside a clickable row/card that keep their own click. */
+const ROW_IGNORE =
+  'a, button, input, select, textarea, label, [role="button"]:not([data-row-self]), [role="menuitem"], [role="checkbox"], [role="switch"], [data-row-ignore]';
+
+/**
+ * True when a click on a clickable row/card should open it: not on a nested
+ * control, not from a portal (modals/menus opened from the row bubble through
+ * React), and not the end of a text selection (copying a phone number).
+ */
+const isRowOpenClick = (e: MouseEvent<HTMLElement>) => {
+  const target = e.target as HTMLElement;
+
+  if (e.defaultPrevented || !e.currentTarget.contains(target)) return false;
+  const control = target.closest(ROW_IGNORE);
+
+  if (
+    control &&
+    e.currentTarget.contains(control) &&
+    control !== e.currentTarget
+  )
+    return false;
+
+  return !window.getSelection()?.toString();
+};
+
+interface RowProps extends HTMLAttributes<HTMLTableRowElement> {
+  /**
+   * Opens the record on a click anywhere in the row. Keyboard users keep the
+   * row's own "Открыть"/edit button, so the row itself isn't a tab stop.
+   * The event is passed for Cmd/Ctrl-click handling.
+   */
+  onOpen?: (e: MouseEvent<HTMLTableRowElement>) => void;
+}
+
+/** Table row; with `onOpen` the whole row opens the record. */
+export const Row = ({ onOpen, className, onClick, ...props }: RowProps) => (
+  <tr
+    className={cn(
+      TR,
+      onOpen && "cursor-pointer hover:bg-brand-50/50",
+      className,
+    )}
+    onClick={(e) => {
+      onClick?.(e);
+      if (onOpen && isRowOpenClick(e)) onOpen(e);
+    }}
+    {...props}
+  />
+);
+
+/** Cmd/Ctrl/middle-click → new tab, otherwise `go()` (client-side navigation). */
+export const openHref = (
+  e: MouseEvent<HTMLElement> | undefined,
+  href: string,
+  go: () => void,
+) => {
+  if (e && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) {
+    window.open(href, "_blank", "noopener");
+  } else {
+    go();
+  }
+};
+
 /* ─── Modal ──────────────────────────────────────────────────────────── */
 
 interface AppModalProps extends Omit<ModalProps, "children" | "title"> {
@@ -540,7 +609,9 @@ export const MobileList = ({
   children: ReactNode;
   className?: string;
 }) => (
-  <div className={cn("divide-y divide-black/[0.05]", className)}>{children}</div>
+  <div className={cn("divide-y divide-black/[0.05]", className)}>
+    {children}
+  </div>
 );
 
 interface MobileCardProps {
@@ -554,7 +625,7 @@ interface MobileCardProps {
   meta?: { label: ReactNode; value: ReactNode }[];
   /** Buttons row at the bottom (full-width on phones). */
   actions?: ReactNode;
-  /** Makes the whole card a link-like button (actions stay clickable). */
+  /** Makes the whole card open the record (buttons and links stay clickable). */
   onPress?: () => void;
   className?: string;
 }
@@ -569,12 +640,23 @@ export const MobileCard = ({
   onPress,
   className,
 }: MobileCardProps) => (
-  <div className={cn("flex flex-col gap-3 px-4 py-4", className)}>
+  // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- keyboard path is the focusable header below
+  <div
+    className={cn(
+      "flex flex-col gap-3 px-4 py-4",
+      onPress &&
+        "cursor-pointer transition-colors hover:bg-gray-50/60 active:bg-brand-50/50",
+      className,
+    )}
+    onClick={(e) => {
+      if (onPress && isRowOpenClick(e)) onPress();
+    }}
+  >
     <div
-      className={cn("flex items-start gap-3", onPress && "cursor-pointer")}
+      data-row-self
+      className="flex items-start gap-3 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-brand"
       role={onPress ? "button" : undefined}
       tabIndex={onPress ? 0 : undefined}
-      onClick={onPress}
       onKeyDown={(e) => {
         if (onPress && (e.key === "Enter" || e.key === " ")) {
           e.preventDefault();
@@ -588,7 +670,9 @@ export const MobileCard = ({
           <div className="min-w-0 truncate font-medium text-ink">{title}</div>
           {badge && <div className="shrink-0">{badge}</div>}
         </div>
-        {subtitle && <div className="truncate text-xs text-gray-500">{subtitle}</div>}
+        {subtitle && (
+          <div className="truncate text-xs text-gray-500">{subtitle}</div>
+        )}
       </div>
     </div>
     {meta && meta.length > 0 && (
@@ -596,11 +680,15 @@ export const MobileCard = ({
         {meta.map((m, i) => (
           <div key={i} className="min-w-0">
             <dt className="text-[11px] text-gray-500">{m.label}</dt>
-            <dd className="truncate text-sm text-ink tabular-nums">{m.value}</dd>
+            <dd className="truncate text-sm text-ink tabular-nums">
+              {m.value}
+            </dd>
           </div>
         ))}
       </dl>
     )}
-    {actions && <div className="flex flex-wrap gap-2 [&>*]:flex-1">{actions}</div>}
+    {actions && (
+      <div className="flex flex-wrap gap-2 [&>*]:flex-1">{actions}</div>
+    )}
   </div>
 );

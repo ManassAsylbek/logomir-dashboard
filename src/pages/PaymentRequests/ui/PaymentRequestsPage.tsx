@@ -4,7 +4,9 @@ import type { Tone } from "@/shared/ui/kit";
 import { Check, ExternalLink, Receipt, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
+import { getRouteStudentProfile } from "@/shared/const/router";
 import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
 import { usePayments } from "@/shared/services/payments/usePayments";
 import { useUpdatePayment } from "@/shared/services/payments/useUpdatePayment";
@@ -26,7 +28,8 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
+  openHref,
 } from "@/shared/ui/kit";
 
 type StatusFilter = "awaiting" | "success" | "failed" | "all";
@@ -59,6 +62,16 @@ const formatAmount = (amount?: string) => {
 
 export default function PaymentRequestsPage() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
+  /** A payment opens its student's profile (when the payment has a user). */
+  const openStudent = (payment: Payment) => {
+    if (!payment.user) return undefined;
+    const href = getRouteStudentProfile(String(payment.user));
+
+    return (e?: React.MouseEvent<HTMLElement>) =>
+      openHref(e, href, () => navigate(href));
+  };
   const [page, setPage] = useState(1);
   const [filter, setFilter] = useState<StatusFilter>("awaiting");
   const [searchQuery, setSearchQuery] = useState("");
@@ -258,7 +271,7 @@ export default function PaymentRequestsPage() {
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.payment.id} className={TR}>
+                  <Row key={row.payment.id} onOpen={openStudent(row.payment)}>
                     <Td>
                       <div className="flex items-center gap-3">
                         <UserAvatar name={row.avatarName} size="sm" />
@@ -292,7 +305,7 @@ export default function PaymentRequestsPage() {
                         </div>
                       )}
                     </Td>
-                  </tr>
+                  </Row>
                 ))}
               </tbody>
             </DataTable>
@@ -322,6 +335,7 @@ export default function PaymentRequestsPage() {
                   ]}
                   subtitle={row.details}
                   title={row.name}
+                  onPress={openStudent(row.payment)}
                 />
               ))}
             </MobileList>

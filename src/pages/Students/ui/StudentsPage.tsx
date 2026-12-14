@@ -25,7 +25,8 @@ import {
   Td,
   Th,
   Toolbar,
-  TR,
+  Row,
+  openHref,
 } from "@/shared/ui/kit";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pager } from "@/shared/ui/Pager";
@@ -177,7 +178,16 @@ export default function StudentsPage() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.student.id} className={TR}>
+                <Row
+                  key={row.student.id}
+                  onOpen={(e) =>
+                    openHref(e, row.profileHref, () =>
+                      navigate(row.profileHref, {
+                        state: { student: row.student },
+                      }),
+                    )
+                  }
+                >
                   <Td>
                     <Link
                       className="group flex min-w-0 items-center gap-3"
@@ -202,7 +212,7 @@ export default function StudentsPage() {
                   <Td>
                     <div className="flex justify-end gap-2">{row.actions}</div>
                   </Td>
-                </tr>
+                </Row>
               ))}
             </tbody>
           </DataTable>
