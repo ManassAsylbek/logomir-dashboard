@@ -4,16 +4,16 @@ import type { Tone } from "@/shared/ui/kit";
 import { Input } from "@heroui/input";
 import { Spinner } from "@heroui/spinner";
 import { CalendarCheck, Check, Globe, UserRound } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import { getStaffRoleLabelKey } from "@/shared/lib/session";
-
 import { useUser } from "@/shared/services/user/useUser";
 import { useUpdateProfile } from "@/shared/services/user/useUpdateProfile";
 import { useStartGoogleOauth } from "@/shared/services/google/useStartGoogleOauth";
 import { useGoogleStatus } from "@/shared/services/google/useGoogleStatus";
+import { useGoogleLinkResult } from "@/shared/services/google/useGoogleLinkResult";
 import {
   PHONE_COUNTRY_CODE,
   displayPhone,
@@ -53,17 +53,35 @@ function Section({
   tone = "gray",
   title,
   description,
+  highlight = false,
+  onHighlightEnd,
   children,
 }: {
   icon: ReactNode;
   tone?: Tone;
   title: string;
   description?: string;
+  /** Scroll here and glow for a moment (e.g. right after Google returns). */
+  highlight?: boolean;
+  onHighlightEnd?: () => void;
   children: ReactNode;
 }) {
+  const ref = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!highlight) return;
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    const timer = window.setTimeout(() => onHighlightEnd?.(), 2000);
+
+    return () => window.clearTimeout(timer);
+  }, [highlight, onHighlightEnd]);
+
   return (
     <section
-      className={`${SURFACE} grid gap-5 p-5 md:grid-cols-[260px_1fr] md:gap-8 md:p-6`}
+      ref={ref}
+      className={`${SURFACE} grid scroll-mt-6 gap-5 p-5 transition-shadow duration-700 md:grid-cols-[260px_1fr] md:gap-8 md:p-6 ${
+        highlight ? "ring-2 ring-violet-300 ring-offset-2" : ""
+      }`}
     >
       <div className="flex items-start gap-3">
         <IconTile size="sm" tone={tone}>
@@ -90,6 +108,8 @@ const SettingsPage = () => {
   const { mutate: startGoogle, isPending: isGooglePending } =
     useStartGoogleOauth();
   const { data: googleStatus } = useGoogleStatus();
+  // Back from Google: toast the outcome, then scroll to and flash the block.
+  const { highlight: googleHighlight, clearHighlight } = useGoogleLinkResult();
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState(PHONE_COUNTRY_CODE);
@@ -255,9 +275,11 @@ const SettingsPage = () => {
 
       <Section
         description={t("settings.googleDescription")}
+        highlight={googleHighlight}
         icon={<CalendarCheck size={16} />}
         title={t("settings.googleTitle")}
         tone="violet"
+        onHighlightEnd={clearHighlight}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {googleStatus?.connected && (

@@ -27,6 +27,7 @@ import { deleteLesson } from "@/shared/api/lessons/deleteLesson";
 import { getTimeSlots } from "@/shared/api/timeSlots/getTimeSlots";
 import { getDashboardAnalytics } from "@/shared/api/analytics/getDashboardAnalytics";
 import { getPaymentsAnalytics } from "@/shared/api/analytics/getPaymentsAnalytics";
+import { startGoogleOauth } from "@/shared/api/google/startOauth";
 
 const get = vi.mocked(requester.get);
 const post = vi.mocked(requester.post);
@@ -160,6 +161,22 @@ describe("analytics API", () => {
     await getPaymentsAnalytics({});
     expect(get).toHaveBeenCalledWith("/mobile/payments/analytics/", {
       params: {},
+    });
+  });
+});
+
+describe("Google Calendar link", () => {
+  it("passes return_to so Google brings the user back to the frontend", async () => {
+    await startGoogleOauth("https://logomir.org/settings");
+    expect(get).toHaveBeenCalledWith("/activity/google/oauth2/start/", {
+      params: { return_to: "https://logomir.org/settings" },
+    });
+  });
+
+  it("sends no params without return_to (backend falls back to Origin)", async () => {
+    await startGoogleOauth();
+    expect(get).toHaveBeenCalledWith("/activity/google/oauth2/start/", {
+      params: undefined,
     });
   });
 });

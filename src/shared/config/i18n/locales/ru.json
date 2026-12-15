@@ -224,7 +224,11 @@
     "languageHint": "Язык меню и подписей в админке.",
     "googleConnected": "Google подключён",
     "googleConnectedAs": "Подключён: {{email}}",
-    "googleReconnect": "Переподключить"
+    "googleReconnect": "Переподключить",
+    "googleLinkSuccess": "Google подключён. Ссылки на Meet для онлайн-уроков будут создаваться автоматически.",
+    "googleLinkCancelled": "Подключение Google отменено. Можно попробовать снова в любой момент.",
+    "googleLinkExpired": "Ссылка для подключения устарела. Нажмите «Привязать Google» ещё раз.",
+    "googleLinkFailed": "Не удалось подключить Google. Попробуйте ещё раз или напишите администратору."
   },
   "company": {
     "title": "Компания",
