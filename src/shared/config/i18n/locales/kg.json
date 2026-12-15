@@ -224,7 +224,11 @@
     "languageHint": "Админ панелдеги меню жана жазуулардын тили.",
     "googleConnected": "Google туташтырылган",
     "googleConnectedAs": "Туташтырылган: {{email}}",
-    "googleReconnect": "Кайра туташтыруу"
+    "googleReconnect": "Кайра туташтыруу",
+    "googleLinkSuccess": "Google туташтырылды. Онлайн сабактар үчүн Meet шилтемелери автоматтык түрдө түзүлөт.",
+    "googleLinkCancelled": "Google туташтыруу жокко чыгарылды. Каалаган убакта кайра аракет кылсаңыз болот.",
+    "googleLinkExpired": "Туташтыруу шилтемесинин мөөнөтү бүттү. «Google'га байлоо» баскычын кайра басыңыз.",
+    "googleLinkFailed": "Google туташкан жок. Кайра аракет кылыңыз же администраторго жазыңыз."
   },
   "company": {
     "title": "Компания",

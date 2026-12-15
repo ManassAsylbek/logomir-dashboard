@@ -1,9 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
-import { startGoogleOauth } from "@/shared/api/google/startOauth";
-
 import { KEYS_GOOGLE_OAUTH } from "../keys";
+
+import { startGoogleOauth } from "@/shared/api/google/startOauth";
+import { getRouteSettings } from "@/shared/const/router";
 
 const extractUrl = (data: unknown): string | null => {
   if (!data) return null;
@@ -24,7 +25,9 @@ export const useStartGoogleOauth = () => {
   return useMutation({
     mutationKey: [KEYS_GOOGLE_OAUTH.start],
     mutationFn: async () => {
-      const response = await startGoogleOauth();
+      // Come back to Settings, where useGoogleLinkResult shows the outcome.
+      const returnTo = `${window.location.origin}${getRouteSettings()}`;
+      const response = await startGoogleOauth(returnTo);
       const url = extractUrl(response.data);
 
       if (!url) {

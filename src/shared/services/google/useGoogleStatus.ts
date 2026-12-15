@@ -2,9 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 
 import { getGoogleStatus } from "@/shared/api/google/startOauth";
 
+export const GOOGLE_STATUS_KEY = ["GOOGLE_STATUS"] as const;
+
 export const useGoogleStatus = () =>
   useQuery({
-    queryKey: ["GOOGLE_STATUS"],
+    queryKey: GOOGLE_STATUS_KEY,
     retry: false,
     staleTime: 5 * 60_000,
     queryFn: async () => {
