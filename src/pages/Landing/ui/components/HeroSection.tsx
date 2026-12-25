@@ -131,7 +131,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
 
       {/* The ship with its crew: sails off on scroll, follows the pointer */}
       <motion.div
-        className="pointer-events-none absolute bottom-[7.5%] left-1/2 md:bottom-[10%] -z-10 w-[min(94vw,44svh)] md:w-[min(80vw,39svh)] -translate-x-1/2 lg:bottom-[17%] lg:left-auto lg:right-[3%] lg:w-[min(47vw,78svh)] lg:translate-x-0 2xl:right-[7%]"
+        className="pointer-events-none absolute bottom-[7.5%] left-1/2 md:bottom-[10%] -z-10 w-[min(94vw,44svh)] md:w-[min(80vw,39svh)] -translate-x-1/2 lg:bottom-[17%] lg:left-auto lg:right-[3%] lg:w-[min(47vw,78svh)] lg:translate-x-0 2xl:right-[4.5%]"
         style={reduceMotion ? undefined : { x: sailX, y: sailY }}
       >
         <motion.div style={{ x: nearX, y: nearY }}>

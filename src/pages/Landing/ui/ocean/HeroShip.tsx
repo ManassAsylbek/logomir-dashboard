@@ -51,20 +51,20 @@ const SPOTS: Record<
     say: { x: 39, y: 30, grow: "center" },
   },
   teacher: {
-    area: { left: 75, top: 32, width: 19, height: 34 },
-    say: { x: 87, y: 32, grow: "left" },
+    area: { left: 78, top: 33, width: 19, height: 34 },
+    say: { x: 85, y: 31, grow: "left" },
   },
   girl: {
-    area: { left: 11, top: 40, width: 18, height: 31 },
-    say: { x: 21, y: 40, grow: "right" },
+    area: { left: 11, top: 38, width: 21, height: 33 },
+    say: { x: 20, y: 37, grow: "right" },
   },
   boy: {
-    area: { left: 48, top: 43, width: 16, height: 31 },
-    say: { x: 55, y: 43, grow: "center" },
+    area: { left: 47, top: 41, width: 17, height: 33 },
+    say: { x: 55, y: 40, grow: "center" },
   },
   kid: {
-    area: { left: 63, top: 46, width: 13, height: 26 },
-    say: { x: 70, y: 46, grow: "center" },
+    area: { left: 64, top: 46, width: 15, height: 26 },
+    say: { x: 74, y: 45, grow: "left" },
   },
   bell: {
     area: { left: 92, top: 24, width: 10, height: 12 },
@@ -329,28 +329,28 @@ export function HeroShip({ className }: { className?: string }) {
             </g>
             <g className="ocean-idle" style={{ "--delay": "-1.7s" } as Vars}>
               <g key={hopKey("teacher")} className={hopClass("teacher")}>
-                <g transform="translate(866 356) scale(.42)">
+                <g transform="translate(722 242) scale(.4)">
                   <Teacher letter={letter} talking={talking("teacher")} />
                 </g>
               </g>
             </g>
             <g className="ocean-idle" style={{ "--delay": "-0.7s" } as Vars}>
               <g key={hopKey("girl")} className={hopClass("girl")}>
-                <g transform="translate(206 422) scale(.37)">
+                <g transform="translate(80 304) scale(.285)">
                   <Girl talking={talking("girl")} />
                 </g>
               </g>
             </g>
             <g className="ocean-idle" style={{ "--delay": "-1.1s" } as Vars}>
               <g key={hopKey("boy")} className={hopClass("boy")}>
-                <g transform="translate(554 426) scale(.37)">
+                <g transform="translate(446 326) scale(.27)">
                   <Boy talking={talking("boy")} />
                 </g>
               </g>
             </g>
             <g className="ocean-idle" style={{ "--delay": "-2.3s" } as Vars}>
               <g key={hopKey("kid")} className={hopClass("kid")}>
-                <g transform="translate(696 458) scale(.34)">
+                <g transform="translate(644 372) scale(.265)">
                   <Kid talking={talking("kid")} />
                 </g>
               </g>
