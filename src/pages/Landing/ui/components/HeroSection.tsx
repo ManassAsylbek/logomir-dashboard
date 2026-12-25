@@ -224,10 +224,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           {t("landing.hero.subtitle")}
         </motion.p>
 
-        <motion.div
-          {...fadeUp(0.4)}
-          className="mt-7 flex flex-col items-center gap-3 sm:flex-row md:mt-10"
-        >
+        <motion.div {...fadeUp(0.4)} className="mt-7 md:mt-10">
           <button
             className={btn("primary", "lg")}
             type="button"
@@ -235,24 +232,6 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           >
             {t("landing.hero.cta")}
           </button>
-          <a
-            className="group hidden min-h-14 items-center gap-2 rounded-[20px] px-5 text-lg font-bold text-[#0b4f9c] transition-colors hover:bg-white/50 sm:inline-flex md:min-h-16"
-            href="#why"
-          >
-            {t("landing.ocean.dive")}
-            <svg
-              aria-hidden="true"
-              className="h-5 w-5 transition-transform duration-300 motion-safe:group-hover:translate-y-1"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2.5}
-              viewBox="0 0 24 24"
-            >
-              <path d="M12 5v14M6 13l6 6 6-6" />
-            </svg>
-          </a>
         </motion.div>
       </motion.div>
 
