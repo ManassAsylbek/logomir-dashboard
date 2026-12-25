@@ -40,6 +40,11 @@ export interface GameUser {
   id: number;
   full_name: string | null;
   username: string;
+  /** How the student is doing with it; older answers don't have these. */
+  status?: "not_started" | "in_progress" | "completed" | string;
+  answered?: number;
+  correct?: number;
+  finished_at?: string | null;
 }
 
 export interface Game {

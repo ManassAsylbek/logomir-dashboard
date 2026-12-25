@@ -19,6 +19,7 @@ import { AssignGameModal } from "./AssignGameModal";
 import { CreateGameModal } from "./CreateGameModal";
 import { EditGameModal } from "./EditGameModal";
 
+import { countDone, getGivenUsers } from "@/pages/Games/lib/homework";
 import { Game, GAME_TYPE_LABELS, GameType } from "@/shared/api/games/types";
 import { useDeleteGame } from "@/shared/services/games/useDeleteGame";
 import { useGames } from "@/shared/services/games/useGames";
@@ -49,8 +50,10 @@ const GAME_TYPE_TONE: Record<GameType, Tone> = {
 };
 
 /** How many students the game is given to. */
-const givenCount = ({ allowed_users_info: info }: Game) =>
-  Array.isArray(info) ? info.length : 0;
+const givenCount = (game: Game) => getGivenUsers(game)?.length ?? 0;
+
+/** How many of them have finished it; null — unknown. */
+const doneCount = (game: Game) => countDone(getGivenUsers(game) ?? []);
 
 export default function GamesPage() {
   const { t } = useTranslation();
@@ -221,11 +224,16 @@ export default function GamesPage() {
                             tone={givenCount(game) > 0 ? "soft" : "outline"}
                             onPress={() => handleAssign(game)}
                           >
-                            {givenCount(game) > 0
-                              ? t("games.homework.given", {
-                                  count: givenCount(game),
-                                })
-                              : t("games.homework.assign")}
+                            {givenCount(game) === 0
+                              ? t("games.homework.assign")
+                              : doneCount(game) === null
+                                ? t("games.homework.given", {
+                                    count: givenCount(game),
+                                  })
+                                : t("games.homework.doneOf", {
+                                    done: doneCount(game),
+                                    total: givenCount(game),
+                                  })}
                           </Btn>
                         )}
                         {canChange(game) && (
@@ -323,8 +331,15 @@ export default function GamesPage() {
                     ...(givenCount(game) > 0
                       ? [
                           {
-                            label: t("games.homework.givenLabel"),
-                            value: givenCount(game),
+                            label: t(
+                              doneCount(game) === null
+                                ? "games.homework.givenLabel"
+                                : "games.homework.doneLabel",
+                            ),
+                            value:
+                              doneCount(game) === null
+                                ? givenCount(game)
+                                : `${doneCount(game)} / ${givenCount(game)}`,
                           },
                         ]
                       : []),

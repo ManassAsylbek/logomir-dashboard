@@ -5,9 +5,10 @@ import { requester } from "../axios";
 import { GamesListResponse } from "./types";
 
 export const getGames = (
-  page?: number
+  page?: number,
 ): Promise<AxiosResponse<GamesListResponse>> => {
   return requester.get<GamesListResponse>(`/web-admin/games/`, {
-    params: { page },
+    // Without it a game jumps to the end of the list after every change.
+    params: { page, ordering: "name" },
   });
 };

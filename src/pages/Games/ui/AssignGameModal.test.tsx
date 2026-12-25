@@ -7,14 +7,20 @@ vi.mock("@/shared/api/axios", () => ({
   requester: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
 }));
 vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => {} },
   useTranslation: () => ({
-    t: (key: string, params?: { names?: string }) =>
-      params?.names ? `${key}: ${params.names}` : key,
+    t: (key: string, params?: Record<string, unknown>) =>
+      params?.names
+        ? `${key}: ${params.names}`
+        : params?.total !== undefined
+          ? `${key} ${params.correct ?? params.answered} из ${params.total}`
+          : key,
   }),
 }));
 
 import { AssignGameModal } from "./AssignGameModal";
 import { CreateGameModal } from "./CreateGameModal";
+import { EditGameModal } from "./EditGameModal";
 
 import { requester } from "@/shared/api/axios";
 import { Game } from "@/shared/api/games/types";
@@ -106,6 +112,77 @@ describe("AssignGameModal", () => {
     await screen.findByText("games.homework.unknownGiven");
     expect(button("games.homework.assign").disabled).toBe(true);
     expect(screen.queryByRole("checkbox")).toBeNull();
+  });
+});
+
+describe("homework progress", () => {
+  it("shows how each student is doing", async () => {
+    get.mockImplementation(async (url: string) => ({
+      data: url.startsWith("/web-admin/games/")
+        ? {
+            ...game,
+            questions: [{}, {}, {}, {}, {}],
+            allowed_users_info: [
+              { ...aida, status: "completed", answered: 5, correct: 3 },
+              { ...timur, status: "in_progress", answered: 2, correct: 1 },
+            ],
+          }
+        : { count: 0, next: null, previous: null, results: [] },
+    }));
+    open();
+
+    const list = await screen.findByRole("list", {
+      name: "games.homework.givenLabel",
+    });
+    const rows = [...list.querySelectorAll("li")].map((li) => li.textContent);
+
+    expect(rows).toEqual([
+      "Аидаgames.homework.result 3 из 5games.homework.done",
+      "Тимурgames.homework.answered 2 из 5games.homework.started",
+    ]);
+  });
+});
+
+describe("EditGameModal", () => {
+  it("saves a question with three answers", async () => {
+    const answers = [1, 2, 3].map((n) => ({
+      id: `a${n}`,
+      name: `Ответ ${n}`,
+      is_correct: n === 1,
+    }));
+
+    wrap(
+      <EditGameModal
+        isOpen
+        game={
+          {
+            ...game,
+            game_type: "Quiz",
+            theme: "Звуки",
+            questions: [{ id: "q1", name: "Где рыба?", answers }],
+          } as unknown as Game
+        }
+        onClose={vi.fn()}
+      />,
+    );
+    await screen.findByDisplayValue("Ответ 3");
+    expect(screen.queryByPlaceholderText("4 вариант")).toBeNull();
+    fireEvent.click(screen.getAllByRole("radio").slice(-3)[1]);
+    fireEvent.click(button("common.save"));
+
+    await waitFor(() => expect(patch).toHaveBeenCalled());
+    const sent = JSON.parse(
+      (patch.mock.calls[0][1] as FormData).get("data") as string,
+    );
+
+    expect(sent.questions).toEqual([
+      {
+        id: "q1",
+        name: "Где рыба?",
+        answers: answers.map((a, i) => ({ ...a, is_correct: i === 1 })),
+      },
+    ]);
+    expect(sent).not.toHaveProperty("allowed_users");
   });
 });
 
