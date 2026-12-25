@@ -22,6 +22,8 @@ export interface StaffMember {
   is_superuser: boolean;
   has_password: boolean;
   specialist: StaffSpecialist | null;
+  /** Gets support questions from clients; absent on the old backend. */
+  support_agent?: boolean;
   created_at: string | null;
 }
 
@@ -49,6 +51,7 @@ export interface CreateStaffRequest {
   full_name: string;
   password: string;
   roles: StaffDbRole;
+  support_agent?: boolean;
 }
 
 export interface UpdateStaffRequest {
@@ -57,4 +60,5 @@ export interface UpdateStaffRequest {
   roles?: StaffDbRole;
   /** false = blocked: login refused, issued tokens stop working. */
   is_active?: boolean;
+  support_agent?: boolean;
 }

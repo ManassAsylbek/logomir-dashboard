@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 
 import { NewsImageField } from "./NewsImageField";
 
+import { parseNewsError } from "@/shared/services/news/newsError";
 import { useCreateNews } from "@/shared/services/news/useCreateNews";
 import { AppModal, Btn } from "@/shared/ui/kit";
 
@@ -30,6 +31,7 @@ export default function CreateNewsModal({
     control,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<FormData>({
     defaultValues: {
@@ -56,6 +58,14 @@ export default function CreateNewsModal({
           reset();
           setImagePreview(null);
           onClose();
+        },
+        onError: (error) => {
+          const { fields } = parseNewsError(error, "");
+
+          if (fields.name) setError("name", { message: fields.name });
+          if (fields.decription) {
+            setError("decription", { message: fields.decription });
+          }
         },
       },
     );

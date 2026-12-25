@@ -13,6 +13,7 @@ import {
   Trophy,
   PhoneCall,
   UserCog,
+  MessageCircle,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -29,6 +30,7 @@ import {
   getRoutePresentations,
   getRouteGames,
   getRouteStaff,
+  getRouteSupport,
 } from "@/shared/const/router";
 import { useAccess } from "@/shared/services/user/useAccess";
 
@@ -38,9 +40,11 @@ export interface SidebarLink {
   icon: ReactNode;
   href: string;
   /** Key of a live counter shown as a badge (see Sidebar). */
-  badge?: "newConsultations";
+  badge?: "newConsultations" | "supportUnread";
   /** Admin / manager only: money and staff (the server checks it too). */
   seesAllOnly?: boolean;
+  /** Staff who may answer clients (`can_answer_support`). */
+  supportOnly?: boolean;
 }
 
 export interface SidebarSection {
@@ -57,7 +61,7 @@ const ICON = { size: 18, strokeWidth: 1.75 } as const;
  */
 export const useSidebarSections = (): SidebarSection[] => {
   const { t } = useTranslation();
-  const { seesAll } = useAccess();
+  const { seesAll, canAnswerSupport } = useAccess();
 
   const sections: SidebarSection[] = [
     {
@@ -76,6 +80,14 @@ export const useSidebarSections = (): SidebarSection[] => {
           icon: <PhoneCall {...ICON} />,
           href: getRouteConsultations(),
           badge: "newConsultations",
+        },
+        {
+          id: "support",
+          label: t("nav.support"),
+          icon: <MessageCircle {...ICON} />,
+          href: getRouteSupport(),
+          badge: "supportUnread",
+          supportOnly: true,
         },
         {
           id: "clientBooking",
@@ -159,7 +171,11 @@ export const useSidebarSections = (): SidebarSection[] => {
   return sections
     .map((section) => ({
       ...section,
-      links: section.links.filter((link) => !link.seesAllOnly || seesAll),
+      links: section.links.filter(
+        (link) =>
+          (!link.seesAllOnly || seesAll) &&
+          (!link.supportOnly || canAnswerSupport),
+      ),
     }))
     .filter((section) => section.links.length > 0);
 };

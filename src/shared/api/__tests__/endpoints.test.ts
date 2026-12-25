@@ -27,6 +27,15 @@ import { deleteLesson } from "@/shared/api/lessons/deleteLesson";
 import { getTimeSlots } from "@/shared/api/timeSlots/getTimeSlots";
 import { getDashboardAnalytics } from "@/shared/api/analytics/getDashboardAnalytics";
 import { getPaymentsAnalytics } from "@/shared/api/analytics/getPaymentsAnalytics";
+import { createNews } from "@/shared/api/news/createNews";
+import { updateNews } from "@/shared/api/news/updateNews";
+import {
+  getSupportChats,
+  getSupportMessages,
+  getSupportUnread,
+  markSupportChatRead,
+  sendSupportMessage,
+} from "@/shared/api/support";
 import { startGoogleOauth } from "@/shared/api/google/startOauth";
 
 const get = vi.mocked(requester.get);
@@ -134,6 +143,14 @@ describe("lessons API", () => {
     });
   });
 
+  it("sends force only when it is asked for", async () => {
+    await rescheduleLesson(5, { time_slot: 15, force: true });
+    expect(post).toHaveBeenCalledWith("/activity/lessons/5/reschedule/", {
+      time_slot: 15,
+      force: true,
+    });
+  });
+
   it("DELETEs a lesson by id", async () => {
     await deleteLesson(5);
     expect(del).toHaveBeenCalledWith("/activity/lessons/5/");
@@ -151,7 +168,10 @@ describe("time slots API", () => {
 
 describe("analytics API", () => {
   it("GETs dashboard analytics with date range", async () => {
-    await getDashboardAnalytics({ date_from: "2026-05-01", date_to: "2026-05-31" });
+    await getDashboardAnalytics({
+      date_from: "2026-05-01",
+      date_to: "2026-05-31",
+    });
     expect(get).toHaveBeenCalledWith("/web-admin/analytics/", {
       params: { date_from: "2026-05-01", date_to: "2026-05-31" },
     });
@@ -178,5 +198,45 @@ describe("Google Calendar link", () => {
     expect(get).toHaveBeenCalledWith("/activity/google/oauth2/start/", {
       params: undefined,
     });
+  });
+});
+
+describe("news API", () => {
+  it("sends FormData without a manual Content-Type", async () => {
+    await createNews({ name: "Заголовок", decription: "Текст" });
+    await updateNews(3, { name: "Заголовок" });
+
+    // Two arguments: no config, so no header without the boundary.
+    expect(post.mock.calls[0]).toEqual(["/mobile/news/", expect.any(FormData)]);
+    expect(patch.mock.calls[0]).toEqual([
+      "/mobile/news/3/",
+      expect.any(FormData),
+    ]);
+    const body = post.mock.calls[0][1] as FormData;
+
+    expect(body.get("name")).toBe("Заголовок");
+    expect(body.get("description")).toBe("Текст");
+  });
+});
+
+describe("support API", () => {
+  it("uses the documented URLs and params", async () => {
+    await getSupportChats({ page: 2, search: "Аня" });
+    await getSupportUnread();
+    await getSupportMessages(7, { after: 40 });
+    await sendSupportMessage(7, "Здравствуйте");
+    await markSupportChatRead(7);
+
+    expect(get).toHaveBeenCalledWith("/support/chats/", {
+      params: { page: 2, search: "Аня" },
+    });
+    expect(get).toHaveBeenCalledWith("/support/chats/unread/");
+    expect(get).toHaveBeenCalledWith("/support/chats/7/messages/", {
+      params: { after: 40 },
+    });
+    expect(post).toHaveBeenCalledWith("/support/chats/7/messages/", {
+      text: "Здравствуйте",
+    });
+    expect(post).toHaveBeenCalledWith("/support/chats/7/read/");
   });
 });

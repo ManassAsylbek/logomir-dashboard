@@ -1,10 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
+import { KEYS_LESSONS, KEYS_TIME_SLOTS } from "../keys";
+
 import { rescheduleLesson } from "@/shared/api/lessons/rescheduleLesson";
 import { Lesson, RescheduleLessonRequest } from "@/shared/api/lessons/types";
-
-import { KEYS_LESSONS, KEYS_TIME_SLOTS } from "../keys";
+import { isRescheduleTooLate } from "@/shared/lib/reschedule";
 
 interface Variables extends RescheduleLessonRequest {
   id: number;
@@ -31,6 +32,11 @@ export const useRescheduleLesson = () => {
         data?.detail ??
         data?.non_field_errors?.[0] ??
         "Не удалось перенести урок";
+
+      // The list was loaded before the deadline: refresh can_reschedule.
+      if (isRescheduleTooLate(error)) {
+        queryClient.invalidateQueries({ queryKey: [KEYS_LESSONS.lessons] });
+      }
 
       toast.error(typeof msg === "string" ? msg : "Не удалось перенести урок");
     },

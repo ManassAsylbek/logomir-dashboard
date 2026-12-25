@@ -15,6 +15,8 @@ export interface Access {
   /** The profile id is still being looked up (old backend only). */
   specialistLoading: boolean;
   meId: number | null;
+  /** May open "Поддержка"; the old backend sends nothing = no section. */
+  canAnswerSupport: boolean;
 }
 
 /**
@@ -43,5 +45,6 @@ export const useAccess = (): Access => {
       : (fallback.data?.results?.[0]?.id ?? null),
     specialistLoading: !hasField && !seesAll && fallback.isLoading,
     meId: me?.id ?? null,
+    canAnswerSupport: me?.can_answer_support === true,
   };
 };

@@ -98,3 +98,9 @@ export const KEYS_USER_ACHIEVEMENTS = {
 export const KEYS_CONSULTATIONS = {
   list: getKey("CONSULTATIONS", "QUERY"),
 };
+
+export const KEYS_SUPPORT = {
+  unread: getKey("SUPPORT_UNREAD", "QUERY"),
+  chats: getKey("SUPPORT_CHATS", "QUERY"),
+  thread: getKey("SUPPORT_THREAD", "QUERY"),
+};

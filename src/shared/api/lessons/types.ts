@@ -28,6 +28,12 @@ export interface Lesson {
   meet_link?: string | null;
   start_time: string | null;
   end_time: string | null;
+  /**
+   * Rescheduling is still allowed (2 hours before the start at the latest).
+   * Absent on the old backend, which is not a refusal.
+   */
+  can_reschedule?: boolean;
+  reschedule_deadline?: string | null;
   created_at: string | null;
   updated_at: string | null;
 }
@@ -44,6 +50,8 @@ export interface CreateLessonRequest {
 
 export interface RescheduleLessonRequest {
   time_slot: number;
+  /** Past the deadline; works for admin / manager only. */
+  force?: true;
 }
 
 export interface ChangeLessonTypeRequest {

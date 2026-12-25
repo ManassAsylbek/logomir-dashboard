@@ -5,17 +5,30 @@ import { Checkbox } from "@heroui/checkbox";
 import { Select, SelectItem } from "@heroui/select";
 import { Spinner } from "@heroui/spinner";
 import { cn } from "@heroui/theme";
-import { AlertTriangle, Settings2 } from "lucide-react";
+import { AlertTriangle, Clock, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { formatTimeRange, formatWeekdayDate } from "@/shared/lib/date";
+import {
+  formatDayTime,
+  formatTime,
+  formatTimeRange,
+  formatWeekdayDate,
+  isSameDay,
+} from "@/shared/lib/date";
+import {
+  isRescheduleClosed,
+  isRescheduleTooLate,
+} from "@/shared/lib/reschedule";
+import { isAdminUser } from "@/shared/lib/session";
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { useChangeLessonBranch } from "@/shared/services/lessons/useChangeLessonBranch";
 import { useChangeLessonType } from "@/shared/services/lessons/useChangeLessonType";
 import { useDeleteLesson } from "@/shared/services/lessons/useDeleteLesson";
 import { useRescheduleLesson } from "@/shared/services/lessons/useRescheduleLesson";
 import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
+import useUser from "@/shared/services/user/useUser";
+import { ConfirmModal } from "@/shared/ui/ConfirmModal";
 import { AppModal, Btn, Segmented } from "@/shared/ui/kit";
 
 type TabKey = "reschedule" | "type" | "branch" | "delete";
@@ -91,6 +104,10 @@ function SlotChip({
   );
 }
 
+/** "14:00" for today, "24 дек., 14:00" for another day. */
+const formatDeadline = (iso: string) =>
+  isSameDay(new Date(iso), new Date()) ? formatTime(iso) : formatDayTime(iso);
+
 /** Calm text block for "nothing to choose" states. */
 const Hint = ({ children }: { children: ReactNode }) => (
   <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-gray-500">
@@ -113,6 +130,13 @@ export default function ManageLessonModal({
   const [typeBranch, setTypeBranch] = useState<number | null>(null);
   const [newBranch, setNewBranch] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmForce, setConfirmForce] = useState(false);
+  // The server refused with reschedule_too_late: the lesson prop is stale.
+  const [refusedLate, setRefusedLate] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  const { data: me } = useUser();
+  const canForce = isAdminUser(me);
 
   useEffect(() => {
     if (lesson) {
@@ -122,8 +146,19 @@ export default function ManageLessonModal({
       setNewBranch(lesson.branch ?? null);
       setSelectedSlot(null);
       setConfirmDelete(false);
+      setConfirmForce(false);
+      setRefusedLate(false);
     }
   }, [lesson]);
+
+  // The deadline may pass while the modal is open.
+  useEffect(() => {
+    if (!isOpen) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 15_000);
+
+    return () => window.clearInterval(id);
+  }, [isOpen]);
 
   const { data: slotsData, isLoading: slotsLoading } = useTimeSlots(
     {
@@ -146,11 +181,25 @@ export default function ManageLessonModal({
 
   if (!lesson) return null;
 
-  const handleReschedule = () => {
+  const isClosed = refusedLate || isRescheduleClosed(lesson, now);
+  // Nothing to choose when the choice can't be applied.
+  const showSlots = !isClosed || canForce;
+
+  const handleReschedule = (force = false) => {
     if (!selectedSlot) return;
     reschedule.mutate(
-      { id: lesson.id, time_slot: selectedSlot },
-      { onSuccess: onClose },
+      {
+        id: lesson.id,
+        time_slot: selectedSlot,
+        ...(force ? { force: true as const } : {}),
+      },
+      {
+        onSuccess: onClose,
+        onError: (error) => {
+          setConfirmForce(false);
+          if (isRescheduleTooLate(error)) setRefusedLate(true);
+        },
+      },
     );
   };
 
@@ -218,12 +267,16 @@ export default function ManageLessonModal({
       case "reschedule":
         return (
           <Btn
-            isDisabled={!selectedSlot}
+            isDisabled={!selectedSlot || (isClosed && !canForce)}
             isLoading={reschedule.isPending}
             tone="dark"
-            onPress={handleReschedule}
+            onPress={() =>
+              isClosed ? setConfirmForce(true) : handleReschedule()
+            }
           >
-            {t("lessons.manage.applyReschedule")}
+            {isClosed && canForce
+              ? t("lessons.manage.forceReschedule")
+              : t("lessons.manage.applyReschedule")}
           </Btn>
         );
       case "type":
@@ -270,123 +323,161 @@ export default function ManageLessonModal({
         : lesson.lesson_type;
 
   return (
-    <AppModal
-      footer={
-        <>
-          <Btn tone="ghost" onPress={onClose}>
-            {t("lessons.createModal.cancel")}
-          </Btn>
-          {mainAction}
-        </>
-      }
-      icon={<Settings2 size={20} />}
-      iconTone="gray"
-      isOpen={isOpen}
-      size="2xl"
-      subtitle={
-        <>
-          {formatSlot(lesson.start_time, lesson.end_time)}
-          {lesson.branch_name ? ` · ${lesson.branch_name}` : ""}
-          {typeLabel ? ` · ${typeLabel}` : ""}
-        </>
-      }
-      title={lesson.name ?? `${t("lessons.lesson")} #${lesson.id}`}
-      onClose={onClose}
-    >
-      <div className="flex flex-col gap-5">
-        <Segmented<TabKey>
-          className="self-start"
-          options={tabs}
-          size="sm"
-          value={activeTab}
-          onChange={setActiveTab}
-        />
+    <>
+      <AppModal
+        footer={
+          <>
+            <Btn tone="ghost" onPress={onClose}>
+              {t("lessons.createModal.cancel")}
+            </Btn>
+            {mainAction}
+          </>
+        }
+        icon={<Settings2 size={20} />}
+        iconTone="gray"
+        isOpen={isOpen}
+        size="2xl"
+        subtitle={
+          <>
+            {formatSlot(lesson.start_time, lesson.end_time)}
+            {lesson.branch_name ? ` · ${lesson.branch_name}` : ""}
+            {typeLabel ? ` · ${typeLabel}` : ""}
+          </>
+        }
+        title={lesson.name ?? `${t("lessons.lesson")} #${lesson.id}`}
+        onClose={onClose}
+      >
+        <div className="flex flex-col gap-5">
+          <Segmented<TabKey>
+            className="self-start"
+            options={tabs}
+            size="sm"
+            value={activeTab}
+            onChange={setActiveTab}
+          />
 
-        {activeTab === "reschedule" && (
-          <div className="flex flex-col gap-3">
-            {!specialistId && <Hint>{t("lessons.manage.noSpecialist")}</Hint>}
-            {specialistId && slotsLoading && (
-              <div className="flex justify-center py-6">
-                <Spinner />
-              </div>
-            )}
-            {specialistId && !slotsLoading && slots.length === 0 && (
-              <Hint>{t("lessons.manage.noSlots")}</Hint>
-            )}
-            {specialistId && !slotsLoading && slots.length > 0 && (
-              <div className="grid max-h-[320px] grid-cols-2 gap-2 overflow-auto p-0.5 sm:grid-cols-3">
-                {slots.map((slot) => (
-                  <SlotChip
-                    key={slot.id}
-                    active={selectedSlot === slot.id}
-                    end={slot.end_time}
-                    start={slot.start_time}
-                    onPress={() => setSelectedSlot(slot.id)}
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === "type" && (
-          <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-2 md:grid-cols-2">
-            <Select
-              {...FIELD}
-              disallowEmptySelection
-              label={t("lessons.createModal.lessonType")}
-              placeholder={t("lessons.createModal.lessonType")}
-              selectedKeys={[newType]}
-              onChange={(e) => setNewType(e.target.value as LessonType)}
-            >
-              <SelectItem key="online">
-                {t("lessons.createModal.online")}
-              </SelectItem>
-              <SelectItem key="offline">
-                {t("lessons.createModal.offline")}
-              </SelectItem>
-            </Select>
-
-            {isOffline && branchSelect(typeBranch, setTypeBranch)}
-          </div>
-        )}
-
-        {activeTab === "branch" && (
-          <div className="flex flex-col gap-3">
-            {lesson.lesson_type !== "offline" ? (
-              <Hint>{t("lessons.manage.onlyOffline")}</Hint>
-            ) : (
-              <div className="pt-2 md:max-w-sm">
-                {branchSelect(newBranch, setNewBranch)}
-              </div>
-            )}
-          </div>
-        )}
-
-        {activeTab === "delete" && (
-          <div className="flex flex-col gap-4 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
-            <div className="flex gap-3">
-              <AlertTriangle
-                className="mt-0.5 shrink-0 text-rose-500"
-                size={18}
-              />
-              <p className="text-sm text-gray-700">
-                {t("lessons.manage.deleteWarning")}
-              </p>
+          {activeTab === "reschedule" && (
+            <div className="flex flex-col gap-3">
+              {isClosed ? (
+                <div className="flex gap-3 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                  <AlertTriangle className="mt-0.5 shrink-0" size={16} />
+                  <p>
+                    {t("lessons.manage.rescheduleClosed")}
+                    {canForce && ` ${t("lessons.manage.forceHint")}`}
+                  </p>
+                </div>
+              ) : (
+                lesson.reschedule_deadline && (
+                  <p className="flex items-center gap-2 text-sm text-gray-500">
+                    <Clock className="shrink-0" size={16} />
+                    {t("lessons.manage.rescheduleUntil", {
+                      time: formatDeadline(lesson.reschedule_deadline),
+                    })}
+                  </p>
+                )
+              )}
+              {showSlots && !specialistId && (
+                <Hint>{t("lessons.manage.noSpecialist")}</Hint>
+              )}
+              {showSlots && specialistId && slotsLoading && (
+                <div className="flex justify-center py-6">
+                  <Spinner />
+                </div>
+              )}
+              {showSlots &&
+                specialistId &&
+                !slotsLoading &&
+                slots.length === 0 && (
+                  <Hint>{t("lessons.manage.noSlots")}</Hint>
+                )}
+              {showSlots &&
+                specialistId &&
+                !slotsLoading &&
+                slots.length > 0 && (
+                  <div className="grid max-h-[320px] grid-cols-2 gap-2 overflow-auto p-0.5 sm:grid-cols-3">
+                    {slots.map((slot) => (
+                      <SlotChip
+                        key={slot.id}
+                        active={selectedSlot === slot.id}
+                        end={slot.end_time}
+                        start={slot.start_time}
+                        onPress={() => setSelectedSlot(slot.id)}
+                      />
+                    ))}
+                  </div>
+                )}
             </div>
-            <Checkbox
-              color="danger"
-              isSelected={confirmDelete}
-              size="sm"
-              onValueChange={setConfirmDelete}
-            >
-              <span className="text-sm">
-                {t("lessons.manage.deleteConfirm")}
-              </span>
-            </Checkbox>
-          </div>
-        )}
-      </div>
-    </AppModal>
+          )}
+
+          {activeTab === "type" && (
+            <div className="grid grid-cols-1 gap-x-4 gap-y-6 pt-2 md:grid-cols-2">
+              <Select
+                {...FIELD}
+                disallowEmptySelection
+                label={t("lessons.createModal.lessonType")}
+                placeholder={t("lessons.createModal.lessonType")}
+                selectedKeys={[newType]}
+                onChange={(e) => setNewType(e.target.value as LessonType)}
+              >
+                <SelectItem key="online">
+                  {t("lessons.createModal.online")}
+                </SelectItem>
+                <SelectItem key="offline">
+                  {t("lessons.createModal.offline")}
+                </SelectItem>
+              </Select>
+
+              {isOffline && branchSelect(typeBranch, setTypeBranch)}
+            </div>
+          )}
+
+          {activeTab === "branch" && (
+            <div className="flex flex-col gap-3">
+              {lesson.lesson_type !== "offline" ? (
+                <Hint>{t("lessons.manage.onlyOffline")}</Hint>
+              ) : (
+                <div className="pt-2 md:max-w-sm">
+                  {branchSelect(newBranch, setNewBranch)}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === "delete" && (
+            <div className="flex flex-col gap-4 rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
+              <div className="flex gap-3">
+                <AlertTriangle
+                  className="mt-0.5 shrink-0 text-rose-500"
+                  size={18}
+                />
+                <p className="text-sm text-gray-700">
+                  {t("lessons.manage.deleteWarning")}
+                </p>
+              </div>
+              <Checkbox
+                color="danger"
+                isSelected={confirmDelete}
+                size="sm"
+                onValueChange={setConfirmDelete}
+              >
+                <span className="text-sm">
+                  {t("lessons.manage.deleteConfirm")}
+                </span>
+              </Checkbox>
+            </div>
+          )}
+        </div>
+      </AppModal>
+      <ConfirmModal
+        confirmText={t("lessons.manage.forceReschedule")}
+        isLoading={reschedule.isPending}
+        isOpen={confirmForce}
+        message={t("lessons.manage.forceMessage")}
+        title={t("lessons.manage.forceTitle")}
+        type="warning"
+        onClose={() => setConfirmForce(false)}
+        onConfirm={() => handleReschedule(true)}
+      />
+    </>
   );
 }

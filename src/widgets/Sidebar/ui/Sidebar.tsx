@@ -16,7 +16,9 @@ import {
 import { logout, getStaffRoleLabelKey } from "@/shared/lib/session";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import useUser from "@/shared/services/user/useUser";
+import { useAccess } from "@/shared/services/user/useAccess";
 import { useConsultationStats } from "@/shared/services/consultations/useConsultationStats";
+import { useSupportUnread } from "@/shared/services/support/useSupport";
 
 interface SidebarProps {
   /** Mobile drawer: called after a link is clicked so the drawer closes. */
@@ -75,9 +77,14 @@ const Sidebar = ({ onNavigate, onClose }: SidebarProps) => {
   const sections = useSidebarSections();
   const { data: user } = useUser();
 
-  // Live counter for the "new consultation requests" badge.
+  // Live counters for the menu badges.
   const { data: consultationStats } = useConsultationStats();
-  const badges = { newConsultations: consultationStats?.new ?? 0 };
+  const { canAnswerSupport } = useAccess();
+  const { data: supportUnread } = useSupportUnread(canAnswerSupport);
+  const badges = {
+    newConsultations: consultationStats?.new ?? 0,
+    supportUnread: supportUnread?.messages ?? 0,
+  };
 
   const handleLogout = () => {
     logout(queryClient);

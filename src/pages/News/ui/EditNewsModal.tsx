@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { NewsImageField } from "./NewsImageField";
 
 import { News } from "@/shared/api/news/types";
+import { parseNewsError } from "@/shared/services/news/newsError";
 import { useUpdateNews } from "@/shared/services/news/useUpdateNews";
 import { AppModal, Btn } from "@/shared/ui/kit";
 
@@ -33,6 +34,7 @@ export default function EditNewsModal({
     control,
     handleSubmit,
     reset,
+    setError,
     setValue,
     formState: { errors },
   } = useForm<FormData>({
@@ -76,6 +78,14 @@ export default function EditNewsModal({
           reset();
           setImagePreview(null);
           onClose();
+        },
+        onError: (error) => {
+          const { fields } = parseNewsError(error, "");
+
+          if (fields.name) setError("name", { message: fields.name });
+          if (fields.decription) {
+            setError("decription", { message: fields.decription });
+          }
         },
       },
     );

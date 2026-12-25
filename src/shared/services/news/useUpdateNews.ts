@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-hot-toast";
 
 import { KEYS_NEWS } from "../keys";
+
+import { parseNewsError } from "./newsError";
+
 import { updateNews } from "@/shared/api/news/updateNews";
 import { UpdateNewsRequest } from "@/shared/api/news/types";
-import { toast } from "react-hot-toast";
 
 export const useUpdateNews = () => {
   const queryClient = useQueryClient();
@@ -27,11 +30,14 @@ export const useUpdateNews = () => {
       });
       toast.success("Новость успешно обновлена");
     },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.detail || "Ошибка при обновлении новости";
+    onError: (error) => {
+      // Field errors are shown by the form itself.
+      const { message } = parseNewsError(
+        error,
+        "Ошибка при обновлении новости",
+      );
 
-      toast.error(message);
+      if (message) toast.error(message);
     },
   });
 };

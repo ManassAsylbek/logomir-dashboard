@@ -19,9 +19,6 @@ export const createNews = (
     formData.append("image", data.image);
   }
 
-  return requester.post<News>(`/mobile/news/`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  // No manual Content-Type: the browser sets it itself with the boundary.
+  return requester.post<News>(`/mobile/news/`, formData);
 };

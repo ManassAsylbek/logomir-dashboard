@@ -15,6 +15,7 @@ import {
   getRoutePaymentRequests,
   getRouteTherapists,
   getRouteStaff,
+  getRouteSupport,
   getRouteNews,
   getRoutePresentations,
   getRouteGames,
@@ -23,7 +24,7 @@ import {
 import { AppRoutesProps } from "@/shared/types/router";
 import { DefaultLayout } from "@/shared/layouts";
 import { RouteErrorBoundary } from "@/app/providers/ErrorBoundary";
-import { SeesAllOnly } from "@/shared/ui/AccessGate";
+import { SeesAllOnly, SupportOnly } from "@/shared/ui/AccessGate";
 import { PageLoader } from "@/widgets/PageLoader";
 
 /** Оборачивает lazy-страницу в Suspense без DefaultLayout */
@@ -73,6 +74,7 @@ const TherapistsPage = lazy(
   () => import("@/pages/Therapists/ui/TherapistsPage"),
 );
 const StaffPage = lazy(() => import("@/pages/Staff/ui/StaffPage"));
+const SupportPage = lazy(() => import("@/pages/Support/ui/SupportPage"));
 const NewsPage = lazy(() => import("@/pages/News/ui/NewsPage"));
 const PresentationsPage = lazy(
   () => import("@/pages/Presentations/ui/PresentationsPage"),
@@ -140,6 +142,14 @@ export const routeConfig: Record<AppRoutes, AppRoutesProps> = {
   [AppRoutes.STAFF]: {
     path: getRouteStaff(),
     element: withLayout(<StaffPage />),
+  },
+  [AppRoutes.SUPPORT]: {
+    path: getRouteSupport(),
+    element: withLayout(
+      <SupportOnly>
+        <SupportPage />
+      </SupportOnly>,
+    ),
   },
   [AppRoutes.NEWS]: {
     path: getRouteNews(),

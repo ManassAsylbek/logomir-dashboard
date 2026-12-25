@@ -1,5 +1,6 @@
 import type { StaffDbRole, StaffMember } from "@/shared/api/staff";
 
+import { Checkbox } from "@heroui/checkbox";
 import { Input } from "@heroui/input";
 import { Switch } from "@heroui/switch";
 import { cn } from "@heroui/theme";
@@ -23,6 +24,8 @@ interface StaffFormModalProps {
   member?: StaffMember | null;
   /** Current user's id: own role and access can't be changed (server 403). */
   meId?: number;
+  /** The backend knows `support_agent`; on an old one it would be ignored. */
+  hasSupport?: boolean;
 }
 
 const EMPTY = {
@@ -31,6 +34,7 @@ const EMPTY = {
   password: "",
   roles: "employee" as StaffDbRole,
   is_active: true,
+  support_agent: false,
 };
 
 export default function StaffFormModal({
@@ -38,10 +42,12 @@ export default function StaffFormModal({
   onClose,
   member,
   meId,
+  hasSupport = false,
 }: StaffFormModalProps) {
   const { t } = useTranslation();
   const isEdit = Boolean(member);
   const isSelf = Boolean(member && member.id === meId);
+  const showSupport = hasSupport || member?.support_agent !== undefined;
   const [form, setForm] = useState(EMPTY);
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<StaffField, string>>>({});
@@ -64,6 +70,7 @@ export default function StaffFormModal({
               ? (member.roles as StaffDbRole)
               : "employee",
             is_active: member.is_active,
+            support_agent: Boolean(member.support_agent),
           }
         : EMPTY,
     );
@@ -106,6 +113,7 @@ export default function StaffFormModal({
           username: form.username.trim(),
           password: form.password,
           roles: form.roles,
+          ...(showSupport ? { support_agent: form.support_agent } : {}),
         },
         {
           onSuccess: () => {
@@ -130,6 +138,8 @@ export default function StaffFormModal({
     if (!isSelf && form.roles !== member.roles) data.roles = form.roles;
     if (!isSelf && form.is_active !== member.is_active)
       data.is_active = form.is_active;
+    if (showSupport && form.support_agent !== Boolean(member.support_agent))
+      data.support_agent = form.support_agent;
 
     if (!Object.keys(data).length) {
       onClose();
@@ -267,6 +277,26 @@ export default function StaffFormModal({
             <p className="mt-1.5 text-xs text-danger">{errors.roles}</p>
           )}
         </fieldset>
+
+        {showSupport && (
+          <div className="rounded-2xl bg-gray-50 p-4">
+            <Checkbox
+              color="primary"
+              isSelected={form.support_agent}
+              size="sm"
+              onValueChange={(v) => set("support_agent", v)}
+            >
+              <span className="text-sm font-medium text-ink">
+                {t("staff.form.support")}
+              </span>
+            </Checkbox>
+            <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
+              {form.roles === "employee"
+                ? t("staff.form.supportHint")
+                : t("staff.form.supportHintAdmin")}
+            </p>
+          </div>
+        )}
 
         {isEdit && (
           <div className="rounded-2xl bg-gray-50 p-4">

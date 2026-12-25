@@ -18,9 +18,6 @@ export const updateNews = (
   if (data.link) formData.append("link", data.link);
   if (data.image) formData.append("image", data.image);
 
-  return requester.patch<News>(`/mobile/news/${id}/`, formData, {
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
-  });
+  // No manual Content-Type: the browser sets it itself with the boundary.
+  return requester.patch<News>(`/mobile/news/${id}/`, formData);
 };

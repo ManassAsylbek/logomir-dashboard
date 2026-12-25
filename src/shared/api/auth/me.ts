@@ -37,6 +37,11 @@ export interface UserProfile {
   scope?: "all" | "own" | null;
   /** New backend: the user's speech therapist profile id (lessons, slots). */
   specialist_id?: number | null;
+  /**
+   * May answer clients in the "Поддержка" section: admin, manager and staff
+   * with `support_agent`. Absent on the old backend = no section.
+   */
+  can_answer_support?: boolean;
 }
 
 export const getMe = (): Promise<AxiosResponse<UserProfile>> => {

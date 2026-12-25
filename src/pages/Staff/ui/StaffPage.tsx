@@ -460,6 +460,7 @@ export default function StaffPage() {
       </div>
 
       <StaffFormModal
+        hasSupport={me?.can_answer_support !== undefined}
         isOpen={formOpen}
         meId={me?.id}
         member={editMember}
