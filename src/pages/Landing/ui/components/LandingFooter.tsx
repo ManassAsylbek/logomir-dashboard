@@ -31,7 +31,7 @@ export function LandingFooter() {
                 className="h-15 w-auto"
                 decoding="async"
                 loading="lazy"
-                src="/logo.png"
+                src="/logo-dolphin.png"
               />
             </div>
             <p className="mb-5 text-base leading-relaxed text-white">

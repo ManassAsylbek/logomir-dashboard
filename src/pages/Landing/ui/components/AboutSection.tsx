@@ -195,7 +195,7 @@ export function AboutSection() {
               className="h-12 w-12 object-contain md:h-16 md:w-16"
               decoding="async"
               loading="lazy"
-              src="/logo.png"
+              src="/logo-dolphin.png"
             />
           </div>
           <p className="mx-auto max-w-3xl whitespace-pre-line text-lg leading-relaxed text-gray-600 text-pretty md:text-2xl">

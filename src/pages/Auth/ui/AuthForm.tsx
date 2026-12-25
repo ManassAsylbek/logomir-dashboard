@@ -33,7 +33,7 @@ const BrandLogo = ({ className = "" }: { className?: string }) => (
       alt="Логомир"
       className="h-10 w-10 object-contain"
       height={40}
-      src="/logo.png"
+      src="/logo-dolphin.png"
       width={40}
     />
   </span>

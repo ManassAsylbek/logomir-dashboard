@@ -162,7 +162,7 @@ export function FormatsSection({
             className="h-16 w-auto md:h-20"
             decoding="async"
             loading="lazy"
-            src="/logo.png"
+            src="/logo-dolphin.png"
           />
         </div>
         <h2 className={cn(TITLE, "mx-auto max-w-3xl")}>

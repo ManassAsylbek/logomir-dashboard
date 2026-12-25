@@ -79,7 +79,7 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
             alt="Логомир"
             className="object-contain"
             height={32}
-            src="/logo.png"
+            src="/logo-dolphin.png"
             width={32}
           />
           <span className="font-semibold text-gray-900">Логомир</span>

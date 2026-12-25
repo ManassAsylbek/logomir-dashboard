@@ -281,7 +281,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
             className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]"
             href="/"
           >
-            <img alt="Logomir" className="h-14 w-auto" src="/logo.png" />
+            <img alt="Logomir" className="h-14 w-auto" src="/logo-dolphin.png" />
           </a>
         </NavbarBrand>
 

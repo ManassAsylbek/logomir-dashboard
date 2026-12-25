@@ -358,7 +358,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
   const renderLogin = () => (
     <>
       <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#CFF2E8] ring-1 ring-black/5">
-        <img alt="" aria-hidden="true" className="h-12 w-12" src="/logo.png" />
+        <img alt="" aria-hidden="true" className="h-12 w-12" src="/logo-dolphin.png" />
       </div>
       <ModalHeader
         id={`${uid}-title`}

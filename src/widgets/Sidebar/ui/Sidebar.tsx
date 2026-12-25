@@ -107,7 +107,7 @@ const Sidebar = ({ onNavigate, onClose }: SidebarProps) => {
               alt="Логомир"
               className="object-contain"
               height={30}
-              src="/logo.png"
+              src="/logo-dolphin.png"
               width={30}
             />
           </span>

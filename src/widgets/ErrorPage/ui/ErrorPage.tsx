@@ -112,7 +112,7 @@ export const ErrorPage = ({
               alt=""
               className="h-11 w-11 object-contain"
               height={44}
-              src="/logo.png"
+              src="/logo-dolphin.png"
               width={44}
             />
           </a>

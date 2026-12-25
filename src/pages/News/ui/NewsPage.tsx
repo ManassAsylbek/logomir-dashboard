@@ -61,7 +61,7 @@ const NewsCard = ({
               alt=""
               className="h-14 w-auto object-contain opacity-40"
               loading="lazy"
-              src="/logo.png"
+              src="/logo-dolphin.png"
             />
           </div>
         )}
