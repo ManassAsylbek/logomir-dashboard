@@ -5,7 +5,8 @@ import { cn } from "@heroui/theme";
 
 /*
  * Cards of the landing drawn as things from the sea: a scallop shell with a
- * pearl and a submarine with a porthole. Both stretch with their text.
+ * pearl, a submarine with a porthole and a scroll with a golden key. All of
+ * them stretch with their text.
  */
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
@@ -281,6 +282,150 @@ export function SubmarineCard({
           />
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ─── Scroll with a golden key ─────────────────────────────────────────── */
+
+const SPARK = "M0-10Q1.5-1.5 10 0Q1.5 1.5 0 10Q-1.5 1.5-10 0Q-1.5-1.5 0-10Z";
+
+/** A golden key with a heart for its bow and a ribbon tied under it. */
+function HeartKey({ className }: { className?: string }) {
+  const id = useId();
+
+  return (
+    <svg
+      aria-hidden="true"
+      className={cn("overflow-visible", className)}
+      viewBox="0 0 120 170"
+    >
+      <defs>
+        <linearGradient id={`${id}gold`} x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0" stopColor="#fff0a8" />
+          <stop offset=".45" stopColor="#ffc93f" />
+          <stop offset="1" stopColor="#ee9a1c" />
+        </linearGradient>
+      </defs>
+      <g fill={`url(#${id}gold)`}>
+        <path d="M62 122H86Q91 122 91 127V131Q91 136 86 136H62ZM62 142H80Q85 142 85 147V151Q85 156 80 156H62Z" />
+        <rect height="88" rx="8" width="16" x="52" y="78" />
+        <path
+          clipRule="evenodd"
+          d="M60 86C30 66 8 50 8 29C8 13 20 4 33 4C45 4 54 10 60 20C66 10 75 4 87 4C100 4 112 13 112 29C112 50 90 66 60 86ZM60 63C75 52 92 43 92 30C92 24 88 21 83 21C74 21 66 28 60 40C54 28 46 21 37 21C32 21 28 24 28 30C28 43 45 52 60 63Z"
+          fillRule="evenodd"
+        />
+      </g>
+      <path
+        d="M17 32C16 20 24 12 34 12M57 104V150"
+        fill="none"
+        opacity=".85"
+        stroke="#fff"
+        strokeLinecap="round"
+        strokeWidth="4"
+      />
+      {/* Ribbon */}
+      <path
+        d="M58 96 40 124 47 123 51 130 64 98ZM62 96 78 118 72 119 70 126 56 98Z"
+        fill="#e2475b"
+      />
+      <path
+        d="M60 94C46 80 30 80 30 92C30 105 46 106 60 94ZM60 94C74 80 90 80 90 92C90 105 74 106 60 94Z"
+        fill="#ff6b7d"
+      />
+      <rect fill="#e2475b" height="14" rx="6" width="15" x="52.5" y="87" />
+    </svg>
+  );
+}
+
+/** One rolled end of the parchment. */
+function Roll({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute -inset-y-3 w-6 rounded-full bg-[linear-gradient(90deg,#d99f4e,#ffe9b9_38%,#f6cf86_66%,#c98a3a)] shadow-[0_18px_26px_-10px_rgba(2,24,70,0.7)] sm:w-8",
+        className,
+      )}
+    >
+      {["top-1", "bottom-1"].map((side) => (
+        <span
+          key={side}
+          className={cn(
+            "absolute inset-x-1 h-3 rounded-full bg-[#b9782c] shadow-[inset_0_0_0_3px_#eebf73] sm:h-4",
+            side,
+          )}
+        />
+      ))}
+    </span>
+  );
+}
+
+/** An unrolled parchment; the part of the text between "|" is underlined. */
+export function KeyScroll({ text }: { text: string }) {
+  return (
+    <div className="group relative px-3 sm:px-4">
+      <div className="relative flex flex-col items-center gap-3 bg-[linear-gradient(90deg,#f3d08c,#fff6dd_9%,#fffaec_50%,#fff3d3_91%,#eec67c)] px-7 pb-8 pt-6 text-center shadow-[0_28px_44px_-22px_rgba(2,24,70,0.85)] sm:flex-row sm:justify-center sm:gap-8 sm:px-12 sm:py-8 sm:text-left md:gap-12">
+        {/* A stitched line along both edges */}
+        {["top-2.5", "bottom-2.5"].map((side) => (
+          <span
+            key={side}
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-x-6 border-t-2 border-dashed border-[#e2b364]/70 sm:inset-x-9",
+              side,
+            )}
+          />
+        ))}
+        <span className="relative shrink-0">
+          <span
+            aria-hidden="true"
+            className="absolute -inset-3 rounded-full bg-[#ffd866]/45 blur-xl"
+          />
+          <span
+            className="ocean-sway relative block"
+            style={{ "--t": "5s", transformOrigin: "50% 0%" } as Vars}
+          >
+            <HeartKey className="ocean-jelly h-28 rotate-[16deg] drop-shadow-[0_8px_8px_rgba(150,90,10,0.35)] sm:h-36" />
+          </span>
+          <svg
+            aria-hidden="true"
+            className="absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] overflow-visible"
+            fill="#ffb21f"
+            viewBox="0 0 120 160"
+          >
+            {[
+              { x: 6, y: 34, s: 0.9, d: 0 },
+              { x: 116, y: 66, s: 1.1, d: -1.4 },
+              { x: 18, y: 128, s: 0.7, d: -2.6 },
+            ].map((p) => (
+              <g key={p.x} transform={`translate(${p.x} ${p.y}) scale(${p.s})`}>
+                <path
+                  className="ocean-glow"
+                  d={SPARK}
+                  style={{ "--delay": `${p.d}s` } as Vars}
+                />
+              </g>
+            ))}
+          </svg>
+        </span>
+        <p className="ocean-title relative text-balance text-xl leading-snug text-[#123a7a] sm:max-w-[20rem] sm:text-2xl md:max-w-[25rem] md:text-[28px]">
+          {text.split("|").map((part, i) =>
+            i % 2 ? (
+              <span
+                key={i}
+                className="whitespace-nowrap bg-[linear-gradient(#ffcf4a,#ffcf4a)] bg-[length:100%_0.32em] bg-[position:0_88%] bg-no-repeat"
+              >
+                {part}
+              </span>
+            ) : (
+              part
+            ),
+          )}
+        </p>
+      </div>
+      <Roll className="left-0" />
+      <Roll className="right-0" />
     </div>
   );
 }

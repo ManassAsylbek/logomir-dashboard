@@ -4,7 +4,7 @@ import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
 import { Reveal, SeaHeading, Squiggle } from "../ocean/Ocean";
-import { Porthole, SubmarineCard } from "../ocean/SeaCards";
+import { KeyScroll, Porthole, SubmarineCard } from "../ocean/SeaCards";
 
 import { AppSection } from "./AppSection";
 import { INNER, SECTION } from "./landingUi";
@@ -137,8 +137,8 @@ export function AboutSection() {
               </Reveal>
             ))}
           </ul>
-          <Reveal className="mx-auto mt-12 max-w-2xl rounded-3xl bg-white/10 px-6 py-4 text-center text-base font-semibold leading-relaxed text-white ring-1 ring-inset ring-white/25 backdrop-blur-sm md:mt-16 md:text-lg">
-            {t("landing.about.conditionsClosing")}
+          <Reveal className="mx-auto mt-14 max-w-3xl md:mt-20">
+            <KeyScroll text={t("landing.about.conditionsClosing")} />
           </Reveal>
         </div>
 
