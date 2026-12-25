@@ -109,7 +109,7 @@ export function HowItWorksSection({
                 className="h-9 w-9 object-contain md:h-10 md:w-10"
                 decoding="async"
                 loading="lazy"
-                src={"/how_is_work/bear-icon.png"}
+                src="/how_is_work/dolphin-icon.webp"
               />
             </button>
           </div>
@@ -119,7 +119,7 @@ export function HowItWorksSection({
               className="w-full max-w-lg object-contain"
               decoding="async"
               loading="lazy"
-              src="/how_is_work/consultation.webp"
+              src="/how_is_work/consultation-dolphin.webp"
             />
           </div>
         </div>
