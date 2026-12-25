@@ -1,6 +1,10 @@
 import type { Student } from "@/shared/api/students/types";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useQuery,
+} from "@tanstack/react-query";
 
 import { KEYS_STUDENTS } from "../keys";
 
@@ -20,6 +24,20 @@ export const useStudents = (page?: number, search?: string) => {
       return response.data;
     },
     staleTime: 1000 * 60 * 5,
+  });
+};
+
+/** Students to choose from, page after page; a therapist gets only their own. */
+export const useStudentOptions = (search: string) => {
+  return useInfiniteQuery({
+    queryKey: [KEYS_STUDENTS.students, "options", search],
+    queryFn: async ({ pageParam }) =>
+      (await getStudents(pageParam, search, { page_size: 30 })).data,
+    initialPageParam: 1,
+    getNextPageParam: (last, pages) =>
+      last.next ? pages.length + 1 : undefined,
+    placeholderData: keepPreviousData,
+    staleTime: 1000 * 60,
   });
 };
 

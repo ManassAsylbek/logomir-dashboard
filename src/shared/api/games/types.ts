@@ -35,6 +35,13 @@ export interface Question {
   sentence?: Sentence;
 }
 
+/** A student the game is given to. */
+export interface GameUser {
+  id: number;
+  full_name: string | null;
+  username: string;
+}
+
 export interface Game {
   id: string;
   name: string;
@@ -42,8 +49,8 @@ export interface Game {
   theme: string;
   creator: number;
   questions: Question[];
-  allowed_users: number[];
-  allowed_users_info: string;
+  /** The schema calls it a string, the API sends an array. */
+  allowed_users_info: GameUser[];
 }
 
 export interface CreateGameRequest {
@@ -54,11 +61,13 @@ export interface CreateGameRequest {
   allowed_users?: number[];
 }
 
+/** Only the sent fields change. */
 export interface UpdateGameRequest {
   name?: string;
   game_type?: GameType;
   theme?: string;
   questions?: Question[];
+  /** Replaces the whole list: whoever is not in it loses the game. */
   allowed_users?: number[];
 }
 
