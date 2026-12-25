@@ -5,6 +5,8 @@ import { useTranslation } from "react-i18next";
 
 import { FOCUS_RING } from "./landingUi";
 
+import { getDateLocale } from "@/shared/lib/date";
+
 /*
  * Day strip + time slots for the booking wizard. Replaces the browser's
  * <input type="datetime-local">, which looked different in every browser
@@ -92,8 +94,8 @@ export function BookingDateTimePicker({
   labelledBy,
   invalid,
 }: BookingDateTimePickerProps) {
-  const { t, i18n } = useTranslation();
-  const locale = i18n.language === "kg" ? "ky-KG" : "ru-RU";
+  const { t } = useTranslation();
+  const locale = getDateLocale();
   const now = useMemo(() => new Date(), []);
 
   // Days with at least one bookable slot.

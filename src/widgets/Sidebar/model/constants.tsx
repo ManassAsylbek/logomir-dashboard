@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   LayoutDashboard,
   Users,
+  CalendarClock,
   CalendarDays,
   Wallet,
   Stethoscope,
@@ -21,6 +22,7 @@ import {
   getRouteMain,
   getRouteStudents,
   getRouteScheduledLessons,
+  getRouteSchedule,
   getRouteClientBooking,
   getRouteAchievements,
   getRouteConsultations,
@@ -101,6 +103,12 @@ export const useSidebarSections = (): SidebarSection[] => {
           label: t("nav.scheduledLessons"),
           icon: <CalendarDays {...ICON} />,
           href: getRouteScheduledLessons(),
+        },
+        {
+          id: "schedule",
+          label: t("nav.schedule"),
+          icon: <CalendarClock {...ICON} />,
+          href: getRouteSchedule(),
         },
         {
           id: "students",

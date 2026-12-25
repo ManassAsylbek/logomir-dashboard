@@ -9,6 +9,7 @@ import {
   getRouteStudents,
   getRouteStudentProfile,
   getRouteScheduledLessons,
+  getRouteSchedule,
   getRouteClientBooking,
   getRouteAchievements,
   getRouteConsultations,
@@ -57,6 +58,7 @@ const StudentProfilePage = lazy(
 const ScheduledLessonsPage = lazy(
   () => import("@/pages/ScheduledLessons/ui/ScheduledLessonsPage"),
 );
+const SchedulePage = lazy(() => import("@/pages/Schedule/ui/SchedulePage"));
 const ClientBookingPage = lazy(
   () => import("@/pages/ClientBooking/ui/ClientBookingPage"),
 );
@@ -110,6 +112,10 @@ export const routeConfig: Record<AppRoutes, AppRoutesProps> = {
   [AppRoutes.SCHEDULED_LESSONS]: {
     path: getRouteScheduledLessons(),
     element: withLayout(<ScheduledLessonsPage />),
+  },
+  [AppRoutes.SCHEDULE]: {
+    path: getRouteSchedule(),
+    element: withLayout(<SchedulePage />),
   },
   [AppRoutes.CLIENT_BOOKING]: {
     path: getRouteClientBooking(),

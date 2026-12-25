@@ -1,11 +1,11 @@
 import { Input, Textarea } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
 import { Spinner } from "@heroui/spinner";
 import { cn } from "@heroui/theme";
 import { Award, Check, Trophy } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Select, SelectItem } from "@/shared/ui/Select";
 import { Achievement } from "@/shared/api/achievements/types";
 import { useAchievements } from "@/shared/services/achievements/useAchievements";
 import { useCreateUserAchievement } from "@/shared/services/achievements/useCreateUserAchievement";

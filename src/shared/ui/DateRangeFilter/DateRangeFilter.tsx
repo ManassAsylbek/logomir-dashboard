@@ -17,6 +17,7 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 
 import { getDateLocale } from "@/shared/lib/date";
+import { CALENDAR_CLASSES } from "@/shared/ui/DateTimeField";
 import { Btn, Segmented } from "@/shared/ui/kit";
 
 type PresetKey =
@@ -252,12 +253,7 @@ export const DateRangeFilter = ({
             <div className="flex flex-col">
               <RangeCalendar
                 aria-label={t("dateRange.pick")}
-                classNames={{
-                  base: "bg-transparent shadow-none",
-                  headerWrapper: "bg-transparent pt-3",
-                  gridHeader: "bg-transparent shadow-none",
-                  title: "font-semibold text-ink capitalize",
-                }}
+                classNames={CALENDAR_CLASSES}
                 color="primary"
                 firstDayOfWeek="mon"
                 value={value as RangeValue<CalendarDate> | null}

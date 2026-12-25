@@ -34,13 +34,13 @@ import {
 import { getStudents } from "@/shared/api/students/getStudents";
 import { Student } from "@/shared/api/students/types";
 import { Tariff } from "@/shared/api/tariffs/types";
+import { TimeSlot } from "@/shared/api/timeSlots/types";
 import { LessonType } from "@/shared/api/lessons/types";
 import { useRegister } from "@/shared/services/auth/useRegister";
 import { useTariffs } from "@/shared/services/tariffs/useTariffs";
 import { useUserTariffs } from "@/shared/services/userTariffs/useUserTariffs";
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { useSpecialists } from "@/shared/services/specialists/useSpecialists";
-import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
 import { useCreatePayment } from "@/shared/services/payments/useCreatePayment";
 import { useConfirmPayment } from "@/shared/services/payments/useConfirmPayment";
 import { useCreateLesson } from "@/shared/services/lessons/useCreateLesson";
@@ -51,7 +51,7 @@ import {
   isValidPhone,
   normalizePhone,
 } from "@/shared/lib/phone";
-import { formatTimeRange, formatWeekdayDate } from "@/shared/lib/date";
+import { FreeSlotPicker } from "@/shared/ui/FreeSlotPicker";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 import {
@@ -157,29 +157,6 @@ const specialistName = (sp: {
   last_name: string | null;
 }) => [sp.name, sp.last_name].filter(Boolean).join(" ") || `#${sp.id}`;
 
-/** Free slots grouped by calendar day, in the order the API returned them. */
-function groupSlotsByDay<T extends { start_time: string | null }>(slots: T[]) {
-  const groups: { key: string; label: string; items: T[] }[] = [];
-
-  for (const slot of slots) {
-    const d = slot.start_time ? new Date(slot.start_time) : null;
-    const key = d && !Number.isNaN(d.getTime()) ? d.toDateString() : "—";
-    let group = groups.find((g) => g.key === key);
-
-    if (!group) {
-      group = {
-        key,
-        label: key === "—" ? "—" : formatWeekdayDate(slot.start_time),
-        items: [],
-      };
-      groups.push(group);
-    }
-    group.items.push(slot);
-  }
-
-  return groups;
-}
-
 const STEP_TITLES: Record<Step, string> = {
   phone: "Шаг 1. Телефон клиента",
   register: "Шаг 2. Данные клиента",
@@ -209,7 +186,8 @@ export default function ClientBookingPage() {
   const [lessonType, setLessonType] = useState<LessonType>("online");
   const [branchId, setBranchId] = useState<number | null>(null);
   const [specialistId, setSpecialistId] = useState<number | null>(null);
-  const [slotId, setSlotId] = useState<number | null>(null);
+  const [slot, setSlot] = useState<TimeSlot | null>(null);
+  const slotId = slot?.id ?? null;
   const [userTariffId, setUserTariffId] = useState<number | null>(null);
 
   const [result, setResult] = useState<DoneResult | null>(null);
@@ -231,16 +209,10 @@ export default function ClientBookingPage() {
     [isOffline, branchId],
   );
   const { data: specialistsData } = useSpecialists(specialistsParams);
-  const { data: slotsData, isLoading: slotsLoading } = useTimeSlots(
-    { specialist: specialistId ?? undefined, is_booked: false },
-    Boolean(specialistId),
-  );
-
   const tariffsArr: Tariff[] = useMemo(
     () => (Array.isArray(tariffsList) ? tariffsList : []),
     [tariffsList],
   );
-  const slots = slotsData?.results ?? [];
   const branches = branchesData?.results ?? [];
   const specialists = specialistsData?.results ?? [];
   const availableTariffs = balance.filter((b) => b.lessons_left > 0);
@@ -250,7 +222,7 @@ export default function ClientBookingPage() {
     setLessonType("online");
     setBranchId(null);
     setSpecialistId(null);
-    setSlotId(null);
+    setSlot(null);
     setUserTariffId(null);
   };
 
@@ -507,7 +479,6 @@ export default function ClientBookingPage() {
     foundStudent?.full_name || foundStudent?.username || newUser.full_name;
   const clientPhone = displayPhone(foundStudent?.phone_number || phone);
   const chosenTariff = tariffsArr.find((tr) => tr.id === selectedTariff);
-  const slotGroups = groupSlotsByDay(slots);
 
   const backButton = (onPress: () => void) => (
     <Btn
@@ -548,7 +519,7 @@ export default function ClientBookingPage() {
                 if (lessonType === opt.key) return;
                 setLessonType(opt.key);
                 setSpecialistId(null);
-                setSlotId(null);
+                setSlot(null);
               }}
             >
               <span className="flex items-center gap-3 pr-6">
@@ -576,7 +547,7 @@ export default function ClientBookingPage() {
                     if (branchId === b.id) return;
                     setBranchId(b.id);
                     setSpecialistId(null);
-                    setSlotId(null);
+                    setSlot(null);
                   }}
                 >
                   <span className="flex items-start gap-3 pr-6">
@@ -615,7 +586,7 @@ export default function ClientBookingPage() {
                 onSelect={() => {
                   if (specialistId === sp.id) return;
                   setSpecialistId(sp.id);
-                  setSlotId(null);
+                  setSlot(null);
                 }}
               >
                 <span className="flex items-center gap-3 pr-6">
@@ -637,51 +608,18 @@ export default function ClientBookingPage() {
         )}
       </ChoiceGroup>
 
-      <ChoiceGroup
-        hint={
-          specialistId && slots.length > 0
-            ? t("clientBooking.slotsCount", { count: slots.length })
-            : undefined
-        }
-        legend="Слот"
-      >
+      <ChoiceGroup legend="Слот">
         {!specialistId ? (
           <GroupNote>Сначала выберите специалиста</GroupNote>
-        ) : slotsLoading ? (
-          <div className="flex justify-center py-6">
-            <Spinner color="primary" />
-          </div>
-        ) : slots.length === 0 ? (
-          <GroupNote>Нет свободных слотов</GroupNote>
         ) : (
-          <div className="flex max-h-[320px] flex-col gap-4 overflow-y-auto rounded-2xl border border-black/[0.06] bg-gray-50/50 p-3 sm:p-4">
-            {slotGroups.map((group) => (
-              <div key={group.key} className="flex flex-col gap-2">
-                <SectionLabel className="first-letter:uppercase">
-                  {group.label}
-                </SectionLabel>
-                <div className="grid grid-cols-2 gap-2 xs:grid-cols-3 sm:grid-cols-4">
-                  {group.items.map((slot) => (
-                    <ChoiceCard
-                      key={slot.id}
-                      compact
-                      selected={slotId === slot.id}
-                      onSelect={() => setSlotId(slot.id)}
-                    >
-                      <span
-                        className={`font-medium tabular-nums ${
-                          slotId === slot.id ? "text-brand-700" : "text-ink"
-                        }`}
-                      >
-                        {formatTimeRange(slot.start_time, slot.end_time) ||
-                          formatSlot(slot.start_time, slot.end_time)}
-                      </span>
-                    </ChoiceCard>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+          <FreeSlotPicker
+            key={specialistId}
+            selected={slot ? [slot] : []}
+            specialist={specialistId}
+            onToggle={(next) =>
+              setSlot((prev) => (prev?.id === next.id ? null : next))
+            }
+          />
         )}
       </ChoiceGroup>
     </>

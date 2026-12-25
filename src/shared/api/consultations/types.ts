@@ -38,6 +38,8 @@ export interface ConsultationRequest {
   specialist?: number | null;
   specialist_name?: string | null;
   scheduled_datetime?: string | null;
+  /** Slot booked for the consultation. */
+  time_slot?: number | null;
   processed_by?: number | null;
   processed_by_name?: string | null;
   processed_at?: string | null;

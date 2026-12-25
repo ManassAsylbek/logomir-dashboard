@@ -1,10 +1,6 @@
 export type LessonType = "online" | "offline";
 
-export type LessonStatus =
-  | "scheduled"
-  | "completed"
-  | "cancelled"
-  | string;
+export type LessonStatus = "scheduled" | "completed" | "cancelled" | string;
 
 export interface Lesson {
   id: number;
@@ -83,6 +79,10 @@ export interface LessonsListParams {
   lesson_type?: LessonType;
   lesson_status?: LessonStatus;
   branch?: number;
+  page_size?: number;
+  specialist?: number;
+  start_time__gte?: string;
+  start_time__lte?: string;
   time_slot__specialist?: number;
   time_slot__start_time__gte?: string;
   time_slot__start_time__lte?: string;

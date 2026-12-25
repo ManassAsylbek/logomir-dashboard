@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
-import { KEYS_LESSONS } from "../keys";
+import { KEYS_LESSONS, KEYS_TIME_SLOTS } from "../keys";
 
 import { createLesson } from "@/shared/api/lessons/createLesson";
 import { CreateLessonRequest, Lesson } from "@/shared/api/lessons/types";
@@ -17,6 +17,7 @@ export const useCreateLesson = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [KEYS_LESSONS.lessons] });
+      queryClient.invalidateQueries({ queryKey: [KEYS_TIME_SLOTS.timeSlots] });
       toast.success("Урок успешно создан");
     },
     onError: (error: any) => {

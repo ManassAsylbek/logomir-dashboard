@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-hot-toast";
 
-import { deleteLesson } from "@/shared/api/lessons/deleteLesson";
+import { KEYS_LESSONS, KEYS_TIME_SLOTS } from "../keys";
 
-import { KEYS_LESSONS } from "../keys";
+import { deleteLesson } from "@/shared/api/lessons/deleteLesson";
 
 export const useDeleteLesson = () => {
   const queryClient = useQueryClient();
@@ -14,11 +14,11 @@ export const useDeleteLesson = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [KEYS_LESSONS.lessons] });
+      queryClient.invalidateQueries({ queryKey: [KEYS_TIME_SLOTS.timeSlots] });
       toast.success("Урок удалён");
     },
     onError: (error: any) => {
-      const msg =
-        error?.response?.data?.detail ?? "Не удалось удалить урок";
+      const msg = error?.response?.data?.detail ?? "Не удалось удалить урок";
 
       toast.error(msg);
     },

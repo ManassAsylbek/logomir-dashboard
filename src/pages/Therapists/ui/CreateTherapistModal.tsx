@@ -1,12 +1,12 @@
 import type { Specialist } from "@/shared/api/specialists/types";
 
 import { Input, Textarea } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
 import { UserPen, UserPlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
+import { Select, SelectItem } from "@/shared/ui/Select";
 import {
   PHONE_COUNTRY_CODE,
   isValidPhone,

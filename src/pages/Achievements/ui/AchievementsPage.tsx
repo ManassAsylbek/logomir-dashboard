@@ -1,4 +1,3 @@
-import { Select, SelectItem } from "@heroui/select";
 import { cn } from "@heroui/theme";
 import {
   Award,
@@ -17,6 +16,7 @@ import { useTranslation } from "react-i18next";
 import CreateAchievementModal from "./CreateAchievementModal";
 import GrantAchievementModal from "./GrantAchievementModal";
 
+import { Select, SelectItem } from "@/shared/ui/Select";
 import {
   Achievement,
   AchievementCategory,

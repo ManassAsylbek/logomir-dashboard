@@ -6,6 +6,7 @@ export enum AppRoutes {
   STUDENTS = "students",
   STUDENT_PROFILE = "student-profile",
   SCHEDULED_LESSONS = "scheduled-lessons",
+  SCHEDULE = "schedule",
   CLIENT_BOOKING = "client-booking",
   ACHIEVEMENTS = "achievements",
   CONSULTATIONS = "consultations",
@@ -27,6 +28,7 @@ export const getRouteSettings = () => "/settings";
 export const getRouteStudents = () => "/students";
 export const getRouteStudentProfile = (id: string = ":id") => `/students/${id}`;
 export const getRouteScheduledLessons = () => "/scheduled-lessons";
+export const getRouteSchedule = () => "/schedule";
 export const getRouteClientBooking = () => "/client-booking";
 export const getRouteAchievements = () => "/achievements";
 export const getRouteConsultations = () => "/consultation-requests";
@@ -49,6 +51,7 @@ export const AppRouteByPathPattern: Record<string, AppRoutes> = {
   [getRouteStudents()]: AppRoutes.STUDENTS,
   [getRouteStudentProfile()]: AppRoutes.STUDENT_PROFILE,
   [getRouteScheduledLessons()]: AppRoutes.SCHEDULED_LESSONS,
+  [getRouteSchedule()]: AppRoutes.SCHEDULE,
   [getRouteClientBooking()]: AppRoutes.CLIENT_BOOKING,
   [getRouteAchievements()]: AppRoutes.ACHIEVEMENTS,
   [getRouteConsultations()]: AppRoutes.CONSULTATIONS,

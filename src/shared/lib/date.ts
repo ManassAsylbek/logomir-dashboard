@@ -5,7 +5,10 @@ import i18n from "@/shared/config/i18n";
  * browsers, so "kg" falls back to Russian formatting (the same digits/order
  * people in Bishkek expect) rather than to English.
  */
-export const getDateLocale = () => (i18n.language === "kg" ? "ky-KG" : "ru-RU");
+// Without Kyrgyz data (Chrome) the browser doesn't throw, it answers in English.
+const KYRGYZ = Intl.DateTimeFormat.supportedLocalesOf("ky-KG")[0] ?? "ru-RU";
+
+export const getDateLocale = () => (i18n.language === "kg" ? KYRGYZ : "ru-RU");
 
 const safeDate = (iso?: string | null) => {
   if (!iso) return null;
@@ -67,4 +70,20 @@ export const isPast = (iso?: string | null) => {
   const d = safeDate(iso);
 
   return d ? d.getTime() < Date.now() : false;
+};
+
+/** "YYYY-MM-DD" in the browser's time zone, the value of a date input. */
+export const toDayValue = (value: string | number = Date.now()) => {
+  const d = new Date(value);
+  const pad = (n: number) => String(n).padStart(2, "0");
+
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+export const shiftDayValue = (day: string, days: number) => {
+  const d = new Date(`${day}T00:00:00`);
+
+  d.setDate(d.getDate() + days);
+
+  return toDayValue(d.getTime());
 };

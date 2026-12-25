@@ -25,6 +25,14 @@ import { changeLessonType } from "@/shared/api/lessons/changeLessonType";
 import { changeLessonBranch } from "@/shared/api/lessons/changeLessonBranch";
 import { deleteLesson } from "@/shared/api/lessons/deleteLesson";
 import { getTimeSlots } from "@/shared/api/timeSlots/getTimeSlots";
+import {
+  createTimeSlot,
+  createTimeSlotsBulk,
+  deleteTimeSlot,
+  deleteTimeSlotsBulk,
+  updateTimeSlot,
+} from "@/shared/api/timeSlots/manageTimeSlots";
+import { updateUserTariff } from "@/shared/api/userTariffs/updateUserTariff";
 import { getDashboardAnalytics } from "@/shared/api/analytics/getDashboardAnalytics";
 import { getPaymentsAnalytics } from "@/shared/api/analytics/getPaymentsAnalytics";
 import { createNews } from "@/shared/api/news/createNews";
@@ -238,5 +246,58 @@ describe("support API", () => {
       text: "Здравствуйте",
     });
     expect(post).toHaveBeenCalledWith("/support/chats/7/read/");
+  });
+});
+
+describe("managing time slots and the student's tariff", () => {
+  const time = {
+    start_time: "2026-12-28T09:00:00+06:00",
+    end_time: "2026-12-28T09:45:00+06:00",
+  };
+
+  it("creates, moves and deletes one slot", async () => {
+    await createTimeSlot({ specialist: 2, ...time });
+    expect(post).toHaveBeenCalledWith("/accounts/logoped_slot/", {
+      specialist: 2,
+      ...time,
+    });
+    await updateTimeSlot(501, time);
+    expect(patch).toHaveBeenCalledWith("/accounts/logoped_slot/501/", time);
+    await deleteTimeSlot(501);
+    expect(del).toHaveBeenCalledWith("/accounts/logoped_slot/501/");
+  });
+
+  it("uses the bulk endpoints", async () => {
+    const period = {
+      specialist: 2,
+      date_from: "2026-12-28",
+      date_to: "2027-01-03",
+      weekdays: [6, 7],
+    };
+
+    await createTimeSlotsBulk({
+      ...period,
+      intervals: [{ start: "09:00", end: "13:00" }],
+      duration: 45,
+      break_minutes: 15,
+    });
+    expect(post).toHaveBeenCalledWith("/accounts/logoped_slot/bulk/", {
+      ...period,
+      intervals: [{ start: "09:00", end: "13:00" }],
+      duration: 45,
+      break_minutes: 15,
+    });
+    await deleteTimeSlotsBulk(period);
+    expect(post).toHaveBeenCalledWith(
+      "/accounts/logoped_slot/bulk-delete/",
+      period,
+    );
+  });
+
+  it("PATCHes the student's tariff by its own id", async () => {
+    await updateUserTariff(7, { tariff: 3 });
+    expect(patch).toHaveBeenCalledWith("/mobile/user-tariffs/7/", {
+      tariff: 3,
+    });
   });
 });

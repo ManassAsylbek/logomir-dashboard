@@ -1,19 +1,19 @@
 import type { CreateLessonRequest } from "@/shared/api/lessons/types";
+import type { TimeSlot } from "@/shared/api/timeSlots/types";
 
 import { Input } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
-import { Spinner } from "@heroui/spinner";
 import { CalendarPlus } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 
+import { Select, SelectItem } from "@/shared/ui/Select";
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { useCreateLesson } from "@/shared/services/lessons/useCreateLesson";
 import { useSpecialists } from "@/shared/services/specialists/useSpecialists";
 import { useStudents } from "@/shared/services/students/useStudents";
-import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
 import { useAccess } from "@/shared/services/user/useAccess";
+import { FreeSlotPicker } from "@/shared/ui/FreeSlotPicker";
 import { AppModal, Btn } from "@/shared/ui/kit";
 
 interface FormData {
@@ -23,7 +23,6 @@ interface FormData {
   lesson_type: "online" | "offline";
   description: string;
   user_tariff: string;
-  time_slot: string;
   branch: string;
 }
 
@@ -37,27 +36,6 @@ const FIELD = {
   labelPlacement: "outside",
   variant: "bordered",
 } as const;
-
-function formatSlot(start: string | null, end: string | null): string {
-  if (!start) return "—";
-  const s = new Date(start);
-  const date = s.toLocaleDateString("ru-RU", {
-    day: "2-digit",
-    month: "2-digit",
-  });
-  const startStr = s.toLocaleTimeString("ru-RU", {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const endStr = end
-    ? new Date(end).toLocaleTimeString("ru-RU", {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : "";
-
-  return endStr ? `${date} ${startStr}–${endStr}` : `${date} ${startStr}`;
-}
 
 export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
   const { t } = useTranslation();
@@ -78,7 +56,6 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
       lesson_type: "online",
       description: "",
       user_tariff: "",
-      time_slot: "",
       branch: "",
     },
   });
@@ -91,13 +68,7 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
   const { data: specialistsData } = useSpecialists();
   const { data: branchesData, isLoading: branchesLoading } = useBranches();
   const specialistNum = specialistId ? Number(specialistId) : undefined;
-  const { data: slotsData, isLoading: slotsLoading } = useTimeSlots(
-    {
-      specialist: specialistNum,
-      is_booked: false,
-    },
-    Boolean(specialistNum) && isOpen,
-  );
+  const [slot, setSlot] = useState<TimeSlot | null>(null);
 
   useEffect(() => {
     if (!isOpen) reset();
@@ -110,8 +81,8 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
   }, [isOpen, seesAll, mySpecialist, setValue]);
 
   useEffect(() => {
-    setValue("time_slot", "");
-  }, [specialistId, setValue]);
+    setSlot(null);
+  }, [specialistId, isOpen]);
 
   const isOffline = lessonType === "offline";
 
@@ -122,7 +93,7 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
       lesson_type: data.lesson_type,
       ...(data.description && { description: data.description }),
       ...(data.user_tariff && { user_tariff: Number(data.user_tariff) }),
-      ...(data.time_slot && { time_slot: Number(data.time_slot) }),
+      ...(slot && { time_slot: slot.id }),
       ...(isOffline && data.branch && { branch: Number(data.branch) }),
     };
 
@@ -133,8 +104,6 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
       },
     });
   };
-
-  const slots = slotsData?.results ?? [];
 
   return (
     <AppModal
@@ -292,50 +261,26 @@ export function CreateLessonModal({ isOpen, onClose }: CreateLessonModalProps) {
           />
         )}
 
-        {/* Слот времени — выбор из списка по специалисту */}
+        {/* Слот времени — сначала день, потом время */}
         <div className="flex flex-col gap-1.5 md:col-span-2">
-          {!specialistNum || slotsLoading || slots.length === 0 ? (
-            <>
-              <span className="text-small font-medium text-foreground">
-                {t("lessons.createModal.timeSlot")}
-              </span>
-              <div className="flex min-h-10 items-center gap-2 rounded-medium border border-dashed border-black/10 px-3 text-sm text-gray-500">
-                {noProfile ? (
-                  t("access.noProfile")
-                ) : !specialistNum ? (
-                  t("lessons.createModal.selectSpecialist")
-                ) : slotsLoading ? (
-                  <>
-                    <Spinner size="sm" />
-                    {t("lessons.createModal.loadingSlots")}
-                  </>
-                ) : (
-                  t("lessons.createModal.noSlots")
-                )}
-              </div>
-            </>
-          ) : (
-            <Controller
-              control={control}
-              name="time_slot"
-              render={({ field }) => (
-                <Select
-                  {...FIELD}
-                  label={t("lessons.createModal.timeSlot")}
-                  name={field.name}
-                  placeholder={t("lessons.createModal.selectSlot")}
-                  selectedKeys={field.value ? [field.value] : []}
-                  onBlur={field.onBlur}
-                  onChange={field.onChange}
-                >
-                  {slots.map((slot) => (
-                    <SelectItem key={String(slot.id)}>
-                      {formatSlot(slot.start_time, slot.end_time)}
-                    </SelectItem>
-                  ))}
-                </Select>
-              )}
+          <span className="text-small font-medium text-foreground">
+            {t("lessons.createModal.timeSlot")}
+          </span>
+          {specialistNum ? (
+            <FreeSlotPicker
+              key={specialistNum}
+              selected={slot ? [slot] : []}
+              specialist={specialistNum}
+              onToggle={(next) =>
+                setSlot((prev) => (prev?.id === next.id ? null : next))
+              }
             />
+          ) : (
+            <div className="flex min-h-10 items-center rounded-medium border border-dashed border-black/10 px-3 text-sm text-gray-500">
+              {noProfile
+                ? t("access.noProfile")
+                : t("lessons.createModal.selectSpecialist")}
+            </div>
           )}
         </div>
 

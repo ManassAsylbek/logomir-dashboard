@@ -12,7 +12,7 @@ export interface BookingPreset {
   price: string;
 }
 
-export const TARIFF_PLANS = ["Trial", "Single", "Week", "Month"] as const;
+export const TARIFF_PLANS = ["Trial", "Week", "Month"] as const;
 
 export type TariffPlan = (typeof TARIFF_PLANS)[number];
 
@@ -32,11 +32,11 @@ export function TariffModal({
 }: TariffModalProps) {
   const { t } = useTranslation();
   const titleId = useId();
-  const [plan, setPlan] = useState<TariffPlan>("Single");
+  const [plan, setPlan] = useState<TariffPlan>("Trial");
 
   // Reset to the default plan whenever another tariff is opened
   useEffect(() => {
-    if (isOpen) setPlan("Single");
+    if (isOpen) setPlan("Trial");
   }, [isOpen, tariffNumber]);
 
   // Esc, scroll lock and focus handling live in LandingModal.
@@ -71,7 +71,7 @@ export function TariffModal({
       </p>
       <div
         aria-label={t("landing.formats.planSwitchTitle")}
-        className="grid grid-cols-2 gap-1 rounded-2xl bg-gray-100 p-1 sm:grid-cols-4"
+        className="grid grid-cols-3 gap-1 rounded-2xl bg-gray-100 p-1"
         role="tablist"
       >
         {TARIFF_PLANS.map((p) => {
@@ -82,7 +82,7 @@ export function TariffModal({
               key={p}
               aria-selected={selected}
               className={cn(
-                "h-10 rounded-xl px-2 text-sm font-semibold transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]",
+                "h-10 rounded-xl px-1 text-[13px] font-semibold xs:px-2 xs:text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]",
                 selected
                   ? "bg-white text-[#15803d] shadow-sm ring-1 ring-black/5"
                   : "text-gray-600 hover:bg-white/60 hover:text-ink",

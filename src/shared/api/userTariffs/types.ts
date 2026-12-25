@@ -15,6 +15,12 @@ export interface CreateUserTariffRequest {
   lessons_total?: number;
 }
 
+export interface UpdateUserTariffRequest {
+  tariff?: number;
+  /** By default the number of lessons of the new tariff. */
+  lessons_total?: number;
+}
+
 export type UserTariffsResponse =
   | UserTariff[]
   | {

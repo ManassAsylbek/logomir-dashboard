@@ -1,5 +1,4 @@
 import { Input, Textarea } from "@heroui/input";
-import { Select, SelectItem } from "@heroui/select";
 import { cn } from "@heroui/theme";
 import { Check, Trophy, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -11,6 +10,7 @@ import {
   fetchPresetAsBlob,
   iconPresetPath,
 } from "@/pages/Achievements/lib/iconPresets";
+import { Select, SelectItem } from "@/shared/ui/Select";
 import {
   Achievement,
   AchievementCategory,

@@ -127,7 +127,7 @@ export function FormatsSection({
                         {t(`${base}Price`)}
                       </span>
                       <span className="text-xs text-gray-500">
-                        / {t("landing.formats.planSingleNote")}
+                        / {t("landing.formats.planTrialNote")}
                       </span>
                     </span>
                     {/* Visible CTA — the whole card is the button */}

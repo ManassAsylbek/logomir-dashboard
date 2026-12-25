@@ -1,5 +1,6 @@
 import type { Lesson } from "@/shared/api/lessons/types";
 import type { ChildHistoryItem } from "@/shared/api/students/types";
+import type { UserTariff } from "@/shared/api/userTariffs/types";
 import type { ReactNode } from "react";
 
 import { cn } from "@heroui/theme";
@@ -13,6 +14,7 @@ import {
   FileText,
   Phone,
   Receipt,
+  Repeat,
   Trophy,
   UserRound,
   Video,
@@ -28,6 +30,7 @@ import {
   normalizeGender,
   type Student,
 } from "@/shared/api/students/types";
+import { ChangeTariffModal } from "@/pages/Students/ui/ChangeTariffModal";
 import EnrollStudentModal from "@/pages/Students/ui/EnrollStudentModal";
 import { getRouteStudents } from "@/shared/const/router";
 import {
@@ -235,6 +238,7 @@ export default function StudentProfilePage() {
   const [lessonsPage, setLessonsPage] = useState(1);
   const [isEnrollOpen, setIsEnrollOpen] = useState(false);
   const [manageLesson, setManageLesson] = useState<Lesson | null>(null);
+  const [tariffToChange, setTariffToChange] = useState<UserTariff | null>(null);
 
   const student = useStudent(id, initial?.id === id ? initial : null);
   const tariffs = useUserTariffs(id);
@@ -651,6 +655,17 @@ export default function StudentProfilePage() {
                           <span>{formatDate(ut.purchased_at)}</span>
                         )}
                       </div>
+                      {seesAll && (
+                        <Btn
+                          className="mt-3"
+                          size="sm"
+                          startContent={<Repeat size={14} />}
+                          tone="outline"
+                          onPress={() => setTariffToChange(ut)}
+                        >
+                          {t("students.changeTariff.button")}
+                        </Btn>
+                      )}
                     </div>
                   );
                 })}
@@ -713,6 +728,12 @@ export default function StudentProfilePage() {
         </div>
       </div>
 
+      <ChangeTariffModal
+        isOpen={Boolean(tariffToChange)}
+        userId={id}
+        userTariff={tariffToChange}
+        onClose={() => setTariffToChange(null)}
+      />
       <EnrollStudentModal
         isOpen={isEnrollOpen}
         student={s}

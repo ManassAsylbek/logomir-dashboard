@@ -1,21 +1,14 @@
 import type { Lesson, LessonType } from "@/shared/api/lessons/types";
+import type { TimeSlot } from "@/shared/api/timeSlots/types";
 import type { ReactNode } from "react";
 
 import { Checkbox } from "@heroui/checkbox";
-import { Select, SelectItem } from "@heroui/select";
-import { Spinner } from "@heroui/spinner";
-import { cn } from "@heroui/theme";
 import { AlertTriangle, Clock, Settings2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  formatDayTime,
-  formatTime,
-  formatTimeRange,
-  formatWeekdayDate,
-  isSameDay,
-} from "@/shared/lib/date";
+import { Select, SelectItem } from "@/shared/ui/Select";
+import { formatDayTime, formatTime, isSameDay } from "@/shared/lib/date";
 import {
   isRescheduleClosed,
   isRescheduleTooLate,
@@ -26,9 +19,9 @@ import { useChangeLessonBranch } from "@/shared/services/lessons/useChangeLesson
 import { useChangeLessonType } from "@/shared/services/lessons/useChangeLessonType";
 import { useDeleteLesson } from "@/shared/services/lessons/useDeleteLesson";
 import { useRescheduleLesson } from "@/shared/services/lessons/useRescheduleLesson";
-import { useTimeSlots } from "@/shared/services/timeSlots/useTimeSlots";
 import useUser from "@/shared/services/user/useUser";
 import { ConfirmModal } from "@/shared/ui/ConfirmModal";
+import { FreeSlotPicker } from "@/shared/ui/FreeSlotPicker";
 import { AppModal, Btn, Segmented } from "@/shared/ui/kit";
 
 type TabKey = "reschedule" | "type" | "branch" | "delete";
@@ -65,45 +58,6 @@ function formatSlot(start: string | null, end: string | null): string {
   return endStr ? `${date} ${startStr}–${endStr}` : `${date} ${startStr}`;
 }
 
-/** Selectable time slot: weekday + date on top, time range below. */
-function SlotChip({
-  start,
-  end,
-  active,
-  onPress,
-}: {
-  start: string | null;
-  end: string | null;
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <button
-      aria-pressed={active}
-      className={cn(
-        "flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors",
-        active
-          ? "border-brand-500 bg-brand-50 text-brand-800 ring-1 ring-brand-500"
-          : "border-black/10 bg-white text-ink hover:border-black/25",
-      )}
-      type="button"
-      onClick={onPress}
-    >
-      <span
-        className={cn(
-          "text-[11px] capitalize",
-          active ? "text-brand-700" : "text-gray-500",
-        )}
-      >
-        {formatWeekdayDate(start) || "—"}
-      </span>
-      <span className="text-sm font-semibold tabular-nums">
-        {formatTimeRange(start, end) || "—"}
-      </span>
-    </button>
-  );
-}
-
 /** "14:00" for today, "24 дек., 14:00" for another day. */
 const formatDeadline = (iso: string) =>
   isSameDay(new Date(iso), new Date()) ? formatTime(iso) : formatDayTime(iso);
@@ -125,7 +79,7 @@ export default function ManageLessonModal({
   const specialistId = lesson?.specialist_id ?? undefined;
 
   const [activeTab, setActiveTab] = useState<TabKey>("reschedule");
-  const [selectedSlot, setSelectedSlot] = useState<number | null>(null);
+  const [selectedSlot, setSelectedSlot] = useState<TimeSlot | null>(null);
   const [newType, setNewType] = useState<LessonType>("online");
   const [typeBranch, setTypeBranch] = useState<number | null>(null);
   const [newBranch, setNewBranch] = useState<number | null>(null);
@@ -160,16 +114,8 @@ export default function ManageLessonModal({
     return () => window.clearInterval(id);
   }, [isOpen]);
 
-  const { data: slotsData, isLoading: slotsLoading } = useTimeSlots(
-    {
-      specialist: specialistId,
-      is_booked: false,
-    },
-    Boolean(specialistId) && isOpen,
-  );
   const { data: branchesData, isLoading: branchesLoading } = useBranches();
 
-  const slots = slotsData?.results ?? [];
   const branches = branchesData?.results ?? [];
 
   const reschedule = useRescheduleLesson();
@@ -190,7 +136,7 @@ export default function ManageLessonModal({
     reschedule.mutate(
       {
         id: lesson.id,
-        time_slot: selectedSlot,
+        time_slot: selectedSlot.id,
         ...(force ? { force: true as const } : {}),
       },
       {
@@ -379,33 +325,18 @@ export default function ManageLessonModal({
               {showSlots && !specialistId && (
                 <Hint>{t("lessons.manage.noSpecialist")}</Hint>
               )}
-              {showSlots && specialistId && slotsLoading && (
-                <div className="flex justify-center py-6">
-                  <Spinner />
-                </div>
+              {showSlots && specialistId && (
+                <FreeSlotPicker
+                  key={`${lesson.id}-${specialistId}`}
+                  selected={selectedSlot ? [selectedSlot] : []}
+                  specialist={specialistId}
+                  onToggle={(slot) =>
+                    setSelectedSlot((prev) =>
+                      prev?.id === slot.id ? null : slot,
+                    )
+                  }
+                />
               )}
-              {showSlots &&
-                specialistId &&
-                !slotsLoading &&
-                slots.length === 0 && (
-                  <Hint>{t("lessons.manage.noSlots")}</Hint>
-                )}
-              {showSlots &&
-                specialistId &&
-                !slotsLoading &&
-                slots.length > 0 && (
-                  <div className="grid max-h-[320px] grid-cols-2 gap-2 overflow-auto p-0.5 sm:grid-cols-3">
-                    {slots.map((slot) => (
-                      <SlotChip
-                        key={slot.id}
-                        active={selectedSlot === slot.id}
-                        end={slot.end_time}
-                        start={slot.start_time}
-                        onPress={() => setSelectedSlot(slot.id)}
-                      />
-                    ))}
-                  </div>
-                )}
             </div>
           )}
 

@@ -24,7 +24,9 @@ import {
 } from "@heroui/modal";
 import { cn } from "@heroui/theme";
 import { Search } from "lucide-react";
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef } from "react";
+
+import { TOP_LAYER_SELECTOR } from "@/shared/lib/topLayer";
 
 /* ─── Tones ──────────────────────────────────────────────────────────── */
 
@@ -526,6 +528,34 @@ interface AppModalProps extends Omit<ModalProps, "children" | "title"> {
   children: ReactNode;
 }
 
+/**
+ * True while the last press was beside the dialog and a list or a calendar was
+ * open over it: such a press only closes the list. The dialog doesn't know
+ * about them (see TOP_LAYER) and would close too, losing what was typed.
+ */
+const usePressClosesLayer = () => {
+  const closesLayer = useRef(false);
+
+  useEffect(() => {
+    const onPress = (e: Event) => {
+      closesLayer.current =
+        e.type === "pointerdown" &&
+        !(e.target as Element).closest('[role="dialog"]') &&
+        Boolean(document.querySelector(TOP_LAYER_SELECTOR));
+    };
+
+    document.addEventListener("pointerdown", onPress, true);
+    document.addEventListener("keydown", onPress, true);
+
+    return () => {
+      document.removeEventListener("pointerdown", onPress, true);
+      document.removeEventListener("keydown", onPress, true);
+    };
+  }, []);
+
+  return closesLayer;
+};
+
 /** One modal look: icon + title + subtitle header, scrollable body, footer actions. */
 export const AppModal = ({
   title,
@@ -535,42 +565,50 @@ export const AppModal = ({
   footer,
   children,
   classNames,
+  onClose,
   ...props
-}: AppModalProps) => (
-  <Modal
-    backdrop="blur"
-    classNames={{
-      base: "rounded-3xl",
-      backdrop: "bg-ink/30",
-      header: "px-6 pt-6 pb-2",
-      body: "px-6 py-4",
-      footer: "px-6 pb-6 pt-2",
-      closeButton: "top-4 right-4",
-      ...classNames,
-    }}
-    placement="auto"
-    scrollBehavior="inside"
-    {...props}
-  >
-    <ModalContent>
-      <ModalHeader className="flex items-start gap-3">
-        {icon && <IconTile tone={iconTone}>{icon}</IconTile>}
-        <div className="min-w-0 pr-6">
-          <div className="text-lg font-semibold leading-tight text-ink">
-            {title}
-          </div>
-          {subtitle && (
-            <div className="mt-0.5 text-sm font-normal text-gray-500">
-              {subtitle}
+}: AppModalProps) => {
+  const closesLayer = usePressClosesLayer();
+
+  return (
+    <Modal
+      backdrop="blur"
+      classNames={{
+        base: "rounded-3xl",
+        backdrop: "bg-ink/30",
+        header: "px-6 pt-6 pb-2",
+        body: "px-6 py-4",
+        footer: "px-6 pb-6 pt-2",
+        closeButton: "top-4 right-4",
+        ...classNames,
+      }}
+      placement="auto"
+      scrollBehavior="inside"
+      {...props}
+      onClose={() => {
+        if (!closesLayer.current) onClose?.();
+      }}
+    >
+      <ModalContent>
+        <ModalHeader className="flex items-start gap-3">
+          {icon && <IconTile tone={iconTone}>{icon}</IconTile>}
+          <div className="min-w-0 pr-6">
+            <div className="text-lg font-semibold leading-tight text-ink">
+              {title}
             </div>
-          )}
-        </div>
-      </ModalHeader>
-      <ModalBody>{children}</ModalBody>
-      {footer && <ModalFooter className="gap-2">{footer}</ModalFooter>}
-    </ModalContent>
-  </Modal>
-);
+            {subtitle && (
+              <div className="mt-0.5 text-sm font-normal text-gray-500">
+                {subtitle}
+              </div>
+            )}
+          </div>
+        </ModalHeader>
+        <ModalBody>{children}</ModalBody>
+        {footer && <ModalFooter className="gap-2">{footer}</ModalFooter>}
+      </ModalContent>
+    </Modal>
+  );
+};
 
 /* ─── Misc ───────────────────────────────────────────────────────────── */
 
