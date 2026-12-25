@@ -176,7 +176,7 @@ export function HowLessonsGoSection() {
                 ⭐
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-xl font-black leading-none text-ink lg:text-2xl">
+                <span className="ocean-title text-xl leading-none text-ink lg:text-2xl">
                   {t("landing.howLessonsGo.expBadgeValue")}
                 </span>
                 <span className="mt-0.5 text-xs font-medium leading-tight text-gray-500 lg:text-sm">

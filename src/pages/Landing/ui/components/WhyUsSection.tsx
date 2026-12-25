@@ -1,13 +1,10 @@
-import type { CSSProperties } from "react";
-
 import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
 import { Reveal, SeaHeading } from "../ocean/Ocean";
+import { ShellCard } from "../ocean/SeaCards";
 
 import { INNER, SECTION } from "./landingUi";
-
-import { PASTEL_BG } from "@/shared/ui/brand";
 
 const REASONS = [
   {
@@ -40,7 +37,7 @@ const REASONS = [
   },
 ] as const;
 
-/** Four cards that float on the water like little islands. */
+/** Four scallop shells, each with a pearl. */
 export function WhyUsSection() {
   const { t } = useTranslation();
 
@@ -60,39 +57,19 @@ export function WhyUsSection() {
               className={cn(i % 2 === 1 && "lg:translate-y-10")}
               delay={i * 0.08}
             >
-              <div
-                className="group relative h-full rounded-[32px] bg-white px-6 pb-7 pt-16 text-center shadow-[0_28px_50px_-26px_rgba(2,24,70,0.75)] transition-transform duration-500 ease-out [transform:rotate(var(--tilt))] hover:[transform:rotate(0deg)_translateY(-8px)] motion-reduce:transition-none"
-                style={{ "--tilt": `${item.tilt}deg` } as CSSProperties}
+              <ShellCard
+                icon={item.icon}
+                index={i}
+                tilt={item.tilt}
+                tone={item.tone}
               >
-                <span
-                  className="ocean-float absolute left-1/2 top-0 -ml-12 -mt-12 flex h-24 w-24 items-center justify-center rounded-full ring-[6px] ring-white"
-                  style={
-                    { "--t": `${6 + i}s`, "--delay": `${-i}s` } as CSSProperties
-                  }
-                >
-                  <span
-                    className={cn(
-                      "absolute inset-0 rounded-full",
-                      PASTEL_BG[item.tone],
-                    )}
-                  />
-                  <span className="absolute left-3 top-3 h-6 w-4 rotate-[30deg] rounded-full bg-white/60" />
-                  <img
-                    alt=""
-                    aria-hidden="true"
-                    className="ocean-jelly relative h-14 w-14 object-contain transition-transform duration-500 motion-safe:group-hover:scale-110"
-                    decoding="async"
-                    loading="lazy"
-                    src={item.icon}
-                  />
-                </span>
-                <h3 className="text-xl font-extrabold leading-snug text-ink">
+                <h3 className="text-xl leading-tight text-ink text-balance">
                   {t(`landing.whyUs.${item.titleKey}`)}
                 </h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-gray-600">
+                <p className="mt-2 text-[15px] font-medium leading-snug text-ink-soft text-pretty">
                   {t(`landing.whyUs.${item.descKey}`)}
                 </p>
-              </div>
+              </ShellCard>
             </Reveal>
           ))}
         </ul>

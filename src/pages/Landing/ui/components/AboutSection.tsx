@@ -4,11 +4,12 @@ import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
 import { Reveal, SeaHeading, Squiggle } from "../ocean/Ocean";
+import { Porthole, SubmarineCard } from "../ocean/SeaCards";
 
 import { AppSection } from "./AppSection";
-import { CARD_HOVER, INNER, SECTION } from "./landingUi";
+import { INNER, SECTION } from "./landingUi";
 
-import { Dolphin, PASTEL } from "@/shared/ui/brand";
+import { Dolphin } from "@/shared/ui/brand";
 
 const splitLines = (text: string) =>
   text
@@ -33,39 +34,6 @@ const MAIN_DIRECTIONS_META = [
   { tone: "peri", icon: "/illustrations/specialists/aba.svg" },
   { tone: "yellow", icon: "/illustrations/specialists/school.svg" },
 ] as const;
-
-/** A round ship window with bolts around a white glass. */
-function Porthole({ src }: { src: string }) {
-  return (
-    <span className="relative block aspect-square w-full rounded-full bg-[linear-gradient(150deg,#fff3c4,#ffc94d_45%,#e09a1f)] p-[9%] shadow-[0_18px_30px_-14px_rgba(2,24,70,0.8)]">
-      {Array.from({ length: 8 }, (_, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="absolute left-1/2 top-1/2 h-[7%] w-[7%] rounded-full bg-[radial-gradient(circle_at_35%_35%,#fff7d6,#c98612)]"
-          style={{
-            transform: `translate(-50%, -50%) rotate(${i * 45}deg) translateY(-650%)`,
-          }}
-        />
-      ))}
-      <span className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-[radial-gradient(circle_at_50%_40%,#ffffff,#e6f4ff)] ring-4 ring-[#b87a10]/30">
-        <img
-          alt=""
-          aria-hidden="true"
-          className="ocean-jelly h-[72%] w-[72%] object-contain transition-transform duration-500 group-hover:scale-110"
-          decoding="async"
-          loading="lazy"
-          src={src}
-        />
-        {/* Glare on the glass */}
-        <span
-          aria-hidden="true"
-          className="absolute -left-[10%] top-[8%] h-[30%] w-[70%] -rotate-[30deg] rounded-full bg-white/50 blur-[2px]"
-        />
-      </span>
-    </span>
-  );
-}
 
 export function AboutSection() {
   const { t } = useTranslation();
@@ -126,7 +94,7 @@ export function AboutSection() {
                   }
                 >
                   <span className="absolute left-[18%] top-[14%] h-[16%] w-[10%] rotate-[35deg] rounded-full bg-white/80" />
-                  <span className="text-[28px] font-black leading-none tracking-tight text-white tabular-nums sm:text-5xl md:text-6xl">
+                  <span className="ocean-title text-[28px] leading-none text-white tabular-nums sm:text-5xl md:text-6xl">
                     {s.value}
                   </span>
                   <span className="mt-2 hidden max-w-[75%] text-center text-sm font-bold leading-snug text-white sm:block md:text-base">
@@ -160,6 +128,7 @@ export function AboutSection() {
                 delay={i * 0.07}
               >
                 <Porthole
+                  className="w-full"
                   src={`/illustrations/conditions/${CONDITION_ICONS[i] ?? "speech"}.svg`}
                 />
                 <p className="text-base font-bold leading-snug text-white md:text-lg">
@@ -213,7 +182,7 @@ export function AboutSection() {
             >
               “
             </span>
-            <p className="relative text-[28px] font-black leading-tight tracking-tight text-white text-balance md:text-[44px]">
+            <p className="ocean-title relative text-[28px] leading-tight text-white text-balance md:text-[44px]">
               {missionLead}
             </p>
             {missionRest.length > 0 && (
@@ -231,7 +200,7 @@ export function AboutSection() {
             subtitle={t("landing.about.mainDirectionsSubtitle")}
             title={t("landing.about.mainDirectionsTitle")}
           />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2 lg:gap-y-12">
             {mainDirections.map((d, i) => {
               const meta = MAIN_DIRECTIONS_META[i];
 
@@ -239,36 +208,14 @@ export function AboutSection() {
 
               return (
                 <Reveal key={d.value} delay={(i % 2) * 0.08}>
-                  <div
-                    className={cn(
-                      "dots group relative flex h-full flex-col gap-5 overflow-hidden rounded-[28px] p-6 shadow-[0_24px_44px_-24px_rgba(2,24,70,0.8)] sm:flex-row sm:items-center sm:gap-6 md:p-8",
-                      PASTEL[meta.tone],
-                      CARD_HOVER,
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-white/35 blur-2xl"
-                    />
-                    <span className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-[26px] bg-white shadow-[0_10px_24px_rgba(16,42,30,0.08)] transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
-                      <img
-                        alt=""
-                        aria-hidden="true"
-                        className="ocean-jelly h-16 w-16 object-contain md:h-20 md:w-20"
-                        decoding="async"
-                        loading="lazy"
-                        src={meta.icon}
-                      />
-                    </span>
-                    <div className="relative">
-                      <h3 className="text-xl font-extrabold leading-snug text-ink md:text-2xl">
-                        {d.value}
-                      </h3>
-                      <p className="mt-2 text-[15px] font-medium leading-relaxed md:text-base">
-                        {d.label}
-                      </p>
-                    </div>
-                  </div>
+                  <SubmarineCard icon={meta.icon} index={i} tone={meta.tone}>
+                    <h3 className="text-xl leading-tight text-ink md:text-2xl">
+                      {d.value}
+                    </h3>
+                    <p className="mt-1.5 text-[15px] font-medium leading-snug text-ink-soft">
+                      {d.label}
+                    </p>
+                  </SubmarineCard>
                 </Reveal>
               );
             })}
@@ -323,7 +270,7 @@ export function AboutSection() {
 
         {/* Closing */}
         <Reveal className="mx-auto max-w-3xl text-center">
-          <p className="text-2xl font-black leading-snug text-white text-balance md:text-4xl">
+          <p className="ocean-title text-2xl leading-snug text-white text-balance md:text-4xl">
             {t("landing.about.closingTag")}
           </p>
           <Squiggle className="mx-auto mt-4" />

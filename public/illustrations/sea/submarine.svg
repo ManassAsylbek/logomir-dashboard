@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190">
+  <defs>
+    <linearGradient id="sub-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9D9D"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="sub-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE48F"/><stop offset="1" stop-color="#F7B32F"/></linearGradient>
+    <linearGradient id="sub-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9F8FF"/><stop offset="1" stop-color="#8FD3FB"/></linearGradient>
+    <linearGradient id="sub-white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCEBFF"/></linearGradient>
+    <linearGradient id="sub-beam" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFF3B8" stop-opacity=".75"/><stop offset="1" stop-color="#FFF3B8" stop-opacity="0"/></linearGradient>
+  </defs>
+  <path d="M250 116L300 92V152L250 130Z" fill="url(#sub-beam)"/>
+  <path d="M132 34V14Q132 6 140 6H158" fill="none" stroke="url(#sub-gold)" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="160" cy="6" r="6" fill="#8FD3FB" stroke="#F7B32F" stroke-width="3"/>
+  <path d="M100 66L106 40Q108 30 118 30H164Q174 30 176 40L184 66Z" fill="url(#sub-white)"/>
+  <path d="M108 40Q110 34 118 34H140" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <path d="M46 96L16 70Q8 66 10 76L18 116 10 156Q8 166 16 162L46 136Z" fill="url(#sub-gold)"/>
+  <ellipse cx="146" cy="116" rx="112" ry="58" fill="url(#sub-body)"/>
+  <path d="M40 134C54 158 96 174 146 174S238 158 252 134Q146 156 40 134Z" fill="url(#sub-white)"/>
+  <path d="M74 80C96 66 126 62 152 63" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="8" stroke-linecap="round"/>
+  <g>
+    <circle cx="88" cy="112" r="21" fill="url(#sub-gold)"/><circle cx="88" cy="112" r="14" fill="url(#sub-glass)"/>
+    <circle cx="142" cy="112" r="25" fill="url(#sub-gold)"/><circle cx="142" cy="112" r="18" fill="url(#sub-glass)"/>
+    <circle cx="198" cy="112" r="21" fill="url(#sub-gold)"/><circle cx="198" cy="112" r="14" fill="url(#sub-glass)"/>
+    <g fill="#fff" opacity=".85"><ellipse cx="83" cy="106" rx="4" ry="2.6" transform="rotate(-35 83 106)"/><ellipse cx="135" cy="104" rx="5" ry="3" transform="rotate(-35 135 104)"/><ellipse cx="193" cy="106" rx="4" ry="2.6" transform="rotate(-35 193 106)"/></g>
+  </g>
+  <circle cx="250" cy="123" r="10" fill="#FFF3B8" stroke="#F7B32F" stroke-width="5"/>
+</svg>

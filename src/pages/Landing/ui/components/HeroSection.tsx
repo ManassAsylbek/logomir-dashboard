@@ -1,10 +1,8 @@
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
 import {
-  AnimatePresence,
   motion,
-  useAnimationControls,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -13,12 +11,12 @@ import {
 } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { HeroShip } from "../ocean/HeroShip";
 import { RollingWave, SEA, Squiggle } from "../ocean/Ocean";
 
 import { btn } from "./landingUi";
 
-import { Cloud, Dolphin } from "@/shared/ui/brand";
-import { Balloon } from "@/shared/ui/brand/Scenery";
+import { Cloud } from "@/shared/ui/brand";
 
 interface HeroSectionProps {
   /** Opens the booking wizard. */
@@ -58,13 +56,13 @@ export function HeroSection({ onBook }: HeroSectionProps) {
   const reduceMotion = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
 
-  // Scroll: the dolphin dives, the sky drifts up, the text fades.
+  // Scroll: the ship sails off, the sky drifts up, the text fades.
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"],
   });
-  const diveY = useTransform(scrollYProgress, [0, 1], [0, 260]);
-  const diveTurn = useTransform(scrollYProgress, [0, 1], [0, 32]);
+  const sailX = useTransform(scrollYProgress, [0, 1], [0, -130]);
+  const sailY = useTransform(scrollYProgress, [0, 1], [0, 60]);
   const skyY = useTransform(scrollYProgress, [0, 1], [0, 140]);
   const textY = useTransform(scrollYProgress, [0, 1], [0, 90]);
   const textFade = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
@@ -88,32 +86,6 @@ export function HeroSection({ onBook }: HeroSectionProps) {
   };
 
   // The last word of the title gets the yellow wave.
-  // Tap the dolphin: it jumps out of the water and says hello.
-  const jump = useAnimationControls();
-  const [hello, setHello] = useState(0);
-  const [helloOn, setHelloOn] = useState(false);
-
-  useEffect(() => {
-    if (!hello) return;
-    setHelloOn(true);
-    const id = window.setTimeout(() => setHelloOn(false), 2600);
-
-    return () => window.clearTimeout(id);
-  }, [hello]);
-
-  const onDolphin = () => {
-    setHello((n) => n + 1);
-    if (reduceMotion) return;
-    void jump.start({
-      y: [0, -150, 0],
-      rotate: [0, -16, 12, 0],
-      transition: {
-        y: { duration: 1, times: [0, 0.45, 1], ease: ["easeOut", "easeIn"] },
-        rotate: { duration: 1, times: [0, 0.3, 0.75, 1] },
-      },
-    });
-  };
-
   const words = t("landing.hero.title").trim().split(/\s+/);
   const lastWord = words.pop();
   const trust = t("landing.about.stats").split("\n")[1]?.split("|") ?? [];
@@ -121,7 +93,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
   return (
     <section
       ref={ref}
-      className="relative isolate flex min-h-[max(46rem,100svh)] flex-col overflow-hidden bg-gradient-to-b from-[#4fb9fb] via-[#94dafe] via-60% to-[#d4f4ff]"
+      className="relative isolate flex min-h-[max(52rem,100svh)] md:min-h-[max(48rem,100svh)] flex-col overflow-hidden bg-gradient-to-b from-[#4fb9fb] via-[#94dafe] via-60% to-[#d4f4ff]"
       onPointerMove={onPointerMove}
     >
       {/* Sky */}
@@ -135,84 +107,55 @@ export function HeroSection({ onBook }: HeroSectionProps) {
           <Cloud className="absolute -left-10 top-[44%] w-32 text-white/80 motion-safe:animate-drift md:left-[38%] md:top-[36%] md:w-44" />
           <Cloud className="absolute -right-12 top-[30%] w-40 text-white/95 motion-safe:animate-drift md:right-[4%] md:top-[12%] md:w-60" />
           <Cloud className="absolute left-[18%] top-[9%] hidden w-28 text-white/60 motion-safe:animate-drift md:block" />
-          <Gull className="absolute left-[62%] top-[26%] w-8 md:w-10" />
-          <Gull className="absolute left-[69%] top-[31%] w-5 md:w-7" />
-          <Gull className="absolute left-[8%] top-[24%] hidden w-7 md:block" />
+          <Gull className="absolute left-[8%] top-[13.5%] w-8 md:w-10 lg:left-[61%] lg:top-[12%]" />
+          <Gull className="absolute left-[17%] top-[11.5%] w-5 md:w-7 lg:left-[65.5%] lg:top-[17%]" />
+          <Gull className="absolute left-[34%] top-[11.5%] hidden w-7 lg:block" />
         </motion.div>
       </motion.div>
 
-      {/* Water behind the dolphin */}
+      {/* Water behind the ship */}
       <RollingWave
-        className="-z-10 h-[31%]"
+        className="-z-10 h-[19%] lg:h-[31%]"
         color="#80dcfb"
         crest={30}
         duration={22}
         period={620}
       />
       <RollingWave
-        className="-z-10 h-[27%]"
+        className="-z-10 h-[16%] lg:h-[27%]"
         color="#45c6f6"
         crest={36}
         duration={16}
         period={480}
       />
 
-      {/* Dolphin with the balloon: dives on scroll, follows the pointer */}
+      {/* The ship with its crew: sails off on scroll, follows the pointer */}
       <motion.div
-        className="pointer-events-none absolute bottom-[9%] left-1/2 -z-10 w-[min(54vw,14rem)] -translate-x-1/2 md:bottom-[7%] md:left-auto md:right-[7%] md:w-[min(34vw,27rem)] md:translate-x-0"
-        style={{ y: diveY, rotate: diveTurn }}
+        className="pointer-events-none absolute bottom-[7.5%] left-1/2 md:bottom-[10%] -z-10 w-[min(94vw,44svh)] md:w-[min(80vw,39svh)] -translate-x-1/2 lg:bottom-[16%] lg:left-auto lg:right-[3%] lg:w-[min(47vw,78svh)] lg:translate-x-0 2xl:right-[7%]"
+        style={reduceMotion ? undefined : { x: sailX, y: sailY }}
       >
         <motion.div style={{ x: nearX, y: nearY }}>
-          <motion.button
-            animate={jump}
-            aria-label={t("landing.ocean.dolphinJump")}
-            className="pointer-events-auto relative block w-full cursor-pointer rounded-[45%] outline-none focus-visible:ring-4 focus-visible:ring-white/80"
-            type="button"
-            onClick={onDolphin}
-          >
-            <span
-              aria-hidden="true"
-              className="relative block motion-safe:animate-bob"
-            >
-              <Dolphin className="w-full" />
-              <Balloon className="absolute left-[80%] top-[-27%] w-[36%] origin-bottom motion-safe:animate-sway" />
-            </span>
-          </motion.button>
-          <AnimatePresence>
-            {helloOn && (
-              <motion.span
-                key={hello}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                aria-live="polite"
-                className="pointer-events-none absolute bottom-[96%] left-1/2 w-max max-w-[12rem] -translate-x-1/2 rounded-2xl bg-white px-3.5 py-2 text-center text-sm font-extrabold leading-snug text-ink shadow-pop after:absolute after:-bottom-1.5 after:left-1/2 after:h-3 after:w-3 after:-translate-x-1/2 after:rotate-45 after:bg-white md:bottom-auto md:left-auto md:right-[62%] md:-top-2 md:max-w-[14rem] md:translate-x-0 md:text-left md:text-base md:after:left-auto md:after:right-5 md:after:translate-x-0"
-                exit={{ opacity: 0, scale: 0.8 }}
-                initial={{ opacity: 0, scale: 0.6, y: 10 }}
-                transition={{ type: "spring", stiffness: 420, damping: 20 }}
-              >
-                {t("landing.ocean.dolphinHello")}
-              </motion.span>
-            )}
-          </AnimatePresence>
+          <HeroShip />
         </motion.div>
       </motion.div>
 
-      {/* Water in front of the dolphin; the last row is the sea below */}
+      {/* Water in front of the ship; the last row is the sea below */}
       <RollingWave
-        className="-z-10 h-[21%]"
+        className="-z-10 h-[12%] lg:h-[20%]"
         color="#1fb0ee"
         crest={40}
         duration={13}
         period={560}
       />
       <RollingWave
-        className="-z-10 h-[14%]"
+        className="-z-10 h-[8%] lg:h-[13%]"
         color="#1391e6"
         crest={30}
         duration={18}
         period={700}
       />
       <RollingWave
-        className="-z-10 h-[7.5%]"
+        className="-z-10 h-[4%] lg:h-[7%]"
         color={SEA.surface}
         crest={24}
         duration={11}
@@ -222,7 +165,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
       {/* Splashes at the water line */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-[16%] left-1/2 -z-10 h-10 w-40 -translate-x-1/2 md:left-auto md:right-[14%] md:translate-x-0"
+        className="pointer-events-none absolute bottom-[10%] left-1/2 -z-10 h-10 w-40 -translate-x-1/2 lg:bottom-[17%] lg:left-[54%] lg:translate-x-0"
       >
         {[
           { l: 10, s: 10, d: 0, dx: -18 },
@@ -248,7 +191,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
 
       {/* Copy */}
       <motion.div
-        className="pointer-events-none mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pt-28 text-center [&>*]:pointer-events-auto sm:px-8 md:items-start md:justify-center md:px-16 md:pb-48 md:pt-24 md:text-left"
+        className="pointer-events-none mx-auto flex w-full max-w-6xl flex-1 flex-col items-center px-5 pt-28 text-center [&>*]:pointer-events-auto sm:px-8 md:px-16 lg:max-w-[84rem] lg:items-start lg:justify-center lg:pb-48 lg:pt-24 lg:text-left"
         style={reduceMotion ? undefined : { y: textY, opacity: textFade }}
       >
         {trust.length === 2 && (
@@ -265,7 +208,7 @@ export function HeroSection({ onBook }: HeroSectionProps) {
 
         <motion.h1
           {...fadeUp(0.1)}
-          className="max-w-xl text-[36px] font-black leading-[1.05] tracking-tight text-ink text-balance md:max-w-[36rem] md:text-[56px] lg:text-[66px]"
+          className="max-w-xl text-[36px] font-black leading-[1.05] tracking-tight text-ink text-balance md:max-w-[36rem] md:text-[56px] lg:max-w-[42vw] lg:text-[clamp(44px,5vw,76px)]"
         >
           {words.join(" ")}{" "}
           <span className="relative inline-block whitespace-nowrap text-[#0b6fd0]">

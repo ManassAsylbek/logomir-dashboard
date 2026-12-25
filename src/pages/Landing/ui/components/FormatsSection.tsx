@@ -72,15 +72,15 @@ export function FormatsSection({
                 {/* Illustration stage */}
                 <span
                   className={cn(
-                    "dots block rounded-[22px] px-4 py-5 md:py-7",
+                    "dots ocean-scallop block rounded-t-[22px] px-4 pb-8 pt-5 md:pb-10 md:pt-7",
                     PASTEL[item.tone],
                   )}
                 >
-                  <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] bg-white transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
+                  <span className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_34%_28%,#ffffff_45%,#efeaff_75%,#cfd9ff)] shadow-[0_10px_20px_-8px_rgba(2,24,70,0.4)] transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
                     <img
                       alt=""
                       aria-hidden="true"
-                      className="ocean-jelly h-[4.5rem] w-[4.5rem] object-contain md:h-[5.5rem] md:w-[5.5rem]"
+                      className="ocean-jelly h-16 w-16 object-contain md:h-[4.75rem] md:w-[4.75rem]"
                       decoding="async"
                       loading="lazy"
                       src={item.icon}
@@ -98,7 +98,7 @@ export function FormatsSection({
                     {t(`${base}Time`)}
                   </span>
                   {/* spans only: headings are not allowed inside <button> */}
-                  <span className="mt-2.5 block text-base font-bold leading-snug text-ink text-balance md:text-lg">
+                  <span className="ocean-title mt-2.5 block text-base leading-snug text-ink text-balance md:text-lg">
                     {t(`landing.formats.${item.labelKey}`)}
                   </span>
                   <span className="mt-1.5 block text-xs leading-snug text-gray-600 md:text-sm">

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180">
+  <defs>
+    <linearGradient id="puf-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE38A"/><stop offset="1" stop-color="#FFB938"/></linearGradient>
+    <clipPath id="puf-clip"><circle cx="104" cy="92" r="64"/></clipPath>
+  </defs>
+  <g fill="#F0962A"><path d="M104 10l9 22H95ZM58 24l18 16-15 11ZM150 24l-3 27-15-11ZM22 122l24-10 4 17ZM60 160l3-24 16 9ZM148 160l-19-15 16-9ZM104 174l-9-20h18Z"/></g>
+  <path d="M46 92L14 66Q6 64 8 74L14 92 8 112Q6 122 14 118Z" fill="#F0962A"/>
+  <circle cx="104" cy="92" r="64" fill="url(#puf-body)"/>
+  <g clip-path="url(#puf-clip)"><path d="M36 112Q104 140 172 104V170H36Z" fill="#FFF8E4"/></g>
+  <g fill="#F0962A" opacity=".55"><circle cx="78" cy="52" r="6"/><circle cx="98" cy="42" r="4.5"/><circle cx="62" cy="72" r="5"/></g>
+  <path d="M60 60C68 46 80 38 92 35" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/>
+  <path d="M84 96C70 92 62 102 66 114C72 122 84 118 90 110Z" fill="#F0962A"/>
+  <circle cx="122" cy="76" r="14" fill="#fff"/><circle cx="125" cy="77" r="8" fill="#2b2340"/><circle cx="128" cy="73.5" r="2.8" fill="#fff"/>
+  <circle cx="158" cy="76" r="9" fill="#fff"/><circle cx="160" cy="77" r="5.5" fill="#2b2340"/>
+  <ellipse cx="116" cy="102" rx="11" ry="7" fill="#FF8FA8" opacity=".6"/>
+  <ellipse cx="148" cy="103" rx="8" ry="9" fill="#9b2f4c"/><ellipse cx="148" cy="103" rx="8" ry="9" fill="none" stroke="#F98A45" stroke-width="4"/>
+</svg>

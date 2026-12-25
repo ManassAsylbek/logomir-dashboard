@@ -1,3 +1,7 @@
+/* Titles of the landing: a round hand-drawn face with printed letters. It has
+   Kyrgyz letters too, and "ү" does not look like "у". */
+@import url("https://fonts.googleapis.com/css2?family=Balsamiq+Sans:wght@700&display=swap");
+
 /*
  * Motion of the landing's sea: rising bubbles, rolling waves, light rays,
  * swimming fish, swaying seaweed. Transforms and opacity only, so it stays
@@ -412,4 +416,342 @@
   .ocean-game-bubble {
     transform: translate3d(0, calc(var(--sy, 50) * -1cqh - 120px), 0);
   }
+}
+
+/* ─── Titles ──────────────────────────────────────────────────────────── */
+
+.ocean-page :is(h1, h2, h3),
+.ocean-title {
+  font-family:
+    "Balsamiq Sans",
+    "SF Pro Rounded",
+    -apple-system,
+    sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ─── The hero ship and its crew ──────────────────────────────────────── */
+
+/* The whole ship rolls on the waves. */
+@keyframes ocean-rock {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-1.6deg);
+  }
+  50% {
+    transform: translate3d(0, 1.6%, 0) rotate(1.6deg);
+  }
+}
+
+.ocean-rock {
+  transform-origin: 50% 85%;
+  animation: ocean-rock 6.5s ease-in-out infinite;
+}
+
+/* Everybody on board breathes at a pace of their own. */
+@keyframes ocean-idle {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.ocean-idle {
+  animation: ocean-idle 3.4s ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes ocean-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+
+.ocean-blink {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ocean-blink 4.6s linear infinite;
+}
+
+@keyframes ocean-talk {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
+.ocean-talk {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: ocean-talk 0.34s ease-in-out 9;
+}
+
+@keyframes ocean-arm {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+.ocean-arm {
+  animation: ocean-arm 3s ease-in-out infinite;
+}
+
+.ocean-arm-wave {
+  animation: ocean-arm 0.5s ease-in-out 6;
+}
+
+@keyframes ocean-hop {
+  0%,
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+  15% {
+    transform: translateY(6px) scale(1.05, 0.94);
+  }
+  45% {
+    transform: translateY(-58px) scale(0.97, 1.05);
+  }
+  80% {
+    transform: translateY(3px) scale(1.03, 0.97);
+  }
+}
+
+.ocean-hop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ocean-hop 0.75s ease-out;
+}
+
+/* The dolphin leaps over the side and lands back on the deck. */
+@keyframes ocean-leap {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  12% {
+    transform: translateY(12px) rotate(6deg);
+  }
+  45% {
+    transform: translateY(-190px) rotate(-14deg);
+  }
+  60% {
+    transform: translateY(-190px) rotate(-200deg);
+  }
+  90% {
+    transform: translateY(8px) rotate(-360deg);
+  }
+  99.99% {
+    transform: translateY(0) rotate(-360deg);
+  }
+}
+
+.ocean-leap {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ocean-leap 1.35s ease-in-out;
+}
+
+@keyframes ocean-billow {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  20% {
+    transform: scale(0.72, 1.02);
+  }
+  45% {
+    transform: scale(1.07, 1.04);
+  }
+  70% {
+    transform: scale(0.98, 0.98);
+  }
+}
+
+.ocean-billow {
+  animation: ocean-billow 0.8s ease-out;
+}
+
+.ocean-ring-bell {
+  animation: ocean-wiggle 0.7s ease-in-out 2;
+}
+
+@keyframes ocean-star {
+  0% {
+    transform: scale(0.2) rotate(-120deg);
+  }
+  60% {
+    transform: scale(1.5) rotate(20deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+.ocean-star {
+  animation: ocean-star 0.6s ease-out;
+}
+
+@keyframes ocean-tap-hint {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 201 77 / 0.9);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 22px rgb(255 201 77 / 0);
+  }
+}
+
+.ocean-tap-hint {
+  background: rgb(255 201 77 / 0.95);
+  border: 3px solid #fff;
+  animation: ocean-tap-hint 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-rock,
+  .ocean-idle,
+  .ocean-blink,
+  .ocean-talk,
+  .ocean-arm,
+  .ocean-arm-wave,
+  .ocean-hop,
+  .ocean-leap,
+  .ocean-billow,
+  .ocean-ring-bell,
+  .ocean-star,
+  .ocean-tap-hint {
+    animation: none;
+  }
+}
+
+/* ─── Swimmers between the sections, submarines, shells ───────────────── */
+
+@keyframes ocean-lane {
+  from {
+    transform: translate3d(calc(-100% - var(--before)), 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + var(--after)), 0, 0);
+  }
+}
+
+/* The little fish follow at some distance: --gap leaves them time to go. */
+.ocean-lane {
+  --gap: 6rem;
+  --before: 0rem;
+  --after: var(--gap);
+  animation: ocean-lane var(--t, 34s) linear var(--delay, 0s) infinite;
+}
+
+.ocean-lane-back {
+  --before: var(--gap);
+  --after: 0rem;
+  animation-direction: reverse;
+}
+
+@media (min-width: 768px) {
+  .ocean-lane {
+    --gap: 10rem;
+  }
+}
+
+.ocean-lane:has(:focus-visible) {
+  animation-play-state: paused;
+}
+
+@keyframes ocean-boing {
+  0%,
+  100% {
+    transform: scale(1, 1) rotate(0);
+  }
+  20% {
+    transform: scale(1.14, 0.86) rotate(-3deg);
+  }
+  45% {
+    transform: scale(0.9, 1.12) rotate(3deg);
+  }
+  70% {
+    transform: scale(1.05, 0.96) rotate(-1deg);
+  }
+}
+
+.ocean-boing {
+  animation: ocean-boing 0.7s ease-out;
+}
+
+@keyframes ocean-scuttle {
+  0%,
+  12% {
+    transform: translateX(0);
+  }
+  40%,
+  58% {
+    transform: translateX(min(12vw, 190px));
+  }
+  90%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.ocean-scuttle {
+  animation: ocean-scuttle 14s ease-in-out infinite;
+}
+
+@keyframes ocean-propeller {
+  50% {
+    transform: scaleY(0.15);
+  }
+}
+
+.ocean-propeller {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: ocean-propeller 0.7s linear infinite;
+}
+
+/* The lower edge of a tariff's picture is cut like the edge of a shell. */
+.ocean-scallop {
+  --s: 14px;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - var(--s) + 1px) no-repeat,
+    radial-gradient(
+        circle var(--s) at 50% 0,
+        #000 calc(100% - 1px),
+        transparent
+      )
+      bottom / calc(var(--s) * 2) var(--s) round no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-boing,
+  .ocean-scuttle,
+  .ocean-propeller,
+  .ocean-lane {
+    animation: none;
+  }
+
+  .ocean-lane {
+    transform: translateX(calc(50vw - 50%));
+  }
+}
+
+/* A little heavier than the font's bold: big titles stand on the water. */
+.ocean-page :is(h1, h2) {
+  -webkit-text-stroke: 0.022em currentColor;
 }

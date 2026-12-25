@@ -5,6 +5,8 @@ import { cn } from "@heroui/theme";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { SeaFriend } from "./SeaFriend";
+
 /*
  * The bottom of the sea under the footer. Three things on it answer a tap:
  * the chest opens and throws out golden letters (the best treasure is a
@@ -152,6 +154,11 @@ export function SeaFloor({ className }: { className?: string }) {
         className={cn(DECOR, "inset-x-0 bottom-0 h-[45%] w-full")}
         src={`${SEA}/floor.svg`}
       />
+
+      {/* A crab that runs sideways along the sand */}
+      <div className="ocean-scuttle pointer-events-none absolute bottom-[17%] left-[7%] hidden w-20 lg:block">
+        <SeaFriend who="crab" />
+      </div>
 
       <button
         aria-label={t("landing.ocean.starfish")}

@@ -142,7 +142,7 @@ function SeaLife() {
       <div className="ocean-plankton absolute inset-x-0 bottom-0 top-[42%] opacity-70 [mask-image:linear-gradient(to_bottom,transparent,#000_20%,#000_85%,transparent)]" />
 
       {/* Swimmers cross the whole page */}
-      <div className="absolute inset-x-0 top-[7%]">
+      <div className="absolute inset-x-0 top-[3.5%]">
         <Creature
           className="ocean-swim left-0 w-40 md:w-56"
           src={sea("turtle")}
@@ -170,6 +170,41 @@ function SeaLife() {
           style={{ "--t": "70s", "--delay": "-40s" }}
         />
       </div>
+
+      {[
+        { top: 12, src: "clownfish", w: "w-14 md:w-20", t: 36, d: -20 },
+        { top: 27, src: "submarine", w: "w-36 md:w-52", t: 64, d: -22 },
+        { top: 39, src: "puffer", w: "w-16 md:w-20", t: 52, d: -8 },
+        { top: 55, src: "whale", w: "w-52 md:w-96", t: 90, d: -30 },
+        { top: 69, src: "clownfish", w: "w-14 md:w-20", t: 34, d: -12 },
+        { top: 78, src: "school", w: "w-32 md:w-44", t: 48, d: -26 },
+      ].map((fish, i) => (
+        <div
+          key={fish.top}
+          className="absolute inset-x-0"
+          style={{ top: `${fish.top}%` }}
+        >
+          <Creature
+            className={cn(
+              "left-0 opacity-80",
+              i % 2 ? "ocean-swim-back" : "ocean-swim",
+              fish.w,
+            )}
+            src={sea(fish.src)}
+            style={{ "--t": `${fish.t}s`, "--delay": `${fish.d}s` }}
+          />
+        </div>
+      ))}
+      <Creature
+        className="ocean-float left-[2%] top-[24%] hidden w-14 lg:block xl:w-16"
+        src={sea("seahorse")}
+        style={{ "--t": "6s", "--delay": "-3s" }}
+      />
+      <Creature
+        className="ocean-float right-[8%] top-[60%] hidden w-14 -scale-x-100 lg:block xl:w-16"
+        src={sea("seahorse")}
+        style={{ "--t": "6.5s" }}
+      />
 
       {/* Jellyfish glow in the margins */}
       <Creature
