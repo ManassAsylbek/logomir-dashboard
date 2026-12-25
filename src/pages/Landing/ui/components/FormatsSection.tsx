@@ -11,36 +11,29 @@ interface FormatsSectionProps {
   onOpenTariff: (tariffNumber: number) => void;
 }
 
-// `img` sizes differ per icon: the source PNGs have unequal ink boxes inside
-// their 64×64 frame (48×53, 60×54, 49×48, 64×62), so a single size would make
-// the last illustration read ~30% larger than the third.
 const FORMATS = [
   {
-    icon: "/format/1.png",
+    icon: "/illustrations/formats/start.svg",
     labelKey: "format1Label",
     descKey: "format1Desc",
-    img: "h-[4.25rem] w-[4.25rem] md:h-[5.25rem] md:w-[5.25rem]",
     tone: "mint",
   },
   {
-    icon: "/format/2.png",
+    icon: "/illustrations/formats/step.svg",
     labelKey: "format2Label",
     descKey: "format2Desc",
-    img: "h-[3.75rem] w-[3.75rem] md:h-[4.75rem] md:w-[4.75rem]",
     tone: "yellow",
   },
   {
-    icon: "/format/3.png",
+    icon: "/illustrations/formats/breakthrough.svg",
     labelKey: "format3Label",
     descKey: "format3Desc",
-    img: "h-[4.5rem] w-[4.5rem] md:h-[5.5rem] md:w-[5.5rem]",
     tone: "peri",
   },
   {
-    icon: "/format/4.png",
+    icon: "/illustrations/formats/balance.svg",
     labelKey: "format4Label",
     descKey: "format4Desc",
-    img: "h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]",
     tone: "pink",
   },
 ] as const;
@@ -81,7 +74,7 @@ export function FormatsSection({
                     <img
                       alt=""
                       aria-hidden="true"
-                      className={`${item.img} object-contain`}
+                      className="h-[4.5rem] w-[4.5rem] object-contain md:h-[5.5rem] md:w-[5.5rem]"
                       decoding="async"
                       loading="lazy"
                       src={item.icon}

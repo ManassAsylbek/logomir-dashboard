@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB3C6"/><stop offset="1" stop-color="#F06A8E"/></linearGradient>
+    <linearGradient id="star" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F7A928"/></linearGradient>
+  </defs>
+  <rect x="22" y="16" width="72" height="94" rx="14" fill="url(#board)"/>
+  <rect x="31" y="28" width="54" height="72" rx="8" fill="#fff"/>
+  <rect x="42" y="8" width="32" height="17" rx="7" fill="#7C5CE0"/>
+  <rect x="52" y="12.5" width="12" height="5" rx="2.5" fill="#fff" opacity=".75"/>
+  <g stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <circle cx="44" cy="47" r="7" fill="#3CB96A" stroke="none"/><path d="M40.5 47 L43 49.5 L47.5 44.5"/>
+    <circle cx="44" cy="65" r="7" fill="#3CB96A" stroke="none"/><path d="M40.5 65 L43 67.5 L47.5 62.5"/>
+  </g>
+  <circle cx="44" cy="83" r="6" fill="none" stroke="#CDD3DF" stroke-width="2.6"/>
+  <g fill="#E3E7EF"><rect x="55" y="44" width="23" height="6" rx="3"/><rect x="55" y="62" width="19" height="6" rx="3"/><rect x="55" y="80" width="14" height="6" rx="3"/></g>
+  <path d="M88 79 L92.1 88.3 L102.3 89.4 L94.7 96.2 L96.8 106.1 L88 101 L79.2 106.1 L81.3 96.2 L73.7 89.4 L83.9 88.3 Z" fill="url(#star)" stroke="#fff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"/>
+</svg>

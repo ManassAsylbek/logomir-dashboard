@@ -13,25 +13,25 @@ import { PASTEL } from "@/shared/ui/brand";
 
 const REASONS = [
   {
-    icon: "/why_us/abc.png",
+    icon: "/illustrations/why-us/plan.svg",
     tone: "pink",
     titleKey: "reason1Title",
     descKey: "reason1Desc",
   },
   {
-    icon: "/why_us/puzzle.png",
+    icon: "/illustrations/why-us/play.svg",
     tone: "yellow",
     titleKey: "reason2Title",
     descKey: "reason2Desc",
   },
   {
-    icon: "/why_us/doctor.png",
+    icon: "/illustrations/why-us/team.svg",
     tone: "sky",
     titleKey: "reason3Title",
     descKey: "reason3Desc",
   },
   {
-    icon: "/why_us/family.png",
+    icon: "/illustrations/why-us/family.svg",
     tone: "mint",
     titleKey: "reason4Title",
     descKey: "reason4Desc",
