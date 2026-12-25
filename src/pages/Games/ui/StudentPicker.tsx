@@ -1,7 +1,7 @@
 import { Spinner } from "@heroui/spinner";
 import { cn } from "@heroui/theme";
 import { Check, X } from "lucide-react";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { displayPhone } from "@/shared/lib/phone";
@@ -15,13 +15,24 @@ export interface PickedStudent {
   name: string;
 }
 
+export interface StudentProgress {
+  badge: ReactNode;
+  note?: string;
+}
+
 interface StudentPickerProps {
   value: PickedStudent[];
   onChange: (value: PickedStudent[]) => void;
+  /** Homework progress by student id: such a student gets a row, not a chip. */
+  progress?: Map<number, StudentProgress>;
 }
 
 /** Search and tick students; the ticked ones stay above the list. */
-export const StudentPicker = ({ value, onChange }: StudentPickerProps) => {
+export const StudentPicker = ({
+  value,
+  onChange,
+  progress,
+}: StudentPickerProps) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState("");
   const search = useDebouncedValue(query.trim());
@@ -45,27 +56,64 @@ export const StudentPicker = ({ value, onChange }: StudentPickerProps) => {
         : [...value, student],
     );
 
+  const withProgress = value.filter((s) => progress?.has(s.id));
+  const chips = value.filter((s) => !progress?.has(s.id));
+
+  const removeButton = (student: PickedStudent, className: string) => (
+    <button
+      aria-label={t("games.homework.remove", { name: student.name })}
+      className={cn(
+        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors",
+        className,
+      )}
+      type="button"
+      onClick={() => toggle(student)}
+    >
+      <X size={14} />
+    </button>
+  );
+
   return (
     <div className="flex flex-col gap-3">
-      {value.length > 0 && (
+      {withProgress.length > 0 && (
+        <ul
+          aria-label={t("games.homework.givenLabel")}
+          className="flex max-h-44 flex-col gap-1.5 overflow-y-auto"
+        >
+          {withProgress.map((student) => (
+            <li
+              key={student.id}
+              className="flex items-center gap-2 rounded-xl bg-white py-2 pl-3 pr-2"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-medium text-ink">
+                  {student.name}
+                </span>
+                {progress?.get(student.id)?.note && (
+                  <span className="block truncate text-xs text-gray-500 tabular-nums">
+                    {progress.get(student.id)?.note}
+                  </span>
+                )}
+              </span>
+              {progress?.get(student.id)?.badge}
+              {removeButton(student, "text-gray-400 hover:bg-black/5")}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {chips.length > 0 && (
         <ul
           aria-label={t("games.homework.selected")}
           className="flex max-h-28 flex-wrap gap-2 overflow-y-auto"
         >
-          {value.map((student) => (
+          {chips.map((student) => (
             <li
               key={student.id}
               className="inline-flex max-w-full items-center gap-1 rounded-full bg-pastel-sky py-1 pl-3 pr-1 text-sm font-medium text-deep-sky"
             >
               <span className="truncate">{student.name}</span>
-              <button
-                aria-label={t("games.homework.remove", { name: student.name })}
-                className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-white/70"
-                type="button"
-                onClick={() => toggle(student)}
-              >
-                <X size={14} />
-              </button>
+              {removeButton(student, "hover:bg-white/70")}
             </li>
           ))}
         </ul>
