@@ -46,7 +46,9 @@ export const useCreateGame = () => {
                     ? "Тема"
                     : field === "questions"
                       ? "Вопросы"
-                      : field;
+                      : field === "allowed_users"
+                        ? "Ученики"
+                        : field;
 
               const errorMsg = Array.isArray(msgs) ? msgs.join(", ") : msgs;
 

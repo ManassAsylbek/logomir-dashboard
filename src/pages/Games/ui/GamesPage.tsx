@@ -4,10 +4,18 @@ import {
   DropdownMenu,
   DropdownTrigger,
 } from "@heroui/dropdown";
-import { Gamepad2, MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  BookOpenCheck,
+  Gamepad2,
+  MoreVertical,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { AssignGameModal } from "./AssignGameModal";
 import { CreateGameModal } from "./CreateGameModal";
 import { EditGameModal } from "./EditGameModal";
 
@@ -40,6 +48,10 @@ const GAME_TYPE_TONE: Record<GameType, Tone> = {
   [GameType.AudioSentenceOrdering]: "violet",
 };
 
+/** How many students the game is given to. */
+const givenCount = ({ allowed_users_info: info }: Game) =>
+  Array.isArray(info) ? info.length : 0;
+
 export default function GamesPage() {
   const { t } = useTranslation();
   // Everyone sees every game; a speech therapist changes only their own.
@@ -50,6 +62,8 @@ export default function GamesPage() {
   const [isConfirmDeleteOpen, setIsConfirmDeleteOpen] = useState(false);
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [gameToDelete, setGameToDelete] = useState<string | null>(null);
+  const [isAssignOpen, setIsAssignOpen] = useState(false);
+  const [gameToAssign, setGameToAssign] = useState<Game | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -83,6 +97,11 @@ export default function GamesPage() {
   const handleEdit = (game: Game) => {
     setSelectedGame(game);
     setIsEditModalOpen(true);
+  };
+
+  const handleAssign = (game: Game) => {
+    setGameToAssign(game);
+    setIsAssignOpen(true);
   };
 
   const filteredGames = gamesData?.results?.filter((game) =>
@@ -137,8 +156,10 @@ export default function GamesPage() {
                 <thead>
                   <tr>
                     <Th>{t("games.gameName")}</Th>
-                    <Th className="hidden xl:table-cell">{t("games.theme")}</Th>
-                    <Th className="whitespace-nowrap text-right">
+                    <Th className="hidden 2xl:table-cell">
+                      {t("games.theme")}
+                    </Th>
+                    <Th className="hidden whitespace-nowrap text-right lg:table-cell">
                       {t("games.questionsCount")}
                     </Th>
                     <Th className="whitespace-nowrap">{t("games.gameType")}</Th>
@@ -160,15 +181,23 @@ export default function GamesPage() {
                           <IconTile size="sm" tone="brand">
                             <Gamepad2 size={16} />
                           </IconTile>
-                          <span
-                            className="truncate font-medium text-ink"
-                            title={game.name}
-                          >
-                            {game.name}
-                          </span>
+                          <div className="min-w-0">
+                            <span
+                              className="block truncate font-medium text-ink"
+                              title={game.name}
+                            >
+                              {game.name}
+                            </span>
+                            {/* The theme has its own column on wide screens. */}
+                            {game.theme && (
+                              <span className="block truncate text-xs text-gray-500 2xl:hidden">
+                                {game.theme}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </Td>
-                      <Td className="hidden text-gray-500 xl:table-cell">
+                      <Td className="hidden text-gray-500 2xl:table-cell">
                         <span
                           className="block max-w-[14rem] truncate"
                           title={game.theme || undefined}
@@ -176,13 +205,29 @@ export default function GamesPage() {
                           {game.theme || "—"}
                         </span>
                       </Td>
-                      <Td className="text-right tabular-nums">
+                      <Td className="hidden text-right tabular-nums lg:table-cell">
                         {questionsCount}
                       </Td>
                       <Td>
                         <StatusBadge tone={typeTone}>{typeLabel}</StatusBadge>
                       </Td>
-                      <Td className="text-right">
+                      <Td className="whitespace-nowrap text-right">
+                        {canChange(game) && (
+                          <Btn
+                            className="mr-1"
+                            size="sm"
+                            startContent={<BookOpenCheck size={14} />}
+                            title={t("games.homework.assign")}
+                            tone={givenCount(game) > 0 ? "soft" : "outline"}
+                            onPress={() => handleAssign(game)}
+                          >
+                            {givenCount(game) > 0
+                              ? t("games.homework.given", {
+                                  count: givenCount(game),
+                                })
+                              : t("games.homework.assign")}
+                          </Btn>
+                        )}
                         {canChange(game) && (
                           <Dropdown placement="bottom-end">
                             <DropdownTrigger>
@@ -230,6 +275,15 @@ export default function GamesPage() {
                     canChange(game) && (
                       <>
                         <Btn
+                          className="!basis-full"
+                          size="sm"
+                          startContent={<BookOpenCheck size={14} />}
+                          tone="outline"
+                          onPress={() => handleAssign(game)}
+                        >
+                          {t("games.homework.assign")}
+                        </Btn>
+                        <Btn
                           size="sm"
                           startContent={<Pencil size={14} />}
                           tone="outline"
@@ -266,6 +320,14 @@ export default function GamesPage() {
                   }
                   meta={[
                     { label: t("games.questionsCount"), value: questionsCount },
+                    ...(givenCount(game) > 0
+                      ? [
+                          {
+                            label: t("games.homework.givenLabel"),
+                            value: givenCount(game),
+                          },
+                        ]
+                      : []),
                   ]}
                   subtitle={game.theme || undefined}
                   title={game.name}
@@ -299,6 +361,12 @@ export default function GamesPage() {
           setIsEditModalOpen(false);
           setSelectedGame(null);
         }}
+      />
+
+      <AssignGameModal
+        game={gameToAssign}
+        isOpen={isAssignOpen}
+        onClose={() => setIsAssignOpen(false)}
       />
 
       <ConfirmModal

@@ -7,6 +7,7 @@ import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
 import { GameMediaField } from "./GameMediaField";
+import { StudentPicker, type PickedStudent } from "./StudentPicker";
 
 import { GAME_TYPE_LABELS, GameType } from "@/shared/api/games/types";
 import { useCreateGame } from "@/shared/services/games/useCreateGame";
@@ -36,6 +37,8 @@ interface GameFormData {
   gameType: GameType;
   theme: string;
   questions: Question[];
+  /** Who gets the game as homework right away. */
+  students: PickedStudent[];
 }
 
 interface CreateGameModalProps {
@@ -65,6 +68,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
       name: "",
       gameType: GameType.Quiz,
       theme: "",
+      students: [],
       questions: [
         {
           question: "",
@@ -181,7 +185,7 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
       game_type: data.gameType,
       theme: data.theme,
       questions: questionsData,
-      allowed_users: [],
+      allowed_users: data.students.map((s) => s.id),
     };
 
     // Check if any question has a file attached
@@ -613,6 +617,24 @@ export function CreateGameModal({ isOpen, onClose }: CreateGameModalProps) {
           <Plus size={18} />
           {t("games.createModal.addQuestion")}
         </button>
+
+        <section className="flex flex-col gap-4 rounded-3xl bg-canvas p-4 sm:p-5">
+          <div>
+            <h3 className="text-[15px] font-semibold text-ink">
+              {t("games.homework.createTitle")}
+            </h3>
+            <p className="mt-0.5 text-sm text-gray-500">
+              {t("games.homework.createHint")}
+            </p>
+          </div>
+          <Controller
+            control={control}
+            name="students"
+            render={({ field }) => (
+              <StudentPicker value={field.value} onChange={field.onChange} />
+            )}
+          />
+        </section>
       </div>
     </AppModal>
   );
