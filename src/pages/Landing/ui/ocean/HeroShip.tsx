@@ -6,10 +6,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Pointer } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Boy, CrewDefs, Girl, Kid, Teacher } from "./Crew";
+import { Boy, Captain, CrewDefs, Girl, Kid, Teacher } from "./Crew";
 import { ringBell } from "./bell";
-
-import { Dolphin } from "@/shared/ui/brand";
 
 /*
  * The hero: a ship with a speech therapist, three children and the dolphin.
@@ -35,7 +33,7 @@ const ABC_ART = [
   "coral",
 ] as const;
 
-/** Tap areas and speech bubbles, in percent of the 900 × 800 drawing. */
+/** Tap areas and speech bubbles, in percent of the 1000 × 840 drawing. */
 const SPOTS: Record<
   Target,
   {
@@ -45,32 +43,32 @@ const SPOTS: Record<
   }
 > = {
   sail: {
-    area: { left: 33, top: 8, width: 43, height: 27 },
-    say: { x: 54, y: 9, grow: "center" },
+    area: { left: 32, top: 7, width: 43, height: 23 },
+    say: { x: 53, y: 8, grow: "center" },
   },
   dolphin: {
-    area: { left: 7, top: 41, width: 22, height: 27 },
-    say: { x: 17, y: 41, grow: "right" },
-  },
-  boy: {
-    area: { left: 30, top: 47, width: 15, height: 24 },
-    say: { x: 38, y: 47, grow: "center" },
+    area: { left: 29, top: 28, width: 18, height: 28 },
+    say: { x: 39, y: 30, grow: "center" },
   },
   teacher: {
-    area: { left: 46, top: 36, width: 17, height: 36 },
-    say: { x: 54, y: 36, grow: "center" },
+    area: { left: 75, top: 32, width: 19, height: 34 },
+    say: { x: 87, y: 32, grow: "left" },
   },
   girl: {
-    area: { left: 64, top: 47, width: 14, height: 24 },
-    say: { x: 71, y: 47, grow: "center" },
+    area: { left: 11, top: 40, width: 18, height: 31 },
+    say: { x: 21, y: 40, grow: "right" },
+  },
+  boy: {
+    area: { left: 48, top: 43, width: 16, height: 31 },
+    say: { x: 55, y: 43, grow: "center" },
   },
   kid: {
-    area: { left: 79, top: 42, width: 14, height: 25 },
-    say: { x: 86, y: 41, grow: "left" },
+    area: { left: 63, top: 46, width: 13, height: 26 },
+    say: { x: 70, y: 46, grow: "center" },
   },
   bell: {
-    area: { left: 90, top: 27, width: 10, height: 13 },
-    say: { x: 95, y: 27, grow: "left" },
+    area: { left: 92, top: 24, width: 10, height: 12 },
+    say: { x: 97, y: 24, grow: "left" },
   },
 };
 
@@ -81,7 +79,8 @@ const PENNANT = {
 } as Vars;
 
 /** The ship's side from the deck line down; the bow points at the title. */
-const SHEER = "M44 446C190 560 330 588 470 588C630 588 752 566 868 492";
+const SHEER = "M36 468C180 590 350 620 510 620C690 620 838 592 966 508";
+const HULL = `${SHEER}C958 640 920 750 850 850H230C140 752 66 620 36 468Z`;
 
 const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
   left: 12 + ((i * 47) % 78),
@@ -155,50 +154,47 @@ export function HeroShip({ className }: { className?: string }) {
         <svg
           aria-hidden="true"
           className="block w-full select-none overflow-visible"
-          viewBox="0 0 900 800"
+          viewBox="0 0 1000 840"
         >
           <defs>
             <CrewDefs />
-            <linearGradient id="hs-wood" x1="0" x2="1" y1="0" y2="0">
-              <stop offset="0" stopColor="#ffdca0" />
-              <stop offset="1" stopColor="#dd9a4c" />
-            </linearGradient>
-            <linearGradient id="hs-gold" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ffe48f" />
-              <stop offset="1" stopColor="#f7b32f" />
-            </linearGradient>
-            <linearGradient id="hs-cloth" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="1" stopColor="#dcebff" />
-            </linearGradient>
-            <linearGradient id="hs-coral" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ff9d9d" />
-              <stop offset="1" stopColor="#f3677f" />
-            </linearGradient>
-            <linearGradient id="hs-yellow" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ffe38a" />
-              <stop offset="1" stopColor="#ffbe3d" />
-            </linearGradient>
-            <linearGradient id="hs-hull" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#ffffff" />
-              <stop offset="1" stopColor="#d9e9fb" />
-            </linearGradient>
-            <linearGradient id="hs-bottom" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#4aa9fb" />
-              <stop offset="1" stopColor="#1c62d6" />
-            </linearGradient>
+            {(
+              [
+                ["cloth", "#ffffff", "#e4f0ff"],
+                ["coral", "#ff7a4a", "#f2452a"],
+                ["yellow", "#ffd52e", "#ffb300"],
+                ["hull", "#ffbd3f", "#f58f27"],
+                ["inside", "#a34f1c", "#7d3813"],
+                ["rail", "#3aa0ff", "#0b6be0"],
+                ["glass", "#c9ecff", "#4fb0ff"],
+              ] as const
+            ).map(([id, from, to]) => (
+              <linearGradient
+                key={id}
+                id={`hs-${id}`}
+                x1="0"
+                x2="0"
+                y1="0"
+                y2="1"
+              >
+                <stop offset="0" stopColor={from} />
+                <stop offset="1" stopColor={to} />
+              </linearGradient>
+            ))}
             <clipPath id="hs-hull-clip">
-              <path
-                d={`${SHEER}C862 610 830 716 762 800H206C126 716 70 590 44 446Z`}
-              />
+              <path d={HULL} />
+            </clipPath>
+            {/* The air above the deck and the hull: nobody sticks out below */}
+            <clipPath id="hs-deck-clip">
+              <path d="M-400-600H1500V508H966C958 640 920 750 850 850H230C140 752 66 620 36 468H-400Z" />
             </clipPath>
           </defs>
 
           {/* Ropes */}
           <path
-            d="M488 26 58 452M488 26 856 262"
+            d="M530 24 50 470M530 24 938 220"
             fill="none"
-            opacity=".85"
+            opacity=".9"
             stroke="#fff3d6"
             strokeWidth="4"
           />
@@ -206,52 +202,35 @@ export function HeroShip({ className }: { className?: string }) {
           {/* Main mast with its pennant */}
           <path
             className="ocean-sway"
-            d="M496 14C530-2 552 26 590 10C574 26 574 38 588 50C552 62 530 36 496 50Z"
+            d="M538 12C574-6 596 24 636 8C620 24 620 38 634 50C596 62 574 36 538 50Z"
             fill="url(#hs-coral)"
             style={PENNANT}
           />
-          <rect
-            fill="url(#hs-wood)"
-            height="580"
-            rx="9"
-            width="18"
-            x="479"
-            y="10"
-          />
+          <rect fill="#b8652f" height="600" rx="9" width="20" x="520" y="8" />
+          <rect fill="#8f4a20" height="600" rx="4" width="8" x="532" y="8" />
 
           {/* Jib towards the bow */}
           <path
-            d="M284 236C214 300 150 356 84 432C150 400 226 372 292 366C276 326 274 280 284 236Z"
+            d="M318 214C244 288 158 362 74 444C146 408 226 384 326 372C308 322 306 268 318 214Z"
             fill="url(#hs-yellow)"
           />
           <path
-            d="M262 282C254 306 254 326 260 348"
-            fill="none"
-            opacity=".6"
-            stroke="#fff"
-            strokeLinecap="round"
-            strokeWidth="9"
+            d="M318 214C296 268 292 326 300 376L326 372C308 322 306 268 318 214Z"
+            fill="#f09a00"
           />
 
           {/* Mizzen mast with the bell */}
-          <rect
-            fill="url(#hs-wood)"
-            height="330"
-            rx="7"
-            width="14"
-            x="849"
-            y="196"
-          />
+          <rect fill="#b8652f" height="360" rx="7" width="16" x="930" y="176" />
+          <rect fill="#8f4a20" height="360" rx="3" width="6" x="940" y="176" />
           <path
             className="ocean-sway"
-            d="M862 198C884 188 898 206 922 196C912 206 912 214 921 222C898 230 884 214 862 222Z"
+            d="M946 178C970 166 986 188 1012 176C1000 188 1000 198 1010 208C986 216 970 196 946 206Z"
             fill="url(#hs-yellow)"
             style={{ ...PENNANT, "--delay": "-1.2s" } as Vars}
           />
           <path
-            d="M856 232h34"
-            fill="none"
-            stroke="url(#hs-wood)"
+            d="M938 224h34"
+            stroke="#b8652f"
             strokeLinecap="round"
             strokeWidth="10"
           />
@@ -262,25 +241,19 @@ export function HeroShip({ className }: { className?: string }) {
               { transformBox: "fill-box", transformOrigin: "50% 0%" } as Vars
             }
           >
+            <circle cx="970" cy="291" fill="#e08a00" r="7" />
             <path
-              d="M888 236v8M868 288c6-6 7-14 7-24 0-10 5-18 13-18s13 8 13 18c0 10 1 18 7 24Z"
-              fill="url(#hs-gold)"
-              stroke="#d98f1a"
-              strokeLinejoin="round"
-              strokeWidth="3"
+              d="M970 228c4 0 6 3 6 8 12 3 17 13 17 24 0 12 2 19 9 26H938c7-7 9-14 9-26 0-11 5-21 17-24 0-5 2-8 6-8Z"
+              fill="url(#hs-yellow)"
             />
-            <circle cx="888" cy="293" fill="#d98f1a" r="6" />
+            <path
+              d="M976 236c12 3 17 13 17 24 0 12 2 19 9 26h-20c4-16 2-36-6-50Z"
+              fill="#f09a00"
+            />
           </g>
 
           {/* The sail: a page of the sea alphabet */}
-          <rect
-            fill="url(#hs-wood)"
-            height="16"
-            rx="8"
-            width="408"
-            x="286"
-            y="62"
-          />
+          <rect fill="#b8652f" height="16" rx="8" width="436" x="312" y="54" />
           <g
             key={`sail-${taps.sail ?? 0}-${taps.teacher ?? 0}`}
             className={cn((taps.sail || taps.teacher) && "ocean-billow")}
@@ -289,149 +262,218 @@ export function HeroShip({ className }: { className?: string }) {
             }
           >
             <path
-              d="M306 74C400 62 580 62 674 74C712 138 714 208 694 276C606 246 374 246 286 276C266 208 268 138 306 74Z"
+              d="M332 66C430 54 630 54 728 66C764 124 766 186 746 250C650 224 410 224 314 250C294 186 296 124 332 66Z"
               fill="url(#hs-cloth)"
             />
             <path
-              d="M306 74C400 62 580 62 674 74L682 90C586 77 394 77 298 90Z"
-              fill="#ff8492"
+              d="M728 66C764 124 766 186 746 250C732 246 716 243 700 240C724 180 722 120 696 63C708 64 718 65 728 66Z"
+              fill="#c8dfff"
             />
             <path
-              d="M292 118C282 164 282 208 292 248"
-              fill="none"
-              stroke="#fff"
-              strokeLinecap="round"
-              strokeWidth="10"
+              d="M332 66C430 54 630 54 728 66L738 84C632 70 428 70 322 84Z"
+              fill="url(#hs-coral)"
             />
             <text
               className="ocean-title"
-              fill="#0b6fd0"
-              fontSize="136"
+              fill="#0c86ff"
+              fontSize="132"
               textAnchor="middle"
-              x="394"
-              y="208"
+              x="424"
+              y="196"
             >
               {letter}
             </text>
             <image
-              height="118"
+              height="108"
               href={`/illustrations/sea/${ABC_ART[page % ABC_ART.length]}.svg`}
               width="180"
-              x="482"
-              y="92"
+              x="514"
+              y="84"
             />
             <text
               className="ocean-title"
-              fill="#17406f"
+              fill="#0b2a5c"
               fontSize="34"
               textAnchor="middle"
-              x="572"
-              y="240"
+              x="604"
+              y="220"
             >
               {word}
             </text>
           </g>
 
-          {/* Railing */}
-          <g stroke="#fff" strokeLinecap="round" strokeWidth="9">
-            {RAIL.map(([x, y]) => (
-              <path key={x} d={`M${x} ${y + 6}v-42`} />
-            ))}
-          </g>
+          {/* Inside of the ship, behind the crew */}
           <path
-            d="M250 517C330 540 400 548 470 548C600 548 712 534 836 474"
+            d="M36 468C260 536 740 562 966 508C838 592 690 620 510 620C350 620 180 590 36 468Z"
+            fill="url(#hs-inside)"
+          />
+          <path
+            d="M36 468C260 536 740 562 966 508"
             fill="none"
-            stroke="url(#hs-gold)"
+            stroke="#0b5cc2"
             strokeLinecap="round"
-            strokeWidth="11"
+            strokeWidth="12"
           />
 
-          {/* The crew, from the bow to the stern */}
-          <g className="ocean-idle" style={{ "--delay": "-0.3s" } as Vars}>
-            <g
-              key={hopKey("dolphin")}
-              className={hopClass("dolphin", "ocean-leap")}
-            >
-              <Dolphin height="242" width="222" x="66" y="328" />
-            </g>
-          </g>
-          <g transform="translate(344 452)">
-            <g className="ocean-idle" style={{ "--delay": "-1.1s" } as Vars}>
-              <g key={hopKey("boy")} className={hopClass("boy")}>
-                <Boy talking={talking("boy")} />
+          {/* The crew */}
+          <g clipPath="url(#hs-deck-clip)">
+            <g className="ocean-idle" style={{ "--delay": "-0.3s" } as Vars}>
+              <g
+                key={hopKey("dolphin")}
+                className={hopClass("dolphin", "ocean-leap")}
+              >
+                <g transform="translate(270 223) scale(.331)">
+                  <Captain talking={talking("dolphin")} />
+                </g>
               </g>
             </g>
-          </g>
-          <g transform="translate(782 432) scale(.92)">
-            <g className="ocean-idle" style={{ "--delay": "-2.3s" } as Vars}>
-              <g key={hopKey("kid")} className={hopClass("kid")}>
-                <Kid talking={talking("kid")} />
-              </g>
-            </g>
-          </g>
-          <g transform="translate(488 386)">
             <g className="ocean-idle" style={{ "--delay": "-1.7s" } as Vars}>
               <g key={hopKey("teacher")} className={hopClass("teacher")}>
-                <Teacher letter={letter} talking={talking("teacher")} />
+                <g transform="translate(866 356) scale(.42)">
+                  <Teacher letter={letter} talking={talking("teacher")} />
+                </g>
               </g>
             </g>
-          </g>
-          <g transform="translate(644 456)">
             <g className="ocean-idle" style={{ "--delay": "-0.7s" } as Vars}>
               <g key={hopKey("girl")} className={hopClass("girl")}>
-                <Girl talking={talking("girl")} />
+                <g transform="translate(206 422) scale(.37)">
+                  <Girl talking={talking("girl")} />
+                </g>
+              </g>
+            </g>
+            <g className="ocean-idle" style={{ "--delay": "-1.1s" } as Vars}>
+              <g key={hopKey("boy")} className={hopClass("boy")}>
+                <g transform="translate(554 426) scale(.37)">
+                  <Boy talking={talking("boy")} />
+                </g>
+              </g>
+            </g>
+            <g className="ocean-idle" style={{ "--delay": "-2.3s" } as Vars}>
+              <g key={hopKey("kid")} className={hopClass("kid")}>
+                <g transform="translate(696 458) scale(.34)">
+                  <Kid talking={talking("kid")} />
+                </g>
               </g>
             </g>
           </g>
 
           {/* The side of the ship */}
           <g clipPath="url(#hs-hull-clip)">
-            <path d="M0 420h900v400H0z" fill="url(#hs-hull)" />
+            <path d="M0 440h1000v420H0z" fill="url(#hs-hull)" />
             <path
-              d="M40 486C190 596 330 624 470 624C630 624 756 602 874 528"
+              d="M966 508C958 640 920 750 850 850H650C790 780 868 680 880 556Z"
+              fill="#d96f1c"
+              opacity=".4"
+            />
+            <g
               fill="none"
-              stroke="#ff8492"
-              strokeWidth="9"
-            />
+              opacity=".5"
+              stroke="#d8761c"
+              strokeLinecap="round"
+              strokeWidth="5"
+            >
+              <path d="M30 522C180 644 350 674 510 674C690 674 838 646 976 562" />
+              <path d="M30 576C180 698 350 728 510 728C690 728 838 700 976 616" />
+              <path d="M150 582v44M876 610v46M200 662v42M812 682v44" />
+            </g>
             <path
-              d="M0 726Q460 776 900 726V820H0Z"
-              fill="url(#hs-bottom)"
-              stroke="#ff8492"
-              strokeWidth="12"
+              d="M0 748C180 800 340 812 510 812C690 812 850 794 1000 740V860H0Z"
+              fill="url(#hs-coral)"
+              stroke="#fff"
+              strokeWidth="11"
             />
           </g>
           <path
             d={SHEER}
             fill="none"
-            stroke="#f7b32f"
+            stroke="url(#hs-rail)"
             strokeLinecap="round"
-            strokeWidth="24"
+            strokeWidth="28"
           />
           <path
             d={SHEER}
             fill="none"
-            stroke="#ffe48f"
+            stroke="#8fcbff"
             strokeLinecap="round"
-            strokeWidth="9"
-            transform="translate(0 -5)"
+            strokeWidth="7"
+            transform="translate(0 -7)"
           />
 
-          {/* Little hands on the rail */}
-          <g fill="url(#crew-skin)">
-            <circle cx="382" cy="575" r="13" />
-            <circle cx="446" cy="580" r="13" />
-            <circle cx="606" cy="575" r="13" />
-          </g>
-          <circle cx="744" cy="548" fill="url(#crew-skin-warm)" r="12" />
+          {/* Porthole and life ring */}
+          <circle cx="206" cy="668" fill="#fff" r="36" />
+          <circle cx="206" cy="668" fill="url(#hs-glass)" r="25" />
+          <path
+            d="M190 664C194 652 204 647 214 648"
+            fill="none"
+            stroke="#fff"
+            strokeLinecap="round"
+            strokeWidth="7"
+          />
+          <circle
+            cx="806"
+            cy="664"
+            fill="none"
+            r="28"
+            stroke="#fff"
+            strokeWidth="20"
+          />
+          <circle
+            cx="806"
+            cy="664"
+            fill="none"
+            r="28"
+            stroke="#ff5c36"
+            strokeDasharray="22 21.98"
+            strokeWidth="20"
+          />
 
-          {/* The task, later the praise */}
+          {/* A gull rests on the bow */}
+          <g className="ocean-idle" style={{ "--delay": "-2.9s" } as Vars}>
+            <g transform="translate(130 92) scale(-.8 .8)">
+              <path
+                d="M66 468v26M82 468v28"
+                stroke="#ff8a1f"
+                strokeLinecap="round"
+                strokeWidth="5"
+              />
+              <path
+                d="M22 452C40 456 48 446 58 438C66 430 76 428 84 428C82 412 94 400 108 402C122 404 128 418 122 430C116 452 104 476 74 476C50 476 34 466 22 452Z"
+                fill="#fff"
+              />
+              <path
+                d="M14 446C36 452 46 436 66 434C84 434 94 446 88 456C70 470 34 464 14 446Z"
+                fill="#a9c3e6"
+              />
+              <path
+                d="M14 446C24 450 32 448 38 446C40 454 34 458 28 456Z"
+                fill="#33507e"
+              />
+              <path
+                d="M123 412L144 420C142 426 130 428 122 426Z"
+                fill="#ffb000"
+              />
+              <circle cx="110" cy="414" fill="#071330" r="4.5" />
+            </g>
+          </g>
+
+          {/* The board with the task, later with the praise */}
+          <rect
+            fill="#fff"
+            height="92"
+            rx="26"
+            stroke="#ffd84f"
+            strokeWidth="7"
+            width="436"
+            x="292"
+            y="642"
+          />
           <text
             className="ocean-title"
-            fill="#17406f"
-            fontSize="31"
+            fill="#0b2a5c"
+            fontSize="29"
             textAnchor="middle"
-            x="470"
-            y="664"
+            x="510"
+            y="677"
           >
             {found === CREW.length
               ? t("landing.ocean.ship.done")
@@ -442,7 +484,7 @@ export function HeroShip({ className }: { className?: string }) {
           {CREW.map((mate, i) => (
             <g
               key={mate}
-              transform={`translate(${330 + i * 56} ${706 - Math.abs(i - 2.5) * 3})`}
+              transform={`translate(${380 + i * 52} 707) scale(.78)`}
             >
               <path
                 key={taps[mate] ? "on" : "off"}
@@ -451,8 +493,8 @@ export function HeroShip({ className }: { className?: string }) {
                   taps[mate] && "ocean-star",
                 )}
                 d="M0-21 6-7 21-5.5 9.5 4.5 13 19.5 0 11.5-13 19.5-9.5 4.5-21-5.5-6-7Z"
-                fill={taps[mate] ? "#ffc12e" : "#c9dcf2"}
-                stroke={taps[mate] ? "#ffc12e" : "#c9dcf2"}
+                fill={taps[mate] ? "#ffc600" : "#d3e2f5"}
+                stroke={taps[mate] ? "#ffc600" : "#d3e2f5"}
                 strokeLinejoin="round"
                 strokeWidth="7"
               />
@@ -483,7 +525,7 @@ export function HeroShip({ className }: { className?: string }) {
         {found === 0 && (
           <span
             aria-hidden="true"
-            className="ocean-tap-hint pointer-events-none absolute left-[70.5%] top-[29%] flex h-9 w-9 items-center justify-center rounded-full text-[#8a4b00] lg:h-12 lg:w-12"
+            className="ocean-tap-hint pointer-events-none absolute left-[71%] top-[23%] flex h-9 w-9 items-center justify-center rounded-full text-[#8a4b00] lg:h-12 lg:w-12"
           >
             <Pointer className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.5} />
           </span>
@@ -526,15 +568,6 @@ export function HeroShip({ className }: { className?: string }) {
     </div>
   );
 }
-
-const RAIL = [
-  [262, 556],
-  [300, 566],
-  [412, 584],
-  [560, 584],
-  [704, 566],
-  [832, 512],
-] as const;
 
 function Bubble({
   text,
