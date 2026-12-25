@@ -5,6 +5,8 @@ import { cn } from "@heroui/theme";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
+import { speak } from "./voice";
+
 /*
  * Sea creatures that answer a tap with a sound to repeat. They swim in the
  * lanes between the sections and wait while they are talking.
@@ -26,22 +28,27 @@ export function SeaFriend({
   flip?: boolean;
   onTalk?: (talking: boolean) => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [taps, setTaps] = useState(0);
   const [talking, setTalking] = useState(false);
   const timer = useRef<number>();
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const talk = () => {
-    setTaps((n) => n + 1);
-    setTalking(true);
-    onTalk?.(true);
+  const hideIn = (ms: number) => {
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       setTalking(false);
       onTalk?.(false);
-    }, 3000);
+    }, ms);
+  };
+
+  const talk = () => {
+    setTaps((n) => n + 1);
+    setTalking(true);
+    onTalk?.(true);
+    hideIn(8000);
+    speak(`${i18n.language}/${who}`, (heard) => hideIn(heard ? 700 : 3000));
   };
 
   return (

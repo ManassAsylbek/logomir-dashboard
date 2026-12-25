@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { INNER, SECTION, btn } from "../components/landingUi";
 
 import { Reveal, SeaHeading } from "./Ocean";
+import { speak } from "./voice";
 
 import { Dolphin } from "@/shared/ui/brand";
 
@@ -26,25 +27,26 @@ import { Dolphin } from "@/shared/ui/brand";
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-/** Open syllables that work in Russian and in Kyrgyz alike. */
-const SYLLABLES = [
-  "МА",
-  "ПА",
-  "БА",
-  "ДА",
-  "ТА",
-  "НА",
-  "ЛА",
-  "РА",
-  "СА",
-  "ША",
-  "ЖА",
-  "МУ",
-  "ЛО",
-  "РЫ",
-  "СИ",
-  "КУ",
-];
+/** Open syllables that work in Russian and in Kyrgyz alike, and their clips. */
+const CLIPS: Record<string, string> = {
+  МА: "ma",
+  ПА: "pa",
+  БА: "ba",
+  ДА: "da",
+  ТА: "ta",
+  НА: "na",
+  ЛА: "la",
+  РА: "ra",
+  СА: "sa",
+  ША: "sha",
+  ЖА: "zha",
+  МУ: "mu",
+  ЛО: "lo",
+  РЫ: "ry",
+  СИ: "si",
+  КУ: "ku",
+};
+const SYLLABLES = Object.keys(CLIPS);
 
 /** Where each bubble rises: lane (0..1), size, speed, sway and tint. */
 const LANES = [
@@ -167,6 +169,7 @@ function SyllableGame() {
         700,
       );
     }
+    speak(`syl/${CLIPS[syl]}`);
     setSaid({ id: nextId(), syl });
     setCount((c) => c + 1);
     setSlots((list) =>

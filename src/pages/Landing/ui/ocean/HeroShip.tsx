@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { Boy, Captain, CrewDefs, Girl, Kid, Teacher } from "./Crew";
 import { ringBell } from "./bell";
+import { hush, speak } from "./voice";
 
 /*
  * The hero: a ship with a speech therapist, three children and the dolphin.
@@ -91,7 +92,7 @@ const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
 }));
 
 export function HeroShip({ className }: { className?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [taps, setTaps] = useState<Partial<Record<Target, number>>>({});
   const [active, setActive] = useState<Target | null>(null);
   const [hot, setHot] = useState<Target | null>(null);
@@ -111,24 +112,53 @@ export function HeroShip({ className }: { className?: string }) {
 
   const found = CREW.filter((mate) => taps[mate]).length;
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      hush();
+    },
+    [],
+  );
 
   const phrases = (who: Target) =>
     who === "sail"
       ? [`${letter} — ${word}`]
       : t(`landing.ocean.ship.${who}`).split("\n");
 
+  const hideIn = (ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setActive(null), ms);
+  };
+
   const say = (who: Target) => {
     const next = { ...taps, [who]: (taps[who] ?? 0) + 1 };
+    const complete =
+      CREW.every((mate) => next[mate]) && !CREW.every((mate) => taps[mate]);
 
     setTaps(next);
     setActive(who);
-    if (who === "bell") ringBell();
-    if (CREW.every((mate) => next[mate]) && !CREW.every((mate) => taps[mate])) {
-      setCheer((n) => n + 1);
+    if (complete) setCheer((n) => n + 1);
+    if (who === "bell") {
+      hush();
+      ringBell();
+      hideIn(3600);
+
+      return;
     }
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setActive(null), 3600);
+
+    // The bubble stays for as long as the phrase sounds.
+    const lines =
+      who === "sail"
+        ? abc.length
+        : t(`landing.ocean.ship.${who}`).split("\n").length;
+    // The first tap turns the sail to its second page.
+    const n = who === "sail" ? next.sail! : next[who]! - 1;
+
+    hideIn(8000);
+    speak(`${i18n.language}/${who}-${(n % lines) + 1}`, (heard) => {
+      hideIn(heard ? 900 : 3600);
+      if (complete) speak(`${i18n.language}/done`);
+    });
   };
 
   const line = (who: Target) => {
