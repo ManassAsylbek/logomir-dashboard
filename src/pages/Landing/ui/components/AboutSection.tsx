@@ -6,7 +6,6 @@ import {
   CARD,
   CARD_HOVER,
   Eyebrow,
-  ICON_TILE,
   INNER,
   SECTION,
   SHEET,
@@ -35,63 +34,39 @@ const TILE_BGS = [
   "bg-green-50",
 ];
 
+// Each card: an illustration on a tinted stage, then the copy.
 const MAIN_DIRECTIONS_META = [
   {
-    tile: "bg-green-50",
-    accent: "text-[#178f57]",
-    glow: "bg-[#3cb96a]/20",
+    icon: "/illustrations/specialists/speech.svg",
+    stage:
+      "bg-[radial-gradient(circle_at_50%_45%,#c4f0d8_0%,#e9faf0_55%,#f6fdf9_100%)]",
+    glow: "bg-[#3cb96a]/30",
     hover: "hover:ring-[#3cb96a]/30 hover:shadow-[#3cb96a]/15",
     bar: "from-[#22bb79] to-[#3cb96a]",
-    icon: (
-      <>
-        <rect height="12.5" rx="4" width="17" x="3.5" y="4" />
-        <path d="M8.5 16.5v3.2l3.6-3.2" />
-        <path d="M8.5 8.6v3.3M12 7.4v5.7M15.5 8.6v3.3" />
-      </>
-    ),
   },
   {
-    tile: "bg-blue-50",
-    accent: "text-blue-600",
-    glow: "bg-blue-400/20",
+    icon: "/illustrations/specialists/thinking.svg",
+    stage:
+      "bg-[radial-gradient(circle_at_50%_45%,#d7e6fd_0%,#ecf3fe_55%,#f7faff_100%)]",
+    glow: "bg-blue-400/30",
     hover: "hover:ring-blue-400/30 hover:shadow-blue-400/15",
     bar: "from-blue-400 to-blue-600",
-    icon: (
-      <>
-        <circle cx="7.6" cy="7.6" r="3.3" />
-        <rect height="6.6" rx="1.6" width="6.6" x="13.1" y="4.3" />
-        <path d="M7.6 13.2 11 19.7H4.2z" />
-        <path d="m16.4 13.2 3.3 3.3-3.3 3.3-3.3-3.3z" />
-      </>
-    ),
   },
   {
-    tile: "bg-purple-50",
-    accent: "text-purple-600",
-    glow: "bg-purple-400/20",
+    icon: "/illustrations/specialists/aba.svg",
+    stage:
+      "bg-[radial-gradient(circle_at_50%_45%,#e7dcfd_0%,#f4effe_55%,#faf7ff_100%)]",
+    glow: "bg-purple-400/30",
     hover: "hover:ring-purple-400/30 hover:shadow-purple-400/15",
     bar: "from-purple-400 to-purple-600",
-    icon: (
-      <>
-        <path d="M3.6 20.4h4.3v-4.3h4.3v-4.3h4.3" />
-        <path d="M17.8 3.8c.45 2.4 1.15 3.15 3.6 3.6-2.45.45-3.15 1.15-3.6 3.6-.45-2.4-1.15-3.15-3.6-3.6 2.45-.45 3.15-1.15 3.6-3.6Z" />
-      </>
-    ),
   },
   {
-    tile: "bg-yellow-50",
-    accent: "text-amber-700",
-    glow: "bg-amber-400/20",
+    icon: "/illustrations/specialists/school.svg",
+    stage:
+      "bg-[radial-gradient(circle_at_50%_45%,#fdeabd_0%,#fdf7e6_55%,#fffcf3_100%)]",
+    glow: "bg-amber-400/30",
     hover: "hover:ring-amber-400/30 hover:shadow-amber-400/15",
     bar: "from-amber-400 to-amber-600",
-    icon: (
-      <>
-        <path d="M8.5 7.5V6.2a3.5 3.5 0 0 1 7 0v1.3" />
-        <rect height="13" rx="4" width="15" x="4.5" y="7.5" />
-        <path d="M4.6 12.6h14.8" />
-        <path d="M9.4 20.5v-4.4c0-.7.6-1.3 1.3-1.3h2.6c.7 0 1.3.6 1.3 1.3v4.4" />
-      </>
-    ),
   },
 ];
 
@@ -221,41 +196,40 @@ export function AboutSection() {
                   key={d.value}
                   // Plain concatenation: tailwind-merge would drop the custom
                   // hover shadow in favour of the tinted shadow colour.
-                  className={`${CARD} ${CARD_HOVER} group relative flex flex-col overflow-hidden p-7 md:p-9 ${meta.hover}`}
+                  className={`${CARD} ${CARD_HOVER} group relative flex flex-col overflow-hidden sm:flex-row ${meta.hover}`}
                 >
+                  {/* Illustration stage */}
                   <div
-                    className={`pointer-events-none absolute -top-20 -right-20 h-44 w-44 rounded-full blur-3xl opacity-0 transition-opacity duration-500 group-hover:opacity-100 ${meta.glow}`}
-                  />
-                  <div
-                    className={cn(
-                      ICON_TILE,
-                      "relative h-14 w-14 transition-transform duration-300 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-16 md:w-16",
-                      meta.tile,
-                      meta.accent,
-                    )}
+                    className={`relative flex shrink-0 items-center justify-center overflow-hidden px-6 py-7 sm:w-40 md:w-44 ${meta.stage}`}
                   >
-                    <svg
+                    <span
                       aria-hidden="true"
-                      className="h-8 w-8 md:h-9 md:w-9"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      viewBox="0 0 24 24"
-                    >
-                      {meta.icon}
-                    </svg>
+                      className={`pointer-events-none absolute top-1/2 left-1/2 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70 blur-2xl transition-opacity duration-500 group-hover:opacity-100 motion-reduce:transition-none ${meta.glow}`}
+                    />
+                    <span className="relative flex h-20 w-20 items-center justify-center rounded-3xl bg-white shadow-[0_12px_26px_rgba(16,42,30,0.10)] ring-1 ring-black/5 transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-24 md:w-24 md:rounded-[28px]">
+                      <img
+                        alt=""
+                        aria-hidden="true"
+                        className="h-14 w-14 object-contain md:h-16 md:w-16"
+                        decoding="async"
+                        loading="lazy"
+                        src={meta.icon}
+                      />
+                    </span>
                   </div>
-                  <h3 className="relative mt-5 text-xl font-bold leading-snug text-ink md:text-2xl">
-                    {d.value}
-                  </h3>
-                  <p className="relative mt-2 flex-1 text-[15px] leading-relaxed text-gray-500 md:text-base">
-                    {d.label}
-                  </p>
-                  <div
-                    className={`relative mt-6 h-1.5 w-10 rounded-full bg-gradient-to-r transition-all duration-300 group-hover:w-20 motion-reduce:transition-none ${meta.bar}`}
-                  />
+
+                  {/* Copy */}
+                  <div className="flex flex-1 flex-col p-6 md:p-7">
+                    <h3 className="text-xl font-bold leading-snug text-ink md:text-2xl">
+                      {d.value}
+                    </h3>
+                    <p className="mt-2 flex-1 text-[15px] leading-relaxed text-gray-500 md:text-base">
+                      {d.label}
+                    </p>
+                    <div
+                      className={`mt-5 h-1.5 w-10 rounded-full bg-gradient-to-r transition-all duration-300 group-hover:w-20 motion-reduce:transition-none ${meta.bar}`}
+                    />
+                  </div>
                 </div>
               );
             })}
