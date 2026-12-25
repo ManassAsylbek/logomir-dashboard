@@ -5,7 +5,7 @@ import { cn } from "@heroui/theme";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
-import { speak } from "./voice";
+import { BUBBLE_MS, speak } from "./voice";
 
 /*
  * Sea creatures that answer a tap with a sound to repeat. They swim in the
@@ -47,8 +47,8 @@ export function SeaFriend({
     setTaps((n) => n + 1);
     setTalking(true);
     onTalk?.(true);
-    hideIn(8000);
-    speak(`${i18n.language}/${who}`, (heard) => hideIn(heard ? 700 : 3000));
+    speak(`${i18n.language}/${who}`, (how) => hideIn(BUBBLE_MS[how]));
+    hideIn(9000);
   };
 
   return (

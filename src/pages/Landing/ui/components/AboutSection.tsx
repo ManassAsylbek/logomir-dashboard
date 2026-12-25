@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { Reveal, SeaHeading, Squiggle } from "../ocean/Ocean";
 import { KeyScroll, Porthole, SubmarineCard } from "../ocean/SeaCards";
+import { TalkingDolphin } from "../ocean/TalkingDolphin";
 
 import { AppSection } from "./AppSection";
 import { INNER, SECTION } from "./landingUi";
@@ -149,9 +150,10 @@ export function AboutSection() {
               aria-hidden="true"
               className="absolute inset-[8%] rounded-full bg-[#7fd3ff]/30 blur-3xl"
             />
-            <Dolphin
-              aria-hidden="true"
-              className="relative w-44 motion-safe:animate-bob md:w-72"
+            <TalkingDolphin
+              className="w-44 md:w-72"
+              clip="mission"
+              label={t("landing.ocean.mission")}
             />
             {[
               { l: 62, b: 92, s: 14, d: 0 },

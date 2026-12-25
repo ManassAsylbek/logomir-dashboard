@@ -23,6 +23,12 @@ describe("voice clips", () => {
     };
     const clips = [
       "done",
+      "bell",
+      "treasure",
+      "mission",
+      "game-done",
+      "breath-good",
+      "breath-more",
       ...Object.keys(lanes.names),
       ...Object.entries(talkers).flatMap(([who, text]) =>
         Array.from({ length: lines(text) }, (_, i) => `${who}-${i + 1}`),
@@ -56,7 +62,7 @@ describe("speak", () => {
     );
   });
 
-  it("reports only the phrase that was not cut off", async () => {
+  it("tells a cut off phrase from the one heard to the end", async () => {
     const { speak } = await import("../voice");
     const first = vi.fn();
     const second = vi.fn();
@@ -70,8 +76,8 @@ describe("speak", () => {
 
     expect(players).toHaveLength(1);
     expect(players[0].src).toBe("/voice/ru/girl-1.mp3");
-    expect(first).not.toHaveBeenCalled();
-    expect(second.mock.calls).toEqual([[true]]);
+    expect(first.mock.calls).toEqual([["cut"]]);
+    expect(second.mock.calls).toEqual([["heard"]]);
   });
 
   it("says so when a recording cannot be played", async () => {
@@ -81,6 +87,6 @@ describe("speak", () => {
     speak("ru/none", done);
     (players[0].onerror as unknown as () => void)();
 
-    expect(done.mock.calls).toEqual([[false]]);
+    expect(done.mock.calls).toEqual([["failed"]]);
   });
 });

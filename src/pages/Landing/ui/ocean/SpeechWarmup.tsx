@@ -13,7 +13,7 @@ import { useTranslation } from "react-i18next";
 import { INNER, SECTION, btn } from "../components/landingUi";
 
 import { Reveal, SeaHeading } from "./Ocean";
-import { speak } from "./voice";
+import { hush, speak } from "./voice";
 
 import { Dolphin } from "@/shared/ui/brand";
 
@@ -137,7 +137,7 @@ function nextSyllable(taken: string[]) {
 }
 
 function SyllableGame() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const tankRef = useRef<HTMLDivElement>(null);
   const [slots, setSlots] = useState<Slot[]>(() =>
     LANES.map((_, i) => ({
@@ -169,7 +169,11 @@ function SyllableGame() {
         700,
       );
     }
-    speak(`syl/${CLIPS[syl]}`);
+    const last = count + 1 >= GOAL;
+
+    speak(`syl/${CLIPS[syl]}`, (how) => {
+      if (last && how !== "cut") speak(`${i18n.language}/game-done`);
+    });
     setSaid({ id: nextId(), syl });
     setCount((c) => c + 1);
     setSlots((list) =>
@@ -399,6 +403,7 @@ function BreathGame() {
 
   const start = () => {
     if (holding) return;
+    hush();
     startedAt.current = performance.now();
     setElapsed(0);
     setResult(null);
@@ -414,7 +419,10 @@ function BreathGame() {
     // A quick tap is not a breath.
     if (s < 0.4) return;
     setBest((b) => Math.max(b, s));
-    setResult(s >= BREATH_TARGET ? "good" : "more");
+    const verdict = s >= BREATH_TARGET ? "good" : "more";
+
+    setResult(verdict);
+    speak(`${i18n.language}/breath-${verdict}`);
   };
 
   const onPointerDown = (e: ReactPointerEvent<HTMLButtonElement>) => {

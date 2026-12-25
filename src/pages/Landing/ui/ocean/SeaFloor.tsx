@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@heroui/theme";
 import { AnimatePresence, motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 
 import { SeaFriend } from "./SeaFriend";
+import { BUBBLE_MS, speak } from "./voice";
 
 /*
  * The bottom of the sea under the footer. Three things on it answer a tap:
@@ -63,19 +64,27 @@ const PLANTS: { src: string; place: string; t?: string; delay?: string }[] = [
 ];
 
 export function SeaFloor({ className }: { className?: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [chest, setChest] = useState(0);
   const [star, setStar] = useState(0);
   const [shell, setShell] = useState(0);
   const [toast, setToast] = useState(false);
 
-  useEffect(() => {
-    if (!chest) return;
-    setToast(true);
-    const id = window.setTimeout(() => setToast(false), 3200);
+  const timer = useRef<number>();
 
-    return () => window.clearTimeout(id);
-  }, [chest]);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const hideIn = (ms: number) => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setToast(false), ms);
+  };
+
+  const openChest = () => {
+    setChest((n) => n + 1);
+    setToast(true);
+    speak(`${i18n.language}/treasure`, (how) => hideIn(BUBBLE_MS[how]));
+    hideIn(9000);
+  };
 
   return (
     <div className={cn("pointer-events-none relative h-56 md:h-72", className)}>
@@ -134,7 +143,7 @@ export function SeaFloor({ className }: { className?: string }) {
           aria-label={t("landing.ocean.chest")}
           className="relative block w-full cursor-pointer rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-white/80"
           type="button"
-          onClick={() => setChest((n) => n + 1)}
+          onClick={openChest}
         >
           <img
             key={chest}

@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { Boy, Captain, CrewDefs, Girl, Kid, Teacher } from "./Crew";
 import { ringBell } from "./bell";
-import { hush, speak } from "./voice";
+import { BUBBLE_MS, hush, speak } from "./voice";
 
 /*
  * The hero: a ship with a speech therapist, three children and the dolphin.
@@ -114,8 +114,8 @@ export function HeroShip({ className }: { className?: string }) {
 
   useEffect(
     () => () => {
-      window.clearTimeout(timer.current);
       hush();
+      window.clearTimeout(timer.current);
     },
     [],
   );
@@ -138,15 +138,8 @@ export function HeroShip({ className }: { className?: string }) {
     setTaps(next);
     setActive(who);
     if (complete) setCheer((n) => n + 1);
-    if (who === "bell") {
-      hush();
-      ringBell();
-      hideIn(3600);
+    if (who === "bell") ringBell();
 
-      return;
-    }
-
-    // The bubble stays for as long as the phrase sounds.
     const lines =
       who === "sail"
         ? abc.length
@@ -154,11 +147,15 @@ export function HeroShip({ className }: { className?: string }) {
     // The first tap turns the sail to its second page.
     const n = who === "sail" ? next.sail! : next[who]! - 1;
 
-    hideIn(8000);
-    speak(`${i18n.language}/${who}-${(n % lines) + 1}`, (heard) => {
-      hideIn(heard ? 900 : 3600);
-      if (complete) speak(`${i18n.language}/done`);
-    });
+    // The bubble stays for as long as the phrase sounds.
+    speak(
+      `${i18n.language}/${who === "bell" ? who : `${who}-${(n % lines) + 1}`}`,
+      (how) => {
+        hideIn(BUBBLE_MS[how]);
+        if (complete && how !== "cut") speak(`${i18n.language}/done`);
+      },
+    );
+    hideIn(9000);
   };
 
   const line = (who: Target) => {
