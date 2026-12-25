@@ -188,7 +188,6 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
         game_type: data.gameType,
         theme: data.theme,
         questions: questionsData,
-        allowed_users: game.allowed_users,
       }),
     );
 
