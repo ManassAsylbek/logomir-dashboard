@@ -58,6 +58,9 @@ const GAME_TYPE_OPTIONS = [
   },
 ];
 
+const blankAnswers = (): Answer[] =>
+  Array.from({ length: 4 }, () => ({ text: "", isCorrect: false }));
+
 export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
   const { t } = useTranslation();
   const {
@@ -113,11 +116,14 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
           audio: null,
           existingImage: q.image ?? null,
           existingAudio: q.sentence?.audio ?? null,
-          answers: (q.answers ?? []).map((a) => ({
-            id: a.id,
-            text: a.name,
-            isCorrect: a.is_correct,
-          })),
+          // An audio question has none: blanks for a switch to a quiz.
+          answers: q.answers?.length
+            ? q.answers.map((a) => ({
+                id: a.id,
+                text: a.name,
+                isCorrect: a.is_correct,
+              }))
+            : blankAnswers(),
         })),
       });
     }
@@ -385,7 +391,7 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
                   Напишите ответы на вопросы, и выберите правильный
                 </p>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {[0, 1, 2, 3].map((ansIndex) => {
+                  {watch(`questions.${index}.answers`).map((_, ansIndex) => {
                     const isCorrect = watch(
                       `questions.${index}.answers.${ansIndex}.isCorrect`,
                     );
@@ -403,12 +409,14 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
                               name={`question-${index}`}
                               type="radio"
                               onChange={() => {
-                                [0, 1, 2, 3].forEach((i) => {
-                                  setValue(
-                                    `questions.${index}.answers.${i}.isCorrect`,
-                                    i === ansIndex,
-                                  );
-                                });
+                                watch(`questions.${index}.answers`).forEach(
+                                  (_, i) => {
+                                    setValue(
+                                      `questions.${index}.answers.${i}.isCorrect`,
+                                      i === ansIndex,
+                                    );
+                                  },
+                                );
                               }}
                             />
                           )}

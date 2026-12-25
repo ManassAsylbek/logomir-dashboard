@@ -3,15 +3,21 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "react-i18next";
 
-import { StudentPicker, type PickedStudent } from "./StudentPicker";
+import {
+  StudentPicker,
+  type PickedStudent,
+  type StudentProgress,
+} from "./StudentPicker";
 
+import { getGivenUsers, getProgress } from "@/pages/Games/lib/homework";
 import { Game, GameUser } from "@/shared/api/games/types";
+import { formatDate } from "@/shared/lib/date";
 import {
   getAssignError,
   useAssignGame,
 } from "@/shared/services/games/useAssignGame";
 import { useGame } from "@/shared/services/games/useGame";
-import { AppModal, Btn } from "@/shared/ui/kit";
+import { AppModal, Btn, StatusBadge } from "@/shared/ui/kit";
 import { QueryState } from "@/shared/ui/QueryState";
 
 interface AssignGameModalProps {
@@ -43,9 +49,9 @@ export const AssignGameModal = ({
     if (!isOpen) setPicked(null);
   }, [isOpen]);
 
-  const info = data?.allowed_users_info;
   // Without this list saving could take the game away from someone.
-  const given = Array.isArray(info) ? info.map(toPicked) : null;
+  const users = getGivenUsers(data);
+  const given = users?.map(toPicked) ?? null;
   const value = picked ?? given ?? [];
   const ready = !isFetching && !isError && given !== null;
 
@@ -53,6 +59,31 @@ export const AssignGameModal = ({
   const valueIds = new Set(value.map((s) => s.id));
   const added = value.filter((s) => !givenIds.has(s.id));
   const removed = (given ?? []).filter((s) => !valueIds.has(s.id));
+
+  const total = data?.questions?.length ?? 0;
+  const progress = new Map<number, StudentProgress>();
+
+  for (const user of users ?? []) {
+    const state = getProgress(user);
+
+    if (!state) continue;
+
+    const { answered = 0, correct = 0 } = user;
+    const note =
+      user.status === "completed"
+        ? [
+            t("games.homework.result", { correct, total }),
+            formatDate(user.finished_at),
+          ]
+        : user.status === "in_progress"
+          ? [t("games.homework.answered", { answered, total })]
+          : [];
+
+    progress.set(user.id, {
+      badge: <StatusBadge tone={state.tone}>{t(state.label)}</StatusBadge>,
+      note: note.filter(Boolean).join(" · "),
+    });
+  }
 
   const handleSave = () => {
     if (!game || !ready) return;
@@ -117,7 +148,11 @@ export const AssignGameModal = ({
         ) : (
           <div className="flex flex-col gap-3">
             <div className="rounded-3xl bg-canvas p-3 sm:p-4">
-              <StudentPicker value={value} onChange={setPicked} />
+              <StudentPicker
+                progress={progress}
+                value={value}
+                onChange={setPicked}
+              />
             </div>
             {removed.length > 0 && (
               <p
