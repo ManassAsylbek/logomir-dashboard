@@ -12,25 +12,25 @@ import {
 
 const REASONS = [
   {
-    icon: "/why_us/abc.png",
+    icon: "/illustrations/why-us/plan.svg",
     tile: "bg-pink-50",
     titleKey: "reason1Title",
     descKey: "reason1Desc",
   },
   {
-    icon: "/why_us/puzzle.png",
+    icon: "/illustrations/why-us/play.svg",
     tile: "bg-yellow-50",
     titleKey: "reason2Title",
     descKey: "reason2Desc",
   },
   {
-    icon: "/why_us/doctor.png",
+    icon: "/illustrations/why-us/team.svg",
     tile: "bg-blue-50",
     titleKey: "reason3Title",
     descKey: "reason3Desc",
   },
   {
-    icon: "/why_us/family.png",
+    icon: "/illustrations/why-us/family.svg",
     tile: "bg-green-50",
     titleKey: "reason4Title",
     descKey: "reason4Desc",
@@ -69,7 +69,7 @@ export function WhyUsSection() {
                 <img
                   alt=""
                   aria-hidden="true"
-                  className="h-9 w-9 object-contain md:h-10 md:w-10"
+                  className="h-10 w-10 object-contain md:h-11 md:w-11"
                   decoding="async"
                   loading="lazy"
                   src={item.icon}

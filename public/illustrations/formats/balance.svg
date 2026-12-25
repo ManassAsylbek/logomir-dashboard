@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="brain" gradientUnits="userSpaceOnUse" x1="0" y1="33" x2="0" y2="64"><stop offset="0" stop-color="#FFB8CA"/><stop offset="1" stop-color="#EC6A90"/></linearGradient>
+    <radialGradient id="ball" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#A8D8FF"/><stop offset="1" stop-color="#2F7FC8"/></radialGradient>
+    <linearGradient id="plank" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC56B"/><stop offset="1" stop-color="#EE8B2B"/></linearGradient>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="110" rx="38" ry="4" fill="#0B3B2E" opacity=".1"/>
+  <g transform="translate(60 70) scale(1.14) translate(-60 -70)">
+  <path d="M60 70 L75 100 Q76.5 104 72.5 104 H47.5 Q43.5 104 45 100 Z" fill="url(#base)" stroke="url(#base)" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="11" y="63" width="98" height="8" rx="4" fill="url(#plank)"/>
+  <rect x="16" y="64.5" width="30" height="2.2" rx="1.1" fill="#fff" opacity=".45"/>
+  <circle cx="60" cy="67" r="2.6" fill="#fff" opacity=".7"/>
+  <g fill="url(#brain)"><circle cx="26" cy="53" r="10"/><circle cx="37" cy="45" r="12"/><circle cx="48" cy="53" r="10"/><rect x="19" y="48" width="36" height="15" rx="7.5"/></g>
+  <g fill="none" stroke="#D94F78" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"><path d="M37 34 C34 39 39 42 36.5 48"/><path d="M26 45 C29.5 46 28.5 49 31.5 50"/><path d="M48 45 C44.5 46 45.5 49 42.5 50"/></g>
+  <ellipse cx="29" cy="38" rx="4" ry="2.4" transform="rotate(-25 29 38)" fill="#fff" opacity=".5"/>
+  <circle cx="32" cy="55" r="1.9" fill="#5A2034"/><circle cx="42.5" cy="55" r="1.9" fill="#5A2034"/>
+  <path d="M34.5 58.5 Q37.2 61 40 58.5" fill="none" stroke="#5A2034" stroke-width="1.7" stroke-linecap="round"/>
+  <circle cx="88" cy="51" r="12" fill="url(#ball)"/>
+  <path d="M88 39 C82.5 45 82.5 57 88 63 C93.5 57 93.5 45 88 39 Z" fill="#FFD166"/>
+  <circle cx="83" cy="45" r="2.6" fill="#fff" opacity=".75"/>
+  </g>
+  <path transform="translate(60 34) scale(.8)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(104 26) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(16 28) scale(.55)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

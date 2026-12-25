@@ -286,7 +286,7 @@ export function AboutSection() {
                     className="h-16 w-16 object-contain md:h-20 md:w-20"
                     decoding="async"
                     loading="lazy"
-                    src={`/napravleniya/${i + 1}.svg`}
+                    src={`/illustrations/directions/${i + 1}.svg`}
                   />
                   <p className="text-sm font-bold leading-snug text-gray-800 md:text-base">
                     {s}

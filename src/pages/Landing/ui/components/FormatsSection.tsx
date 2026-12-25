@@ -9,45 +9,38 @@ interface FormatsSectionProps {
   onOpenTariff: (tariffNumber: number) => void;
 }
 
-// `img` sizes differ per icon: the source PNGs have unequal ink boxes inside
-// their 64×64 frame (48×53, 60×54, 49×48, 64×62), so a single size would make
-// the last illustration read ~30% larger than the third.
 const FORMATS = [
   {
-    icon: "/format/1.png",
+    icon: "/illustrations/formats/start.svg",
     labelKey: "format1Label",
     descKey: "format1Desc",
-    img: "h-[4.25rem] w-[4.25rem] md:h-[5.25rem] md:w-[5.25rem]",
     stage:
       "bg-[radial-gradient(circle_at_50%_38%,#c4f0d8_0%,#e9faf0_52%,#ffffff_100%)]",
     glow: "bg-[#3cb96a]/30",
     hover: "hover:ring-[#3cb96a]/30 hover:shadow-[#3cb96a]/15",
   },
   {
-    icon: "/format/2.png",
+    icon: "/illustrations/formats/step.svg",
     labelKey: "format2Label",
     descKey: "format2Desc",
-    img: "h-[3.75rem] w-[3.75rem] md:h-[4.75rem] md:w-[4.75rem]",
     stage:
       "bg-[radial-gradient(circle_at_50%_38%,#fdeabd_0%,#fdf7e6_52%,#ffffff_100%)]",
     glow: "bg-amber-400/30",
     hover: "hover:ring-amber-400/30 hover:shadow-amber-400/15",
   },
   {
-    icon: "/format/3.png",
+    icon: "/illustrations/formats/breakthrough.svg",
     labelKey: "format3Label",
     descKey: "format3Desc",
-    img: "h-[4.5rem] w-[4.5rem] md:h-[5.5rem] md:w-[5.5rem]",
     stage:
       "bg-[radial-gradient(circle_at_50%_38%,#d7e6fd_0%,#ecf3fe_52%,#ffffff_100%)]",
     glow: "bg-blue-400/30",
     hover: "hover:ring-blue-400/30 hover:shadow-blue-400/15",
   },
   {
-    icon: "/format/4.png",
+    icon: "/illustrations/formats/balance.svg",
     labelKey: "format4Label",
     descKey: "format4Desc",
-    img: "h-14 w-14 md:h-[4.5rem] md:w-[4.5rem]",
     stage:
       "bg-[radial-gradient(circle_at_50%_38%,#f6d9ec_0%,#fceef6_52%,#ffffff_100%)]",
     glow: "bg-pink-400/30",
@@ -97,7 +90,7 @@ export function FormatsSection({
                     <img
                       alt=""
                       aria-hidden="true"
-                      className={`${item.img} object-contain`}
+                      className="h-[4.5rem] w-[4.5rem] object-contain md:h-[5.5rem] md:w-[5.5rem]"
                       decoding="async"
                       loading="lazy"
                       src={item.icon}

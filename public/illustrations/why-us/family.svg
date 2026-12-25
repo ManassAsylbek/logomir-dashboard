@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BE8B9"/><stop offset="1" stop-color="#3CB96A"/></linearGradient>
+    <linearGradient id="roof" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9F78"/><stop offset="1" stop-color="#EE5A34"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="109" rx="38" ry="3.6" fill="#0B3B2E" opacity=".1"/>
+  <rect x="77" y="24" width="11" height="22" rx="2.5" fill="#E0603B"/>
+  <rect x="26" y="54" width="68" height="52" rx="9" fill="url(#wall)"/>
+  <path d="M17 60 L60 23 L103 60 Z" fill="url(#roof)" stroke="url(#roof)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M30 56 L58 32" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M60 97 C49 90 44 84.5 44 79 C44 74 47.8 71 52 71 C55.6 71 58.3 73.2 60 75.8 C61.7 73.2 64.4 71 68 71 C72.2 71 76 74 76 79 C76 84.5 71 90 60 97 Z" fill="#FF6B8B"/>
+  <ellipse cx="52" cy="77.5" rx="3" ry="2" transform="rotate(-30 52 77.5)" fill="#fff" opacity=".75"/>
+  <path transform="translate(104 30) scale(.85)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(16 30) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="brain" gradientUnits="userSpaceOnUse" x1="0" y1="24" x2="0" y2="70"><stop offset="0" stop-color="#FFB8CA"/><stop offset="1" stop-color="#EC6A90"/></linearGradient>
+    <linearGradient id="shoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB8FF"/><stop offset="1" stop-color="#3D7FE0"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="20" ry="3.4" fill="#0B3B2E" opacity=".1"/>
+  <g fill="none" stroke="#D94F78" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 50 L31 36"/><path d="M78 50 L89 36"/>
+    <path d="M52 66 L45 76 L42 86"/><path d="M68 66 L75 76 L78 86"/>
+  </g>
+  <g fill="#FFD3B6"><circle cx="30" cy="34.5" r="3.6"/><circle cx="90" cy="34.5" r="3.6"/></g>
+  <g fill="url(#shoe)"><rect x="33" y="84" width="15" height="8" rx="4"/><rect x="72" y="84" width="15" height="8" rx="4"/></g>
+  <g fill="#fff"><rect x="32" y="90" width="17" height="3.4" rx="1.7"/><rect x="71" y="90" width="17" height="3.4" rx="1.7"/></g>
+  <g fill="url(#brain)"><circle cx="46" cy="49" r="14"/><circle cx="60" cy="39" r="16"/><circle cx="74" cy="49" r="14"/><rect x="33" y="44" width="54" height="24" rx="12"/></g>
+  <g fill="none" stroke="#D94F78" stroke-opacity=".45" stroke-width="2.3" stroke-linecap="round"><path d="M60 24 C57 31 63 36 60 43"/><path d="M45 40 C50 41.5 48.5 46 53 47.5"/><path d="M75 40 C70 41.5 71.5 46 67 47.5"/></g>
+  <ellipse cx="49" cy="31" rx="6" ry="3.4" transform="rotate(-30 49 31)" fill="#fff" opacity=".5"/>
+  <g fill="#F7A1B8" opacity=".9"><ellipse cx="46.5" cy="58" rx="3.6" ry="2.3"/><ellipse cx="73.5" cy="58" rx="3.6" ry="2.3"/></g>
+  <circle cx="52.5" cy="53" r="2.5" fill="#5A2034"/><circle cx="67.5" cy="53" r="2.5" fill="#5A2034"/>
+  <circle cx="53.3" cy="52.2" r=".8" fill="#fff"/><circle cx="68.3" cy="52.2" r=".8" fill="#fff"/>
+  <path d="M55 58.5 Q60 63 65 58.5" fill="none" stroke="#5A2034" stroke-width="2.1" stroke-linecap="round"/>
+  <g fill="none" stroke="#A3B1CF" stroke-width="2.4" stroke-linecap="round"><path d="M21 58 Q16 65 21 72"/><path d="M99 58 Q104 65 99 72"/><path d="M14 61 Q11 65 14 69"/><path d="M106 61 Q109 65 106 69"/></g>
+  <path transform="translate(102 22) scale(.8)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(18 22) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>
