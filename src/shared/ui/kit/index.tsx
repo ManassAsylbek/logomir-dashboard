@@ -32,6 +32,7 @@ import { TOP_LAYER_SELECTOR } from "@/shared/lib/topLayer";
 
 export type Tone =
   | "brand"
+  | "green"
   | "sky"
   | "violet"
   | "amber"
@@ -39,21 +40,35 @@ export type Tone =
   | "orange"
   | "gray";
 
-/** Soft background + strong foreground for chips, icon tiles, badges. */
+/** Pastel background + its deep text colour for chips, icon tiles, badges. */
 export const TONE_SOFT: Record<Tone, string> = {
-  brand: "bg-brand-50 text-brand-700",
-  sky: "bg-sky-50 text-sky-700",
-  violet: "bg-violet-50 text-violet-700",
-  amber: "bg-amber-50 text-amber-700",
-  rose: "bg-rose-50 text-rose-600",
-  orange: "bg-orange-50 text-orange-700",
+  brand: "bg-pastel-sky/45 text-deep-sky",
+  green: "bg-pastel-green/60 text-deep-green",
+  sky: "bg-pastel-cyan/45 text-deep-cyan",
+  violet: "bg-pastel-peri/50 text-deep-peri",
+  amber: "bg-pastel-yellow/50 text-deep-yellow",
+  rose: "bg-rose-100 text-rose-700",
+  orange: "bg-pastel-peach/50 text-deep-peach",
   gray: "bg-gray-100 text-gray-600",
+};
+
+/** Solid pastel block (KPI tiles), like the counters in the app's profile. */
+const TONE_BLOCK: Record<Tone, string> = {
+  brand: "bg-pastel-sky text-deep-sky",
+  green: "bg-pastel-green text-deep-green",
+  sky: "bg-pastel-cyan text-deep-cyan",
+  violet: "bg-pastel-peri text-deep-peri",
+  amber: "bg-pastel-yellow text-deep-yellow",
+  rose: "bg-pastel-pink text-deep-pink",
+  orange: "bg-pastel-peach text-deep-peach",
+  gray: "bg-white text-gray-600",
 };
 
 const TONE_DOT: Record<Tone, string> = {
   brand: "bg-brand-500",
-  sky: "bg-sky-500",
-  violet: "bg-violet-500",
+  green: "bg-success-500",
+  sky: "bg-cyan-600",
+  violet: "bg-indigo-500",
   amber: "bg-amber-500",
   rose: "bg-rose-500",
   orange: "bg-orange-500",
@@ -70,46 +85,47 @@ export type BtnTone =
   | "danger"
   | "soft";
 
+/** The key goes down when pressed instead of HeroUI's shrinking. */
+const PRESS =
+  "data-[pressed=true]:scale-100 data-[pressed=true]:translate-y-[2px]";
+
+const KEY = `${PRESS} bg-brand-500 text-white font-semibold shadow-key-sm data-[hover=true]:bg-brand-600 data-[pressed=true]:shadow-key-down`;
+
 const BTN_TONES: Record<BtnTone, string> = {
-  // Main action on a page: dark pill (brand signature, with a green accent icon).
-  dark: "bg-ink text-white data-[hover=true]:bg-ink-soft shadow-sm",
-  // Positive confirmation (approve, save in a success flow, join a lesson).
-  brand: "bg-brand-500 text-white data-[hover=true]:bg-brand-600 shadow-sm",
+  // Main action on a page and a confirmation: the blue key of the app.
+  dark: KEY,
+  brand: KEY,
   // Secondary action.
-  outline:
-    "bg-white text-ink border border-black/10 data-[hover=true]:bg-gray-50 data-[hover=true]:border-black/20",
-  soft: "bg-brand-50 text-brand-700 data-[hover=true]:bg-brand-100",
-  ghost: "bg-transparent text-gray-600 data-[hover=true]:bg-black/5",
-  danger:
-    "bg-white text-rose-600 border border-rose-200 data-[hover=true]:bg-rose-50",
+  outline: `${PRESS} bg-white text-ink ring-1 ring-inset ring-brand-100 shadow-key-light data-[hover=true]:bg-brand-50 data-[pressed=true]:shadow-key-light-down`,
+  soft: "bg-pastel-sky/45 text-deep-sky data-[hover=true]:bg-pastel-sky/70",
+  ghost: "bg-transparent text-gray-600 data-[hover=true]:bg-brand-50",
+  danger: `${PRESS} bg-white text-rose-600 ring-1 ring-inset ring-rose-200 shadow-[0_3px_0_#fecdd3] data-[hover=true]:bg-rose-50 data-[pressed=true]:shadow-[0_1px_0_#fecdd3]`,
 };
 
 export type BtnProps = ButtonProps & { tone?: BtnTone };
 
-/** HeroUI Button with the project's tones. Always pill-shaped. */
+/** HeroUI Button with the project's tones. Corners follow the size. */
 export const Btn = forwardRef<HTMLButtonElement, BtnProps>(
   ({ tone = "outline", className, ...props }, ref) => (
     <Button
       ref={ref}
       className={cn("font-medium", BTN_TONES[tone], className)}
-      radius="full"
       {...props}
     />
   ),
 );
 Btn.displayName = "Btn";
 
-/** The green dot with an icon used as the accent on dark primary buttons. */
+/** Small light tile with an icon inside the main button. */
 export const AccentIcon = ({ children }: { children: ReactNode }) => (
-  <span className="-mr-1.5 ml-1 flex h-7 w-7 items-center justify-center rounded-full bg-brand-400 text-ink">
+  <span className="-mr-1.5 ml-1 flex h-7 w-7 items-center justify-center rounded-[10px] bg-white/20 text-white">
     {children}
   </span>
 );
 
 /* ─── Surfaces ───────────────────────────────────────────────────────── */
 
-export const SURFACE =
-  "bg-white rounded-2xl border border-black/[0.06] shadow-card";
+export const SURFACE = "bg-white rounded-3xl shadow-card";
 
 interface PanelProps {
   title?: ReactNode;
@@ -144,7 +160,7 @@ export const Panel = ({
         <header
           className={cn(
             "flex items-center justify-between gap-3 px-5 pt-5",
-            flush && "pb-4 border-b border-black/[0.06]",
+            flush && "pb-4 border-b border-black/[0.05]",
           )}
         >
           <div className="flex min-w-0 items-center gap-3">
@@ -155,7 +171,7 @@ export const Panel = ({
             )}
             <div className="min-w-0">
               {title && (
-                <h2 className="truncate text-[15px] font-semibold text-ink">
+                <h2 className="truncate text-base font-bold text-ink">
                   {title}
                 </h2>
               )}
@@ -199,7 +215,7 @@ export const IconTile = ({
       "flex shrink-0 items-center justify-center rounded-xl",
       size === "sm" && "h-8 w-8",
       size === "md" && "h-10 w-10",
-      size === "lg" && "h-12 w-12 rounded-2xl",
+      size === "lg" && "h-14 w-14 rounded-[20px]",
       TONE_SOFT[tone],
       className,
     )}
@@ -235,8 +251,8 @@ export const StatCard = ({
   return (
     <Comp
       className={cn(
-        SURFACE,
-        "flex min-w-0 flex-col gap-3 p-4 text-left transition-shadow sm:p-5",
+        "flex min-w-0 flex-col gap-3 rounded-3xl p-4 text-left transition-shadow sm:p-5",
+        TONE_BLOCK[tone],
         onClick && "cursor-pointer hover:shadow-card-hover",
         className,
       )}
@@ -244,17 +260,17 @@ export const StatCard = ({
       onClick={onClick}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[13px] font-medium text-gray-500">{label}</span>
+        <span className="text-[13px] font-semibold leading-tight">{label}</span>
         {icon && (
-          <IconTile size="sm" tone={tone}>
+          <IconTile className="bg-white" size="sm" tone={tone}>
             {icon}
           </IconTile>
         )}
       </div>
-      <div className="truncate text-2xl font-bold leading-none tracking-tight text-ink tabular-nums sm:text-[28px]">
+      <div className="truncate text-[26px] font-extrabold leading-none tracking-tight text-ink tabular-nums sm:text-[32px]">
         {value}
       </div>
-      {footer && <div className="text-xs text-gray-500">{footer}</div>}
+      {footer && <div className="text-xs font-medium">{footer}</div>}
     </Comp>
   );
 };
@@ -272,8 +288,8 @@ export const DeltaBadge = ({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
-        up ? "bg-brand-50 text-brand-700" : "bg-rose-50 text-rose-600",
+        "inline-flex items-center gap-0.5 rounded-full bg-white px-2 py-0.5 text-[11px] font-bold tabular-nums",
+        up ? "text-success-700" : "text-rose-600",
       )}
     >
       {up ? "↑" : "↓"} {Math.abs(value)}
@@ -297,7 +313,7 @@ export const StatusBadge = ({
 }) => (
   <span
     className={cn(
-      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium",
+      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold",
       TONE_SOFT[tone],
       className,
     )}
@@ -325,7 +341,7 @@ export function Segmented<T extends string>({
   return (
     <div
       className={cn(
-        "inline-flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-black/[0.06] bg-white p-1 shadow-card",
+        "inline-flex max-w-full gap-0.5 overflow-x-auto rounded-[18px] bg-white p-1 shadow-card",
         className,
       )}
       role="tablist"
@@ -338,13 +354,13 @@ export function Segmented<T extends string>({
             key={o.key}
             aria-selected={active}
             className={cn(
-              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-medium transition-colors",
+              "inline-flex items-center gap-1.5 whitespace-nowrap rounded-[14px] font-semibold transition-colors",
               size === "md"
                 ? "px-3.5 py-1.5 text-sm"
                 : "px-3 py-1.5 text-xs sm:py-1",
               active
-                ? "bg-ink text-white shadow-sm"
-                : "text-gray-600 hover:bg-black/[0.04] hover:text-ink",
+                ? "bg-pastel-sky text-deep-sky"
+                : "text-gray-600 hover:bg-brand-50 hover:text-ink",
             )}
             role="tab"
             type="button"
@@ -355,7 +371,7 @@ export function Segmented<T extends string>({
               <span
                 className={cn(
                   "rounded-full px-1.5 text-[11px] tabular-nums",
-                  active ? "bg-white/15" : "bg-black/[0.06]",
+                  active ? "bg-white/60" : "bg-black/[0.06]",
                 )}
               >
                 {o.count}
@@ -380,10 +396,9 @@ export const SearchInput = ({
     className={cn("w-full sm:max-w-xs", className)}
     classNames={{
       inputWrapper:
-        "bg-white border border-black/[0.08] shadow-card data-[hover=true]:border-black/20 group-data-[focus=true]:border-brand-500",
+        "bg-white border border-transparent shadow-card data-[hover=true]:border-brand-200 group-data-[focus=true]:border-brand-500",
       ...classNames,
     }}
-    radius="full"
     startContent={<Search className="shrink-0 text-gray-400" size={16} />}
     variant="bordered"
     {...props}
@@ -433,7 +448,7 @@ export const Th = ({
 }: ThHTMLAttributes<HTMLTableCellElement>) => (
   <th
     className={cn(
-      "bg-gray-50/70 px-5 py-3 text-left text-[11px] font-semibold uppercase tracking-wider text-gray-500 first:pl-5",
+      "bg-brand-50/60 px-5 py-3 text-left text-[11px] font-bold uppercase tracking-wider text-gray-500 first:pl-5",
       className,
     )}
     {...props}
@@ -452,7 +467,7 @@ export const Td = ({
 
 /** Row class: subtle divider + hover. */
 export const TR =
-  "border-t border-black/[0.05] transition-colors hover:bg-gray-50/60";
+  "border-t border-black/[0.05] transition-colors hover:bg-brand-50/50";
 
 /** Controls inside a clickable row/card that keep their own click. */
 const ROW_IGNORE =
@@ -574,8 +589,8 @@ export const AppModal = ({
     <Modal
       backdrop="blur"
       classNames={{
-        base: "rounded-3xl",
-        backdrop: "bg-ink/30",
+        base: "rounded-[28px]",
+        backdrop: "bg-deep-sky/30",
         header: "px-6 pt-6 pb-2",
         body: "px-6 py-4",
         footer: "px-6 pb-6 pt-2",
@@ -593,7 +608,7 @@ export const AppModal = ({
         <ModalHeader className="flex items-start gap-3">
           {icon && <IconTile tone={iconTone}>{icon}</IconTile>}
           <div className="min-w-0 pr-6">
-            <div className="text-lg font-semibold leading-tight text-ink">
+            <div className="text-xl font-bold leading-tight text-ink">
               {title}
             </div>
             {subtitle && (
@@ -683,7 +698,7 @@ export const MobileCard = ({
     className={cn(
       "flex flex-col gap-3 px-4 py-4",
       onPress &&
-        "cursor-pointer transition-colors hover:bg-gray-50/60 active:bg-brand-50/50",
+        "cursor-pointer transition-colors hover:bg-brand-50/50 active:bg-brand-50",
       className,
     )}
     onClick={(e) => {
@@ -705,7 +720,7 @@ export const MobileCard = ({
       {leading}
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 truncate font-medium text-ink">{title}</div>
+          <div className="min-w-0 truncate font-semibold text-ink">{title}</div>
           {badge && <div className="shrink-0">{badge}</div>}
         </div>
         {subtitle && (
@@ -714,7 +729,7 @@ export const MobileCard = ({
       </div>
     </div>
     {meta && meta.length > 0 && (
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-xl bg-gray-50/80 px-3 py-2.5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl bg-brand-50/70 px-3 py-2.5">
         {meta.map((m, i) => (
           <div key={i} className="min-w-0">
             <dt className="text-[11px] text-gray-500">{m.label}</dt>

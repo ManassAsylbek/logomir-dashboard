@@ -56,22 +56,22 @@ export function TariffModal({
       />
 
       <div className="-mt-1 mb-6 flex flex-wrap items-center gap-2 text-sm">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 font-medium text-gray-600">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 font-semibold text-gray-600">
           <Clock aria-hidden="true" size={14} />
           {t(`${base}Time`)}
         </span>
-        <span className="rounded-full bg-[#CFF2E8] px-3 py-1 font-medium text-[#127546]">
+        <span className="rounded-full bg-pastel-sky/55 px-3 py-1 font-semibold text-deep-sky">
           {t(`landing.formats.plan${plan}Note`)}
         </span>
       </div>
 
       {/* Plan switcher */}
-      <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-500">
+      <p className="mb-2 text-sm font-semibold text-gray-600">
         {t("landing.formats.planSwitchTitle")}
       </p>
       <div
         aria-label={t("landing.formats.planSwitchTitle")}
-        className="grid grid-cols-3 gap-1 rounded-2xl bg-gray-100 p-1"
+        className="grid grid-cols-3 gap-1 rounded-[18px] bg-canvas p-1"
         role="tablist"
       >
         {TARIFF_PLANS.map((p) => {
@@ -82,9 +82,9 @@ export function TariffModal({
               key={p}
               aria-selected={selected}
               className={cn(
-                "h-10 rounded-xl px-1 text-[13px] font-semibold xs:px-2 xs:text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]",
+                "h-10 rounded-xl px-1 text-[13px] font-semibold xs:px-2 xs:text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
                 selected
-                  ? "bg-white text-[#15803d] shadow-sm ring-1 ring-black/5"
+                  ? "bg-pastel-sky text-deep-sky"
                   : "text-gray-600 hover:bg-white/60 hover:text-ink",
               )}
               role="tab"
@@ -98,14 +98,14 @@ export function TariffModal({
       </div>
 
       {/* Price */}
-      <div className="mt-5 flex flex-col gap-4 rounded-2xl bg-[#FFFDF8] p-5 ring-1 ring-black/5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mt-5 flex flex-col gap-4 rounded-[22px] bg-canvas p-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-1.5 text-sm text-gray-500">{planLabel}</p>
           <motion.p
             key={price}
             animate={{ opacity: 1, y: 0 }}
             aria-live="polite"
-            className="whitespace-nowrap text-3xl font-bold leading-none tracking-tight text-[#15803d] tabular-nums md:text-4xl"
+            className="whitespace-nowrap text-3xl font-bold leading-none tracking-tight text-brand-500 tabular-nums md:text-4xl"
             initial={{ opacity: 0, y: 6 }}
             transition={{ duration: 0.18 }}
           >

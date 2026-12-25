@@ -217,8 +217,8 @@ export const Conversation = ({
                       className={cn(
                         "max-w-[85%] rounded-2xl px-3.5 py-2 md:max-w-[70%]",
                         m.from_staff
-                          ? "self-end rounded-br-md bg-brand-100 text-ink"
-                          : "self-start rounded-bl-md border border-black/[0.06] bg-white text-ink",
+                          ? "self-end rounded-br-md bg-pastel-sky/60 text-ink"
+                          : "self-start rounded-bl-md bg-white text-ink shadow-card",
                       )}
                     >
                       {/* The client wrote it: plain text, never HTML. */}

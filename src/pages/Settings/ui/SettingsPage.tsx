@@ -167,7 +167,7 @@ const SettingsPage = () => {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-brand-50 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 w-1/2 bg-gradient-to-l from-pastel-sky/40 to-transparent"
         />
         <UserAvatar
           className="relative ring-4 ring-brand-50"
@@ -229,7 +229,7 @@ const SettingsPage = () => {
               isReadOnly
               classNames={{
                 ...FIELD_CLASSES,
-                inputWrapper: "bg-gray-50 border-black/[0.06]",
+                inputWrapper: "bg-canvas border-transparent",
                 input: "text-gray-500",
               }}
               description={t("settings.loginHint")}
@@ -283,7 +283,7 @@ const SettingsPage = () => {
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           {googleStatus?.connected && (
-            <StatusBadge tone="brand">
+            <StatusBadge tone="green">
               {googleStatus.email
                 ? t("settings.googleConnectedAs", { email: googleStatus.email })
                 : t("settings.googleConnected")}

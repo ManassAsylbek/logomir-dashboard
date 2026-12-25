@@ -44,9 +44,9 @@ const matchesFilter = (p: Payment, f: StatusFilter) => {
   return p.status === f;
 };
 
-/** Status → tone (docs/DESIGN.md): paid → brand, waiting → amber, failed → rose. */
+/** Status → tone (docs/DESIGN.md): paid → green, waiting → amber, failed → rose. */
 const STATUS_TONE: Record<string, Tone> = {
-  success: "brand",
+  success: "green",
   failed: "rose",
   pending: "amber",
   pay_pending: "amber",
@@ -253,7 +253,7 @@ export default function PaymentRequestsPage() {
             onRetry={() => refetch()}
           >
             <DataTable
-              className={`hidden transition-opacity md:block ${isFetching ? "opacity-60" : ""}`}
+              className={`hidden transition-opacity md:block max-[1440px]:[&_td]:px-3 max-[1440px]:[&_th]:px-3 ${isFetching ? "opacity-60" : ""}`}
               minWidth={760}
             >
               <thead>
@@ -261,7 +261,7 @@ export default function PaymentRequestsPage() {
                   <Th>{t("payments.client")}</Th>
                   <Th>{t("payments.createdAt")}</Th>
                   <Th className="text-right">{t("payments.amountShort")}</Th>
-                  <Th className="hidden xl:table-cell">
+                  <Th className="hidden min-[1440px]:table-cell">
                     {t("payments.lessonType")}
                   </Th>
                   <Th>{t("payments.receipt")}</Th>
@@ -287,11 +287,17 @@ export default function PaymentRequestsPage() {
                     </Td>
                     <Td className="whitespace-nowrap tabular-nums">
                       {row.createdAt}
+                      {/* No room for its own column on a narrow screen. */}
+                      <div className="mt-1 min-[1440px]:hidden">
+                        {row.lessonType}
+                      </div>
                     </Td>
                     <Td className="whitespace-nowrap text-right font-semibold text-ink tabular-nums">
                       {row.amount}
                     </Td>
-                    <Td className="hidden xl:table-cell">{row.lessonType}</Td>
+                    <Td className="hidden min-[1440px]:table-cell">
+                      {row.lessonType}
+                    </Td>
                     <Td>{row.receipt}</Td>
                     <Td>{row.statusBadge}</Td>
                     <Td>

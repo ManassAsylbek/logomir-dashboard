@@ -810,7 +810,7 @@ export default function ClientBookingPage() {
                   {clientPhone}
                 </div>
               </div>
-              <StatusBadge className="hidden sm:inline-flex" tone="brand">
+              <StatusBadge className="hidden sm:inline-flex" tone="green">
                 Клиент найден
               </StatusBadge>
             </div>
@@ -828,7 +828,7 @@ export default function ClientBookingPage() {
                   {balance.map((ut) => (
                     <div
                       key={ut.id}
-                      className="flex flex-col gap-2.5 rounded-2xl border border-black/[0.06] bg-gray-50/50 p-4"
+                      className="flex flex-col gap-2.5 rounded-2xl bg-canvas p-4"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className="min-w-0 truncate text-sm font-medium text-ink">
@@ -1116,7 +1116,7 @@ export default function ClientBookingPage() {
               result.startTime ||
               result.endTime ||
               result.branchName) && (
-              <ul className="flex w-full max-w-sm flex-col divide-y divide-black/[0.05] rounded-2xl border border-black/[0.06] bg-gray-50/60 text-left text-sm">
+              <ul className="flex w-full max-w-sm flex-col divide-y divide-black/[0.05] rounded-2xl bg-canvas text-left text-sm">
                 {result.lessonName && (
                   <li className="flex items-center gap-3 px-4 py-3">
                     <BookOpen className="shrink-0 text-gray-400" size={16} />

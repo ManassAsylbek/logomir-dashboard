@@ -47,7 +47,7 @@ const NewsCard = ({
         "group flex flex-col overflow-hidden transition-shadow hover:shadow-card-hover",
       )}
     >
-      <div className="aspect-video overflow-hidden bg-gray-50">
+      <div className="aspect-video overflow-hidden bg-canvas">
         {news.image ? (
           <img
             alt={news.name}

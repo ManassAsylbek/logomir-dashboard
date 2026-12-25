@@ -206,7 +206,7 @@ export default function CreateAchievementModal({
               "flex w-full items-center gap-4 rounded-2xl border-2 border-dashed p-4 text-left transition-colors",
               isDragging
                 ? "border-brand-400 bg-brand-50/60"
-                : "border-black/10 bg-gray-50/60 hover:border-brand-300 hover:bg-brand-50/40",
+                : "border-brand-200 bg-canvas hover:border-brand-300 hover:bg-brand-50/40",
             )}
             type="button"
             onClick={() => fileInputRef.current?.click()}
@@ -225,7 +225,7 @@ export default function CreateAchievementModal({
               }
             }}
           >
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-black/[0.06] bg-white">
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-card">
               {iconPreview ? (
                 <img
                   alt=""

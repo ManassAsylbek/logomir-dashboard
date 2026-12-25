@@ -58,7 +58,7 @@ const CATEGORY_TONE: Record<AchievementCategory, Tone> = {
   study: "sky",
   behavior: "violet",
   activity: "orange",
-  progress: "brand",
+  progress: "green",
   other: "gray",
 };
 
@@ -75,7 +75,7 @@ const AchievementIcon = ({
   src ? (
     <span
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gray-50",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-canvas",
         size === "lg" ? "h-14 w-14" : "h-11 w-11 rounded-xl",
       )}
     >
@@ -402,10 +402,9 @@ export default function AchievementsPage() {
               className="w-full sm:max-w-xs"
               classNames={{
                 trigger:
-                  "bg-white border border-black/[0.08] shadow-card data-[hover=true]:border-black/20 data-[open=true]:border-brand-500 data-[focus=true]:border-brand-500",
+                  "bg-white border border-transparent shadow-card data-[hover=true]:border-brand-200 data-[open=true]:border-brand-500 data-[focus=true]:border-brand-500",
               }}
               placeholder={t("achievements.selectStudent")}
-              radius="full"
               selectedKeys={selectedStudent ? [String(selectedStudent)] : []}
               startContent={
                 <UserRound className="shrink-0 text-gray-400" size={16} />

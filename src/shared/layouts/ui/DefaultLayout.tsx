@@ -6,9 +6,9 @@ import { useTranslation } from "react-i18next";
 import Sidebar from "@/widgets/Sidebar/ui/Sidebar";
 
 /**
- * Staff shell: fixed sidebar on desktop, a top bar + slide-in drawer on
- * phones and tablets (the old layout had a 288px sidebar that squeezed the
- * content off-screen on mobile).
+ * Staff shell: a floating menu on desktop, a top bar + slide-in drawer on
+ * phones and tablets. The page scrolls under the menu, so the coloured strip of
+ * PageHeader runs across the whole window.
  */
 const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation();
@@ -36,9 +36,9 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
   }, [isDrawerOpen]);
 
   return (
-    <div className="flex h-screen bg-canvas">
+    <div className="relative h-dvh bg-canvas">
       {/* Desktop sidebar */}
-      <div className="hidden lg:block shrink-0">
+      <div className="absolute inset-y-3 left-3 z-20 hidden lg:block">
         <Sidebar />
       </div>
 
@@ -51,11 +51,11 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
         >
           <button
             aria-label={t("common.close")}
-            className="absolute inset-0 bg-black/40 backdrop-blur-[1px]"
+            className="absolute inset-0 bg-deep-sky/40 backdrop-blur-[1px]"
             type="button"
             onClick={() => setIsDrawerOpen(false)}
           />
-          <div className="relative h-full shadow-2xl animate-[slideIn_.2s_ease-out]">
+          <div className="relative h-full p-2 animate-[slideIn_.2s_ease-out]">
             <Sidebar
               onClose={() => setIsDrawerOpen(false)}
               onNavigate={() => setIsDrawerOpen(false)}
@@ -64,12 +64,12 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
       )}
 
-      <div className="flex-1 min-w-0 flex flex-col h-full">
+      <div className="flex h-full min-w-0 flex-col">
         {/* Mobile top bar */}
-        <header className="lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 h-14 bg-white/85 backdrop-blur-md border-b border-black/[0.06]">
+        <header className="lg:hidden z-30 flex h-14 shrink-0 items-center gap-3 rounded-b-[22px] bg-white px-4 shadow-[0_8px_20px_-12px_rgba(0,62,113,0.35)]">
           <button
             aria-label={t("nav.menu")}
-            className="p-2 -ml-2 rounded-full text-gray-700 hover:bg-gray-100"
+            className="-ml-2 rounded-xl p-2 text-ink hover:bg-brand-50"
             type="button"
             onClick={() => setIsDrawerOpen(true)}
           >
@@ -82,12 +82,18 @@ const DefaultLayout = ({ children }: { children: React.ReactNode }) => {
             src="/logo-dolphin.png"
             width={32}
           />
-          <span className="font-semibold text-gray-900">Логомир</span>
+          <span className="text-[17px] font-bold text-ink">Логомир</span>
         </header>
 
-        <main ref={mainRef} className="flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[1440px] p-4 md:p-6 lg:p-8">
-            {children}
+        <main
+          ref={mainRef}
+          className="-mt-4 flex-1 overflow-y-auto pt-4 lg:mt-0 lg:pt-0"
+        >
+          {/* `clip`, not `hidden`: no scroll container of its own. */}
+          <div className="min-h-full overflow-x-clip lg:pl-[17.5rem]">
+            <div className="mx-auto w-full max-w-[1440px] p-4 md:p-6 lg:p-8">
+              {children}
+            </div>
           </div>
         </main>
       </div>

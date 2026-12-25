@@ -27,7 +27,7 @@ const LOOK: Record<
   danger: { icon: AlertTriangle, tone: "rose", button: "danger" },
   warning: { icon: AlertTriangle, tone: "amber", button: "dark" },
   info: { icon: Info, tone: "sky", button: "dark" },
-  success: { icon: CheckCircle2, tone: "brand", button: "brand" },
+  success: { icon: CheckCircle2, tone: "green", button: "brand" },
 };
 
 /** Yes/no dialog in the shared AppModal look. Props API is used app-wide. */

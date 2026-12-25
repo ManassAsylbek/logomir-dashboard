@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { getAccessToken } from "@/shared/api/axios";
 import { getRememberedRole } from "@/shared/lib/session";
 import { useDocumentTitle } from "@/shared/lib/useDocumentTitle";
+import { Dolphin } from "@/shared/ui/brand";
 import { AccentIcon, Btn, SURFACE } from "@/shared/ui/kit";
 
 interface ErrorPageProps {
@@ -87,38 +88,23 @@ export const ErrorPage = ({
     <div
       className={cn(
         "relative flex items-center justify-center overflow-hidden px-4",
-        embedded ? "min-h-[60vh] py-8" : "min-h-screen bg-canvas py-10",
+        embedded
+          ? "min-h-[60vh] py-8"
+          : "dots min-h-screen bg-pastel-sky py-10",
       )}
       role={isNotFound ? undefined : "alert"}
     >
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-100/60 blur-3xl"
-      />
-
       <div
         className={cn(
           SURFACE,
           "relative flex w-full max-w-md animate-fade-up flex-col items-center gap-6 px-6 py-10 text-center sm:px-10",
         )}
       >
-        {!embedded && (
-          <a
-            aria-label="Логомир"
-            className="flex h-16 w-16 items-center justify-center rounded-2xl bg-mint-light"
-            href={home}
-          >
-            <img
-              alt=""
-              className="h-11 w-11 object-contain"
-              height={44}
-              src="/logo-dolphin.png"
-              width={44}
-            />
-          </a>
-        )}
+        <div className="flex h-36 w-36 items-center justify-center rounded-[40px] bg-pastel-cyan">
+          <Dolphin className="w-28" />
+        </div>
 
-        <div className="text-7xl font-black leading-none tracking-tight text-brand-100 tabular-nums">
+        <div className="text-6xl font-black leading-none tracking-tight text-pastel-sky tabular-nums">
           {isNotFound ? "404" : t("errors.oops")}
         </div>
 

@@ -12,36 +12,34 @@ import {
   btn,
 } from "./landingUi";
 
+import { PASTEL } from "@/shared/ui/brand";
+
 export const steps = [
   {
     num: "01",
-    color: "text-pink-400",
-    bg: "bg-pink-50",
+    tone: "pink",
     img: "/how_is_work/1.png",
     key: "step1",
   },
   {
     num: "02",
-    color: "text-purple-500",
-    bg: "bg-purple-50",
+    tone: "peri",
     img: "/how_is_work/2.png",
     key: "step2",
   },
   {
     num: "03",
-    color: "text-yellow-500",
-    bg: "bg-yellow-50",
+    tone: "yellow",
     img: "/how_is_work/3.png",
     key: "step3",
   },
   {
     num: "04",
-    color: "text-green-500",
-    bg: "bg-green-50",
+    tone: "mint",
     img: "/how_is_work/4.png",
     key: "step4",
   },
-];
+] as const;
 
 export function HowItWorksSection({
   onOpenModal,
@@ -52,7 +50,7 @@ export function HowItWorksSection({
 
   return (
     <section className={cn(SECTION, SHEET, "scroll-mt-24")} id="how">
-      <div className={cn(INNER, "grid gap-16 md:gap-24")}>
+      <div className={cn(INNER, "grid grid-cols-1 gap-16 md:gap-24")}>
         <div>
           <SectionHeading
             eyebrow={t("landing.howItWorks.eyebrow", "4 простых шага")}
@@ -63,18 +61,18 @@ export function HowItWorksSection({
               <li
                 key={item.num}
                 className={cn(
-                  item.bg,
-                  "flex flex-col overflow-hidden rounded-3xl ring-1 ring-black/5",
+                  PASTEL[item.tone],
+                  "flex flex-col overflow-hidden rounded-[28px]",
                   CARD_HOVER,
                 )}
               >
                 <span
                   aria-hidden="true"
-                  className={`px-4 pt-4 text-4xl font-bold leading-none tabular-nums md:px-5 md:pt-5 md:text-5xl ${item.color}`}
+                  className="px-4 py-3 text-3xl font-black leading-none tabular-nums md:px-5 md:py-4 md:text-4xl"
                 >
-                  {item.num}
+                  {Number(item.num)}
                 </span>
-                <div className="aspect-square w-full overflow-hidden">
+                <div className="mx-1.5 aspect-square overflow-hidden rounded-[22px] bg-white">
                   <img
                     alt=""
                     aria-hidden="true"
@@ -84,7 +82,7 @@ export function HowItWorksSection({
                     src={item.img}
                   />
                 </div>
-                <p className="flex flex-1 items-start bg-white/70 p-4 text-base font-bold leading-snug text-ink md:p-5 md:text-lg">
+                <p className="flex flex-1 items-start p-4 text-base font-bold leading-snug text-ink md:p-5 md:text-lg">
                   {t(`landing.howItWorks.${item.key}`)}
                 </p>
               </li>

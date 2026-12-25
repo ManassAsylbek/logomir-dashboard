@@ -72,7 +72,7 @@ import { useAccess } from "@/shared/services/user/useAccess";
 /** Lesson status → tone (docs/DESIGN.md). */
 const STATUS_TONE: Record<string, Tone> = {
   scheduled: "sky",
-  completed: "brand",
+  completed: "green",
   active: "brand",
   cancelled: "rose",
 };
@@ -340,7 +340,7 @@ export default function StudentProfilePage() {
           <div className="relative w-fit shrink-0">
             <UserAvatar name={s.full_name} size="xl" src={s.avatar} />
             {s.is_active === true && (
-              <span className="absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white bg-brand-500" />
+              <span className="absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white bg-success-500" />
             )}
           </div>
           <div className="grid min-w-0 flex-1 grid-cols-1 gap-4 xs:grid-cols-2 lg:grid-cols-4">
@@ -380,7 +380,7 @@ export default function StudentProfilePage() {
                   </StatusBadge>
                 )}
                 {s.is_active === true && (
-                  <StatusBadge tone="brand">{t("students.active")}</StatusBadge>
+                  <StatusBadge tone="green">{t("students.active")}</StatusBadge>
                 )}
                 {(s.joined_at ?? s.date_joined) ? (
                   <span className="truncate text-gray-500">
@@ -625,10 +625,7 @@ export default function StudentProfilePage() {
                   const left = Number(ut.lessons_left) || 0;
 
                   return (
-                    <div
-                      key={ut.id}
-                      className="rounded-xl border border-black/[0.06] bg-canvas/60 p-3.5"
-                    >
+                    <div key={ut.id} className="rounded-2xl bg-canvas p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-medium text-ink">
                           {ut.tariff_name ||
@@ -643,7 +640,7 @@ export default function StudentProfilePage() {
                       </div>
                       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-gray-200/70">
                         <div
-                          className="h-full rounded-full bg-brand-500"
+                          className="stripes h-full rounded-full bg-brand-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

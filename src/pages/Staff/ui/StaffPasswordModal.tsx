@@ -136,7 +136,7 @@ export default function StaffPasswordModal({
             {t("staff.password.generate")}
           </Btn>
         </div>
-        <p className="rounded-xl bg-gray-50 px-3 py-2.5 text-xs leading-relaxed text-gray-600">
+        <p className="rounded-xl bg-canvas px-3 py-2.5 text-xs leading-relaxed text-gray-600">
           {t("staff.password.sessionsNote")}
         </p>
       </div>

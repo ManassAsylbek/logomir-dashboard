@@ -214,7 +214,7 @@ export default function EnrollStudentModal({
                       return (
                         <div
                           key={ut.id}
-                          className="rounded-xl border border-black/[0.06] bg-white p-3"
+                          className="rounded-2xl bg-canvas p-3.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="truncate text-sm font-medium text-ink">
@@ -228,9 +228,9 @@ export default function EnrollStudentModal({
                               })}
                             </span>
                           </div>
-                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white">
                             <div
-                              className="h-full rounded-full bg-brand-500"
+                              className="stripes h-full rounded-full bg-brand-500"
                               style={{ width: `${pct}%` }}
                             />
                           </div>

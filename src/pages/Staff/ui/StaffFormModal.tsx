@@ -279,7 +279,7 @@ export default function StaffFormModal({
         </fieldset>
 
         {showSupport && (
-          <div className="rounded-2xl bg-gray-50 p-4">
+          <div className="rounded-2xl bg-canvas p-4">
             <Checkbox
               color="primary"
               isSelected={form.support_agent}
@@ -299,7 +299,7 @@ export default function StaffFormModal({
         )}
 
         {isEdit && (
-          <div className="rounded-2xl bg-gray-50 p-4">
+          <div className="rounded-2xl bg-canvas p-4">
             <Switch
               color="primary"
               isDisabled={isSelf}

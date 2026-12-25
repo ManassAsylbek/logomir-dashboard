@@ -211,7 +211,7 @@ export function BookingDateTimePicker({
   };
 
   const arrowBtn = cn(
-    "flex h-8 w-8 items-center justify-center rounded-full text-gray-500 ring-1 ring-inset ring-gray-200 transition-colors hover:bg-gray-50 hover:text-ink disabled:pointer-events-none disabled:opacity-35",
+    "flex h-8 w-8 items-center justify-center rounded-xl bg-canvas text-gray-600 transition-colors hover:bg-brand-100 hover:text-ink disabled:pointer-events-none disabled:opacity-35",
     FOCUS_RING,
   );
 
@@ -268,8 +268,8 @@ export function BookingDateTimePicker({
                     "flex w-[60px] shrink-0 snap-start flex-col items-center gap-0.5 rounded-2xl border-2 py-2.5 transition-[border-color,background-color,color,box-shadow] duration-150",
                     FOCUS_RING,
                     selected
-                      ? "border-[#15803d] bg-[#15803d] text-white shadow-[0_6px_12px_-6px_rgba(21,128,61,0.6)]"
-                      : "border-gray-200 bg-white text-ink hover:border-[#15803d]/40 hover:bg-[#f0fdf4]",
+                      ? "border-brand-500 bg-pastel-sky text-deep-sky"
+                      : "border-transparent bg-canvas text-ink hover:border-brand-200",
                   )}
                   type="button"
                   onClick={() => selectDay(key)}
@@ -278,10 +278,10 @@ export function BookingDateTimePicker({
                     className={cn(
                       "max-w-full truncate px-1 text-[11px] font-medium",
                       selected
-                        ? "text-white/85"
+                        ? "text-deep-sky"
                         : weekend
-                          ? "text-rose-500"
-                          : "text-gray-500",
+                          ? "text-rose-600"
+                          : "text-gray-600",
                     )}
                   >
                     {dayTop(key, date)}
@@ -292,7 +292,7 @@ export function BookingDateTimePicker({
                   <span
                     className={cn(
                       "text-[11px]",
-                      selected ? "text-white/75" : "text-gray-400",
+                      selected ? "text-deep-sky" : "text-gray-500",
                     )}
                   >
                     {stripDot(fmtMonth.format(date))}
@@ -322,7 +322,7 @@ export function BookingDateTimePicker({
       {/* Time */}
       <div>
         <div
-          className="mb-3 grid grid-cols-3 gap-1 rounded-full bg-gray-100 p-1"
+          className="mb-3 grid grid-cols-3 gap-1 rounded-[18px] bg-canvas p-1"
           role="tablist"
         >
           {PERIODS.map((p) => {
@@ -334,11 +334,11 @@ export function BookingDateTimePicker({
                 key={p}
                 aria-selected={active}
                 className={cn(
-                  "flex h-9 items-center justify-center gap-1.5 rounded-full text-sm font-semibold transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-40",
+                  "flex h-9 items-center justify-center gap-1.5 rounded-[14px] text-sm font-semibold transition-[background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:opacity-40",
                   FOCUS_RING,
                   active
-                    ? "bg-white text-ink shadow-sm"
-                    : "text-gray-500 hover:text-ink",
+                    ? "bg-pastel-sky text-deep-sky"
+                    : "text-gray-600 hover:text-ink",
                 )}
                 disabled={count === 0}
                 role="tab"
@@ -351,7 +351,7 @@ export function BookingDateTimePicker({
                   valueDate === dateKey && (
                     <span
                       aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#22bb79]"
+                      className="h-1.5 w-1.5 rounded-full bg-brand-500"
                     />
                   )}
               </button>
@@ -379,8 +379,8 @@ export function BookingDateTimePicker({
                   "h-11 rounded-xl border-2 text-[15px] font-semibold tabular-nums transition-[border-color,background-color,color,box-shadow] duration-150 disabled:cursor-not-allowed disabled:border-transparent disabled:bg-gray-50 disabled:text-gray-300 disabled:line-through",
                   FOCUS_RING,
                   selected
-                    ? "border-[#15803d] bg-[#15803d] text-white shadow-[0_8px_18px_-8px_rgba(21,128,61,0.65)]"
-                    : "border-gray-200 bg-white text-ink hover:border-[#15803d]/40 hover:bg-[#f0fdf4]",
+                    ? "border-brand-500 bg-pastel-sky text-deep-sky"
+                    : "border-transparent bg-canvas text-ink hover:border-brand-200",
                 )}
                 disabled={!available}
                 type="button"
@@ -399,8 +399,8 @@ export function BookingDateTimePicker({
         className={cn(
           "flex min-h-12 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm transition-colors",
           summary
-            ? "bg-[#f0fdf4] text-[#127546] ring-1 ring-inset ring-[#15803d]/15"
-            : "bg-gray-50 text-gray-500",
+            ? "bg-pastel-green/60 text-deep-green"
+            : "bg-canvas text-gray-600",
         )}
       >
         <CalendarCheck

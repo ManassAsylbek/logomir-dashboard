@@ -24,7 +24,7 @@ import { QueryState } from "@/shared/ui/QueryState";
 import { UserAvatar } from "@/shared/ui/UserAvatar";
 
 const STATUS_TONE: Record<TransactionStatus, Tone> = {
-  paid: "brand",
+  paid: "green",
   pending: "amber",
   failed: "rose",
 };
@@ -109,7 +109,7 @@ export function RevenueModal({ open, onClose, payments }: RevenueModalProps) {
                       "w-full rounded-t-md transition-colors",
                       isLast
                         ? "bg-brand-500"
-                        : "bg-brand-100 group-hover:bg-brand-200",
+                        : "bg-pastel-sky/60 group-hover:bg-pastel-sky",
                     )}
                     style={{
                       height: `${Math.max((d.som / maxSom) * 88, 3)}%`,

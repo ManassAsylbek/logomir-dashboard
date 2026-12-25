@@ -15,12 +15,11 @@ import {
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
-
 import AddCommentModal from "./AddCommentModal";
 import { CreateLessonModal } from "./CreateLessonModal";
 import ManageLessonModal from "./ManageLessonModal";
 
+import { useDebouncedValue } from "@/shared/lib/useDebouncedValue";
 import { useLessons } from "@/shared/services/lessons/useLessons";
 import {
   formatTimeRange,
@@ -49,7 +48,7 @@ type TypeFilter = "all" | "online" | "offline";
 /** Lesson status → tone (docs/DESIGN.md). */
 const STATUS_TONE: Record<string, Tone> = {
   scheduled: "sky",
-  completed: "brand",
+  completed: "green",
   active: "brand",
   cancelled: "rose",
   available: "gray",
@@ -157,7 +156,7 @@ function LessonCard({
           <div className="flex items-center gap-3 text-xs text-gray-500">
             <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
               <div
-                className="h-full rounded-full bg-brand-500"
+                className="stripes h-full rounded-full bg-brand-500"
                 style={{
                   width: `${Math.min(100, ((lesson.lessons_used ?? 0) / Math.max(1, lesson.lessons_total ?? 1)) * 100)}%`,
                 }}

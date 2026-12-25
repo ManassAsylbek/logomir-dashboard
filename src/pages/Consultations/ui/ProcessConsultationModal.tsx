@@ -267,7 +267,7 @@ export default function ProcessConsultationModal({
 
           {/* Child info / message */}
           {(request.child_name || request.child_age || request.message) && (
-            <div className="flex flex-col gap-1.5 rounded-2xl bg-gray-50 p-4 text-sm text-gray-700">
+            <div className="flex flex-col gap-1.5 rounded-2xl bg-canvas p-4 text-sm text-gray-700">
               {(request.child_name || request.child_age) && (
                 <div>
                   <span className="text-gray-500">Ребёнок: </span>
