@@ -6,7 +6,6 @@ import {
   CARD,
   CARD_HOVER,
   Eyebrow,
-  ICON_TILE,
   INNER,
   SECTION,
   SHEET,
@@ -34,47 +33,10 @@ const TILE_TONES = ["pink", "yellow", "sky", "peri", "mint"] as const;
 const STAT_TONES = ["sky", "yellow", "mint"] as const;
 
 const MAIN_DIRECTIONS_META = [
-  {
-    tone: "cyan",
-    icon: (
-      <>
-        <rect height="12.5" rx="4" width="17" x="3.5" y="4" />
-        <path d="M8.5 16.5v3.2l3.6-3.2" />
-        <path d="M8.5 8.6v3.3M12 7.4v5.7M15.5 8.6v3.3" />
-      </>
-    ),
-  },
-  {
-    tone: "blue",
-    icon: (
-      <>
-        <circle cx="7.6" cy="7.6" r="3.3" />
-        <rect height="6.6" rx="1.6" width="6.6" x="13.1" y="4.3" />
-        <path d="M7.6 13.2 11 19.7H4.2z" />
-        <path d="m16.4 13.2 3.3 3.3-3.3 3.3-3.3-3.3z" />
-      </>
-    ),
-  },
-  {
-    tone: "peri",
-    icon: (
-      <>
-        <path d="M3.6 20.4h4.3v-4.3h4.3v-4.3h4.3" />
-        <path d="M17.8 3.8c.45 2.4 1.15 3.15 3.6 3.6-2.45.45-3.15 1.15-3.6 3.6-.45-2.4-1.15-3.15-3.6-3.6 2.45-.45 3.15-1.15 3.6-3.6Z" />
-      </>
-    ),
-  },
-  {
-    tone: "yellow",
-    icon: (
-      <>
-        <path d="M8.5 7.5V6.2a3.5 3.5 0 0 1 7 0v1.3" />
-        <rect height="13" rx="4" width="15" x="4.5" y="7.5" />
-        <path d="M4.6 12.6h14.8" />
-        <path d="M9.4 20.5v-4.4c0-.7.6-1.3 1.3-1.3h2.6c.7 0 1.3.6 1.3 1.3v4.4" />
-      </>
-    ),
-  },
+  { tone: "cyan", icon: "/illustrations/specialists/speech.svg" },
+  { tone: "blue", icon: "/illustrations/specialists/thinking.svg" },
+  { tone: "peri", icon: "/illustrations/specialists/aba.svg" },
+  { tone: "yellow", icon: "/illustrations/specialists/school.svg" },
 ] as const;
 
 export function AboutSection() {
@@ -192,36 +154,33 @@ export function AboutSection() {
                 <div
                   key={d.value}
                   className={cn(
-                    "dots flex flex-col rounded-[28px] p-7 md:p-9",
+                    "dots group relative flex flex-col gap-5 overflow-hidden rounded-[28px] p-6 sm:flex-row sm:items-center sm:gap-6 md:p-8",
                     PASTEL[meta.tone],
                     CARD_HOVER,
                   )}
                 >
-                  <div
-                    className={cn(
-                      ICON_TILE,
-                      "h-16 w-16 bg-white md:h-[72px] md:w-[72px]",
-                    )}
-                  >
-                    <svg
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-white/35 blur-2xl"
+                  />
+                  <span className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-[26px] bg-white shadow-[0_10px_24px_rgba(16,42,30,0.08)] transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
+                    <img
+                      alt=""
                       aria-hidden="true"
-                      className="h-9 w-9 md:h-10 md:w-10"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.75}
-                      viewBox="0 0 24 24"
-                    >
-                      {meta.icon}
-                    </svg>
+                      className="h-16 w-16 object-contain md:h-20 md:w-20"
+                      decoding="async"
+                      loading="lazy"
+                      src={meta.icon}
+                    />
+                  </span>
+                  <div className="relative">
+                    <h3 className="text-xl font-extrabold leading-snug text-ink md:text-2xl">
+                      {d.value}
+                    </h3>
+                    <p className="mt-2 text-[15px] font-medium leading-relaxed md:text-base">
+                      {d.label}
+                    </p>
                   </div>
-                  <h3 className="mt-5 text-xl font-extrabold leading-snug text-ink md:text-2xl">
-                    {d.value}
-                  </h3>
-                  <p className="mt-2 text-[15px] font-medium leading-relaxed md:text-base">
-                    {d.label}
-                  </p>
                 </div>
               );
             })}
