@@ -195,7 +195,7 @@ export function DepthGauge() {
           <motion.button
             key="surface"
             animate={{ opacity: 1, scale: 1 }}
-            className="fixed bottom-4 right-4 z-30 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_30%,rgb(255_255_255_/_0.55),rgb(255_255_255_/_0.18)_45%,rgb(4_34_79_/_0.55))] text-white shadow-[0_10px_24px_-8px_rgba(0,20,60,0.6)] ring-1 ring-inset ring-white/40 backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
+            className="fixed bottom-4 right-4 z-30 flex h-14 w-14 flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_26%,rgb(120_196_255_/_0.95),rgb(28_98_214_/_0.94)_48%,rgb(8_48_120_/_0.95))] text-white shadow-[0_10px_24px_-8px_rgba(0,20,60,0.6)] ring-1 ring-inset ring-white/40 backdrop-blur-md outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
             exit={{ opacity: 0, scale: 0.6 }}
             initial={{ opacity: 0, scale: 0.6 }}
             type="button"

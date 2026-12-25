@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
-  <!-- Sunlight under water: thin bright veins where the noise crosses its middle. Tiles seamlessly. -->
+  <!-- Sunlight under water: bright veins where the noise crosses its middle.
+       Stitched noise and no blur, so the tile repeats without seams. -->
   <filter id="caustic" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.0119" numOctaves="2" seed="11" stitchTiles="stitch"/>
     <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1 0 0 0 0"/>
     <feComponentTransfer>
-      <feFuncA type="table" tableValues="0 0 0 0 0 0 0 .35 1 .35 0 0 0 0 0 0 0"/>
+      <feFuncA type="table" tableValues="0 0 0 0 0 0 .12 .45 1 .45 .12 0 0 0 0 0 0"/>
     </feComponentTransfer>
-    <feGaussianBlur stdDeviation="0.8"/>
   </filter>
   <rect width="420" height="420" filter="url(#caustic)"/>
 </svg>

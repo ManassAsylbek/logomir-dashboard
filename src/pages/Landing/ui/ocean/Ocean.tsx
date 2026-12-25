@@ -114,7 +114,7 @@ function SeaLife() {
       className="pointer-events-none absolute inset-0 -z-20 overflow-hidden"
     >
       {/* Sun rays through the surface */}
-      <div className="absolute inset-x-0 top-0 h-[1500px] [mask-image:linear-gradient(to_bottom,#000,transparent)]">
+      <div className="absolute inset-x-0 top-0 h-[1500px] [mask-image:linear-gradient(to_bottom,transparent,#000_200px,transparent)]">
         {[
           { left: 6, w: 90, t: 9, delay: 0, skew: -16 },
           { left: 22, w: 140, t: 11, delay: -3, skew: -20 },
@@ -204,7 +204,7 @@ function Caustics() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1400px] overflow-hidden opacity-50 mix-blend-soft-light [mask-image:linear-gradient(to_bottom,#000_10%,transparent)]"
+      className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1600px] overflow-hidden opacity-50 mix-blend-soft-light [mask-image:linear-gradient(to_bottom,transparent,#000_320px,#000_45%,transparent)]"
     >
       <div
         className="ocean-caustic absolute -inset-[420px] bg-[length:420px_420px]"
@@ -239,7 +239,9 @@ export function Ocean({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="relative isolate text-white"
+      // -mt-1: the sea tucks under the hero, so no hairline of the waves'
+      // anti-aliased edge shows between them.
+      className="relative isolate -mt-1 text-white"
       style={{ background: OCEAN_GRADIENT }}
     >
       <SeaLife />

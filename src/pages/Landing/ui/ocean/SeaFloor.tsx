@@ -29,7 +29,38 @@ const TREASURE = [
 
 const DECOR = "pointer-events-none absolute select-none";
 
-export function SeaFloor() {
+/** Plants keep to the sides: the middle belongs to the ship. */
+const PLANTS: { src: string; place: string; t?: string; delay?: string }[] = [
+  {
+    src: "seaweed",
+    place: "bottom-[23%] left-[3%] hidden w-[4.5rem] md:block",
+    t: "7s",
+  },
+  {
+    src: "coral",
+    place: "bottom-[24%] left-[9%] hidden w-24 md:block",
+  },
+  {
+    src: "seaweed-2",
+    place: "bottom-[24%] left-[16%] hidden w-20 2xl:block",
+    t: "6s",
+    delay: "-2s",
+  },
+  {
+    src: "seaweed-2",
+    place: "bottom-[24%] right-[17%] hidden w-20 2xl:block",
+    t: "6.5s",
+    delay: "-1s",
+  },
+  {
+    src: "seaweed",
+    place: "bottom-[23%] right-[2%] w-10 md:w-16",
+    t: "8s",
+    delay: "-3s",
+  },
+];
+
+export function SeaFloor({ className }: { className?: string }) {
   const { t } = useTranslation();
   const [chest, setChest] = useState(0);
   const [star, setStar] = useState(0);
@@ -45,60 +76,28 @@ export function SeaFloor() {
   }, [chest]);
 
   return (
-    <div className="relative h-56 md:h-72">
-      <img
-        alt=""
-        className={cn(
-          DECOR,
-          "ocean-sway bottom-[34%] left-[3%] w-12 md:left-[6%] md:w-20",
-        )}
-        src={`${SEA}/seaweed.svg`}
-        style={{ "--t": "7s" } as Vars}
-      />
-      <img
-        alt=""
-        className={cn(DECOR, "ocean-sway bottom-[36%] left-[13%] w-14 md:w-20")}
-        src={`${SEA}/seaweed-2.svg`}
-        style={{ "--t": "6s", "--delay": "-2s" } as Vars}
-      />
-      <img
-        alt=""
-        className={cn(DECOR, "bottom-[38%] left-[24%] hidden w-28 md:block")}
-        src={`${SEA}/coral.svg`}
-      />
-      <img
-        alt=""
-        className={cn(DECOR, "bottom-[36%] right-[24%] hidden w-28 md:block")}
-        src={`${SEA}/coral-2.svg`}
-      />
-      <img
-        alt=""
-        className={cn(
-          DECOR,
-          "ocean-sway bottom-[34%] right-[12%] w-12 md:w-16",
-        )}
-        src={`${SEA}/seaweed.svg`}
-        style={{ "--t": "8s", "--delay": "-3s" } as Vars}
-      />
-      <img
-        alt=""
-        className={cn(
-          DECOR,
-          "ocean-sway bottom-[35%] right-[3%] w-16 md:right-[5%] md:w-20",
-        )}
-        src={`${SEA}/seaweed-2.svg`}
-        style={{ "--t": "6.5s", "--delay": "-1s" } as Vars}
-      />
+    <div className={cn("pointer-events-none relative h-56 md:h-72", className)}>
+      {/* Everything that grows or lies here stands behind the sand with its
+          base below the sand line, so nothing hangs in the water. */}
+      {PLANTS.map((plant) => (
+        <img
+          key={plant.place}
+          alt=""
+          className={cn(DECOR, plant.place, plant.t && "ocean-sway")}
+          src={`${SEA}/${plant.src}.svg`}
+          style={{ "--t": plant.t, "--delay": plant.delay } as Vars}
+        />
+      ))}
 
       {/* Treasure chest */}
-      <div className="absolute bottom-[34%] left-[44%] w-24 -translate-x-1/2 md:left-1/2 md:w-36">
+      <div className="pointer-events-auto absolute bottom-[25%] left-[3%] w-[4.5rem] md:left-auto md:right-[7.5%] md:w-32">
         <AnimatePresence>
           {toast && (
             <motion.p
               key={chest}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               aria-live="polite"
-              className="absolute bottom-[115%] left-1/2 z-10 w-max max-w-[15rem] -translate-x-1/2 rounded-2xl bg-white px-4 py-2.5 text-center text-sm font-extrabold leading-snug text-ink shadow-pop after:absolute after:-bottom-1.5 after:left-1/2 after:h-3 after:w-3 after:-translate-x-1/2 after:rotate-45 after:bg-white md:max-w-xs md:text-base"
+              className="absolute bottom-[115%] left-0 z-10 w-max max-w-[15rem] rounded-2xl md:left-1/2 md:-translate-x-1/2 bg-white px-4 py-2.5 text-center text-sm font-extrabold leading-snug text-ink shadow-pop after:absolute after:-bottom-1.5 after:left-8 after:h-3 after:w-3 after:rotate-45 after:bg-white md:max-w-xs md:text-base md:after:left-1/2 md:after:-translate-x-1/2"
               exit={{ opacity: 0, y: 6 }}
               initial={{ opacity: 0, y: 14, scale: 0.8 }}
               transition={{ type: "spring", stiffness: 380, damping: 22 }}
@@ -156,7 +155,7 @@ export function SeaFloor() {
 
       <button
         aria-label={t("landing.ocean.starfish")}
-        className="absolute bottom-[14%] left-[8%] w-10 cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:left-[30%] md:w-14"
+        className="pointer-events-auto absolute bottom-[5%] left-[8%] w-10 md:bottom-[14%] cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:left-[30%] md:w-14"
         type="button"
         onClick={() => setStar((n) => n + 1)}
       >
@@ -170,7 +169,7 @@ export function SeaFloor() {
       </button>
       <button
         aria-label={t("landing.ocean.shell")}
-        className="absolute bottom-[10%] right-[8%] w-10 cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:right-[30%] md:w-12"
+        className="pointer-events-auto absolute bottom-[19%] right-[27%] w-9 md:bottom-[10%] cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:right-[30%] md:w-12"
         type="button"
         onClick={() => setShell((n) => n + 1)}
       >
