@@ -1,14 +1,11 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
-import {
-  CARD,
-  CARD_HOVER,
-  Eyebrow,
-  INNER,
-  SECTION,
-  SectionHeading,
-} from "./landingUi";
+import { Buoy, Reveal, SeaHeading } from "../ocean/Ocean";
+
+import { CARD_HOVER, INNER, SECTION } from "./landingUi";
 
 import { PASTEL } from "@/shared/ui/brand";
 
@@ -19,11 +16,32 @@ const splitLines = (text: string) =>
     .filter(Boolean);
 
 const lessonStepsMeta = [
-  { num: "01", tone: "peach", img: "/lessons/1.png", key: "step1" },
-  { num: "02", tone: "mint", img: "/lessons/2.png", key: "step2" },
-  { num: "03", tone: "sky", img: "/lessons/3.png", key: "step3" },
-  { num: "04", tone: "peri", img: "/lessons/4.png", key: "step4" },
+  { tone: "peach", img: "diagnostics", key: "step1" },
+  { tone: "mint", img: "plan", key: "step2" },
+  { tone: "sky", img: "practice", key: "step3" },
+  { tone: "peri", img: "feedback", key: "step4" },
 ] as const;
+
+/** The dive route that links the buoys on wide screens. */
+const Route = () => (
+  <svg
+    aria-hidden="true"
+    className="pointer-events-none absolute left-[10%] top-7 hidden h-16 w-[80%] lg:block"
+    fill="none"
+    preserveAspectRatio="none"
+    viewBox="0 0 1000 60"
+  >
+    <path
+      d="M0 30C125-6 250 66 375 30S625-6 750 30s250 36 250 0"
+      stroke="#fff"
+      strokeDasharray="2 14"
+      strokeLinecap="round"
+      strokeOpacity=".7"
+      strokeWidth="4"
+      vectorEffect="non-scaling-stroke"
+    />
+  </svg>
+);
 
 export function HowLessonsGoSection() {
   const { t } = useTranslation();
@@ -31,131 +49,143 @@ export function HowLessonsGoSection() {
 
   return (
     <section className={cn(SECTION, "scroll-mt-24")} id="lessons">
-      <div className={cn(INNER, "grid grid-cols-1 gap-12 md:gap-16")}>
-        <SectionHeading
-          className="mb-0 md:mb-0"
-          eyebrow={t("landing.howLessonsGo.eyebrow", "Процесс")}
-          subtitle={t("landing.howLessonsGo.subtitle")}
-          title={t("landing.howLessonsGo.title")}
-        />
-        <ol className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
-          {lessonStepsMeta.map((item) => (
-            <li
-              key={item.num}
-              className={cn(CARD, CARD_HOVER, "flex flex-col overflow-hidden")}
-            >
-              <div className="relative">
-                <span
-                  aria-hidden="true"
+      <div className={cn(INNER, "grid grid-cols-1 gap-16 md:gap-24")}>
+        <div>
+          <SeaHeading
+            eyebrow={t("landing.howLessonsGo.eyebrow", "Процесс")}
+            subtitle={t("landing.howLessonsGo.subtitle")}
+            title={t("landing.howLessonsGo.title")}
+          />
+          <ol className="relative grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+            <Route />
+            {lessonStepsMeta.map((item, i) => (
+              <Reveal
+                key={item.key}
+                as="li"
+                className="relative flex flex-col items-center"
+                delay={i * 0.1}
+              >
+                <Buoy className="ocean-float relative z-10 -mb-7" n={i + 1} />
+                <div
                   className={cn(
-                    "absolute left-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-xl text-lg font-extrabold tabular-nums md:left-4 md:top-4 md:h-11 md:w-11 md:rounded-2xl md:text-xl",
-                    PASTEL[item.tone],
+                    "group flex h-full w-full flex-col rounded-[30px] bg-white p-2 shadow-[0_26px_48px_-26px_rgba(2,24,70,0.85)]",
+                    CARD_HOVER,
                   )}
+                  style={{ "--t": "6s" } as CSSProperties}
                 >
-                  {Number(item.num)}
-                </span>
-                <div className="aspect-square w-full overflow-hidden bg-white">
-                  <img
-                    alt=""
-                    aria-hidden="true"
-                    className="h-full w-full object-cover"
-                    decoding="async"
-                    loading="lazy"
-                    src={item.img}
-                  />
+                  <div
+                    className={cn(
+                      "dots flex aspect-[4/3] items-center justify-center rounded-[24px] pt-5",
+                      PASTEL[item.tone],
+                    )}
+                  >
+                    <img
+                      alt=""
+                      aria-hidden="true"
+                      className="ocean-jelly h-28 w-28 object-contain md:h-32 md:w-32"
+                      decoding="async"
+                      loading="lazy"
+                      src={`/illustrations/lessons/${item.img}.svg`}
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4 pt-4 text-center">
+                    <h3 className="text-lg font-extrabold leading-snug text-ink">
+                      {t(`landing.howLessonsGo.${item.key}Title`)}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-gray-600">
+                      {t(`landing.howLessonsGo.${item.key}Desc`)}
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="flex flex-1 flex-col gap-1.5 p-4 md:p-5">
-                <h3 className="text-base font-bold leading-snug text-ink md:text-lg">
-                  {t(`landing.howLessonsGo.${item.key}Title`)}
-                </h3>
-                <p className="text-sm leading-relaxed text-gray-600">
-                  {t(`landing.howLessonsGo.${item.key}Desc`)}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
 
-        {/* Founder / Leader block */}
-        <div className="flex flex-col md:flex-row gap-2 rounded-[36px] p-2 bg-white shadow-card">
-          <div className="dots relative overflow-hidden flex-1 md:flex-9/12 bg-pastel-mint text-deep-mint rounded-[28px] p-6 lg:p-10 flex flex-col">
-            {/* Badge */}
-            <Eyebrow className="self-start bg-white text-current">
+        {/* Founder */}
+        <Reveal className="grid overflow-hidden rounded-[36px] bg-white shadow-[0_30px_60px_-30px_rgba(2,24,70,0.85)] md:grid-cols-[1.2fr_1fr] md:rounded-[44px]">
+          <div className="relative order-2 flex flex-col p-6 sm:p-8 md:order-1 lg:p-12">
+            <span className="self-start rounded-full bg-pastel-mint px-4 py-1.5 text-sm font-bold text-deep-mint">
               {t("landing.howLessonsGo.leaderBadge")}
-            </Eyebrow>
-
-            {/* Name + role */}
-            <div className="mt-5">
-              <div>
-                <h3 className="text-3xl lg:text-4xl font-black tracking-tight text-ink leading-none">
-                  {t("landing.about.founderName")}
-                </h3>
-                <span className="mt-2 inline-block text-sm lg:text-base font-bold">
-                  {t("landing.about.founderRole")}
-                </span>
-              </div>
-            </div>
-
-            {/* Intro */}
-            <p className="mt-5 text-base lg:text-lg font-semibold leading-relaxed">
+            </span>
+            <h3 className="mt-5 text-3xl font-black leading-none tracking-tight text-ink lg:text-[44px]">
+              {t("landing.about.founderName")}
+            </h3>
+            <span className="mt-2 inline-block text-sm font-bold text-deep-sky lg:text-base">
+              {t("landing.about.founderRole")}
+            </span>
+            <p className="mt-5 text-base font-medium leading-relaxed text-gray-700 lg:text-lg">
               {t("landing.about.founderIntro")}
             </p>
-
-            <ul className="mt-5 grid sm:grid-cols-2 gap-x-6 gap-y-3">
+            <ul className="mt-6 grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {founderBullets.map((b) => (
                 <li
                   key={b}
-                  className="flex items-start gap-3 text-sm font-medium lg:text-[15px] leading-snug"
+                  className="flex items-start gap-3 text-sm font-medium leading-snug text-gray-700 lg:text-[15px]"
                 >
-                  <span className="mt-0.5 shrink-0 w-5 h-5 rounded-full bg-white flex items-center justify-center text-[11px] font-black">
+                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2E9E5B] text-[11px] font-black text-white">
                     ✓
                   </span>
                   <span>{b}</span>
                 </li>
               ))}
             </ul>
-
-            {/* Closing quote */}
-            <blockquote className="mt-6 bg-white/70 rounded-2xl px-4 py-3 text-sm font-medium lg:text-base leading-relaxed">
+            <blockquote className="relative mt-7 rounded-3xl bg-pastel-sky/40 px-5 py-4 text-sm font-semibold leading-relaxed text-deep-sky lg:text-base">
+              <span
+                aria-hidden="true"
+                className="absolute -top-5 left-4 font-serif text-5xl leading-none text-[#FFC94D]"
+              >
+                “
+              </span>
               {t("landing.about.founderClosing")}
             </blockquote>
           </div>
-          <div className="relative flex-1 md:flex-7/12 rounded-[28px] overflow-hidden bg-gray-200 min-h-[320px]">
+
+          <div className="relative order-1 min-h-[340px] md:order-2">
             <img
               alt={t("landing.about.founderName")}
-              className="w-full h-full object-cover"
+              className="absolute inset-0 h-full w-full object-cover"
               decoding="async"
               loading="lazy"
-              src={"/lessons/specialist.webp"}
+              src="/lessons/specialist.webp"
             />
-            {/* Floating experience badge */}
-            <div className="absolute left-4 bottom-4 flex items-center gap-3 rounded-[22px] bg-white pl-3 pr-4 py-2.5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-pastel-yellow text-deep-yellow">
-                <svg
-                  aria-hidden="true"
-                  className="h-6 w-6"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    clipRule="evenodd"
-                    d="M8.603 3.799A4.49 4.49 0 0 1 12 2.25c1.357 0 2.573.6 3.397 1.549a4.49 4.49 0 0 1 3.498 1.307 4.491 4.491 0 0 1 1.307 3.497A4.49 4.49 0 0 1 21.75 12a4.49 4.49 0 0 1-1.549 3.397 4.491 4.491 0 0 1-1.307 3.497 4.491 4.491 0 0 1-3.497 1.307A4.49 4.49 0 0 1 12 21.75a4.49 4.49 0 0 1-3.397-1.549 4.49 4.49 0 0 1-3.498-1.306 4.491 4.491 0 0 1-1.307-3.498A4.49 4.49 0 0 1 2.25 12c0-1.357.6-2.573 1.549-3.397a4.49 4.49 0 0 1 1.307-3.497 4.49 4.49 0 0 1 3.497-1.307Zm7.007 6.387a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z"
-                    fillRule="evenodd"
-                  />
-                </svg>
+            {/* A wave edge where the photo meets the text */}
+            <svg
+              aria-hidden="true"
+              className="absolute inset-y-0 -left-px hidden h-full w-10 md:block"
+              fill="#fff"
+              preserveAspectRatio="none"
+              viewBox="0 0 40 400"
+            >
+              <path d="M0 0h18c16 33 16 67 0 100s-16 67 0 100 16 67 0 100-16 67 0 100H0Z" />
+            </svg>
+            <svg
+              aria-hidden="true"
+              className="absolute inset-x-0 -bottom-px h-8 w-full md:hidden"
+              fill="#fff"
+              preserveAspectRatio="none"
+              viewBox="0 0 400 32"
+            >
+              <path d="M0 32V14c33-16 67-16 100 0s67 16 100 0 67-16 100 0 67 16 100 0v18Z" />
+            </svg>
+            <div
+              className="ocean-float absolute bottom-10 right-4 flex items-center gap-3 rounded-[22px] bg-white py-2.5 pl-3 pr-4 shadow-pop md:bottom-6"
+              style={{ "--t": "7s" } as CSSProperties}
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-pastel-yellow text-xl">
+                ⭐
               </span>
               <span className="flex flex-col leading-tight">
-                <span className="text-xl lg:text-2xl font-black text-ink leading-none">
+                <span className="text-xl font-black leading-none text-ink lg:text-2xl">
                   {t("landing.howLessonsGo.expBadgeValue")}
                 </span>
-                <span className="mt-0.5 text-xs lg:text-sm font-medium text-gray-500 leading-tight">
+                <span className="mt-0.5 text-xs font-medium leading-tight text-gray-500 lg:text-sm">
                   {t("landing.howLessonsGo.expBadgeLabel")}
                 </span>
               </span>
             </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

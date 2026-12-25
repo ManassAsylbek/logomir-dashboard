@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="how-time-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient>
+    <linearGradient id="how-time-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA8B8"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="how-time-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7B5FF"/><stop offset="1" stop-color="#6D44E0"/></linearGradient>
+    <linearGradient id="how-time-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+    <linearGradient id="how-time-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="108" rx="46" ry="3.6" fill="#0B3B2E" opacity=".1"/>
+  <rect x="12" y="22" width="76" height="80" rx="12" fill="url(#how-time-p)"/>
+  <path d="M12 46 V34 C12 27.4 17.4 22 24 22 H76 C82.6 22 88 27.4 88 34 V46 Z" fill="url(#how-time-c)"/>
+  <rect x="40" y="29" width="16" height="3.6" rx="1.8" fill="#fff" opacity=".5"/>
+  <rect x="27" y="14" width="7" height="17" rx="3.5" fill="url(#how-time-v)"/>
+  <rect x="66" y="14" width="7" height="17" rx="3.5" fill="url(#how-time-v)"/>
+  <g fill="#DCE5F1">
+    <rect x="20" y="53" width="9" height="8" rx="2.5"/><rect x="34" y="53" width="9" height="8" rx="2.5"/><rect x="48" y="53" width="9" height="8" rx="2.5"/><rect x="62" y="53" width="9" height="8" rx="2.5"/><rect x="76" y="53" width="9" height="8" rx="2.5"/>
+    <rect x="20" y="66" width="9" height="8" rx="2.5"/><rect x="48" y="66" width="9" height="8" rx="2.5"/><rect x="62" y="66" width="9" height="8" rx="2.5"/>
+    <rect x="20" y="79" width="9" height="8" rx="2.5"/><rect x="34" y="79" width="9" height="8" rx="2.5"/><rect x="48" y="79" width="9" height="8" rx="2.5"/>
+    <rect x="20" y="92" width="9" height="5" rx="2.5"/><rect x="34" y="92" width="9" height="5" rx="2.5"/>
+  </g>
+  <rect x="31.5" y="63.5" width="14" height="13" rx="4" fill="url(#how-time-g)"/>
+  <path d="M35 70.2 L37.6 72.8 L42.2 67.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="86" cy="82" r="24" fill="#fff"/>
+  <circle cx="86" cy="82" r="21" fill="url(#how-time-b)"/>
+  <circle cx="86" cy="82" r="16" fill="url(#how-time-p)"/>
+  <path d="M69.4 73.3 A18.5 18.5 0 0 1 77.3 65.6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <g fill="#9AA8C7"><rect x="85" y="68.5" width="2" height="4" rx="1"/><rect x="85" y="91.5" width="2" height="4" rx="1"/><rect x="72.5" y="81" width="4" height="2" rx="1"/><rect x="95.5" y="81" width="4" height="2" rx="1"/></g>
+  <path d="M86 82 V71.5 M86 82 L93.5 86" fill="none" stroke="#33415C" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="86" cy="82" r="2.4" fill="#E8577A"/>
+  <path transform="translate(106 46) scale(.8)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(96 18) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

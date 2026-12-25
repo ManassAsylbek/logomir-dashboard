@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 100">
+  <defs>
+    <linearGradient id="school-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient>
+    <linearGradient id="school-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA8B8"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="school-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+    <path id="school-fin" d="M-15 0L-30-12Q-26 0-30 12ZM-7-10Q1-21 11-10Z"/>
+    <ellipse id="school-body" rx="20" ry="13"/>
+    <g id="school-face">
+      <path d="M-3-9Q-8 0-3 9" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="2" cy="-8" rx="6" ry="2.4" fill="#fff" opacity=".5"/>
+      <circle cx="10" cy="-3" r="4.6" fill="#fff"/><circle cx="11" cy="-3" r="2.6" fill="#12304d"/>
+      <path d="M12 5Q15.5 7.5 18.5 4.5" fill="none" stroke="#12304d" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g transform="translate(186 30) scale(1.05)"><use href="#school-fin" fill="#EE8B2B"/><use href="#school-body" fill="url(#school-y)"/><use href="#school-face"/></g>
+  <g transform="translate(140 52) scale(.9)"><use href="#school-fin" fill="#D9446A"/><use href="#school-body" fill="url(#school-c)"/><use href="#school-face"/></g>
+  <g transform="translate(180 80) scale(.8)"><use href="#school-fin" fill="#2F6FB0"/><use href="#school-body" fill="url(#school-b)"/><use href="#school-face"/></g>
+  <g transform="translate(96 68) scale(.78)"><use href="#school-fin" fill="#2F6FB0"/><use href="#school-body" fill="url(#school-b)"/><use href="#school-face"/></g>
+  <g transform="translate(52 84) scale(.68)"><use href="#school-fin" fill="#EE8B2B"/><use href="#school-body" fill="url(#school-y)"/><use href="#school-face"/></g>
+  <g fill="#fff" opacity=".5"><circle cx="213" cy="12" r="2.6"/><circle cx="206" cy="5" r="1.6"/><circle cx="166" cy="64" r="1.8"/></g>
+</svg>

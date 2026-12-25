@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="lessons-practice-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC56B"/><stop offset="1" stop-color="#EE8B2B"/></linearGradient>
+    <linearGradient id="lessons-practice-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+    <linearGradient id="lessons-practice-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient>
+    <linearGradient id="lessons-practice-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7B5FF"/><stop offset="1" stop-color="#6D44E0"/></linearGradient>
+    <linearGradient id="lessons-practice-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+    <linearGradient id="lessons-practice-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA8B8"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="107" rx="46" ry="3.6" fill="#0B3B2E" opacity=".1"/>
+  <rect x="17" y="78" width="27" height="26" rx="6" fill="url(#lessons-practice-o)"/>
+  <rect x="47" y="78" width="27" height="26" rx="6" fill="url(#lessons-practice-g)"/>
+  <rect x="77" y="78" width="27" height="26" rx="6" fill="url(#lessons-practice-y)"/>
+  <rect x="47" y="49" width="27" height="26" rx="6" fill="url(#lessons-practice-v)"/>
+  <rect x="77" y="49" width="27" height="26" rx="6" fill="url(#lessons-practice-b)"/>
+  <rect x="77" y="20" width="27" height="26" rx="6" fill="url(#lessons-practice-c)"/>
+  <g fill="#fff" opacity=".2"><rect x="20.5" y="81.5" width="20" height="19" rx="3.5"/><rect x="50.5" y="81.5" width="20" height="19" rx="3.5"/><rect x="80.5" y="81.5" width="20" height="19" rx="3.5"/><rect x="50.5" y="52.5" width="20" height="19" rx="3.5"/><rect x="80.5" y="52.5" width="20" height="19" rx="3.5"/><rect x="80.5" y="23.5" width="20" height="19" rx="3.5"/></g>
+  <path d="M22.3 82.3h7.4M52.3 82.3h7.4M82.3 82.3h7.4M52.3 53.3h7.4M82.3 53.3h7.4M82.3 24.3h7.4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>
+  <g fill="#fff"><circle cx="60.5" cy="91" r="3.4"/><circle cx="85.5" cy="91" r="3"/><circle cx="95.5" cy="91" r="3"/><circle cx="90.5" cy="62" r="3.4"/></g>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+    <path d="M24.5 98.5l6-14 6 14M27.1 93.3h6.8"/>
+    <path d="M65 55.5h-9.5v14h6c3 0 4.5-1.6 4.5-4s-1.5-4-4.5-4h-6"/>
+    <path d="M85.3 32.5v-6h5.5c2.8 0 4.1 1.4 4.1 3s-1.3 3-4.1 3h-5.5v8h6c3 0 4.5-1.4 4.5-4s-1.5-4-4.5-4"/>
+  </g>
+  <path transform="translate(90.5 9.5) scale(.75)" d="M0-10L2.59-3.56 9.51-3.09 4.18 1.36 5.88 8.09 0 4.4-5.88 8.09-4.18 1.36-9.51-3.09-2.59-3.56Z" fill="url(#lessons-practice-y)" stroke="url(#lessons-practice-y)" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M28 70C28 56 38 46 52 42S66 28 70 18" fill="none" stroke="#9AA8C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6"/>
+  <path transform="translate(22 44) scale(.85)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(44 22) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

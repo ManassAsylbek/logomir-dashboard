@@ -3,15 +3,10 @@ import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 import { Newspaper, ArrowRight, CalendarDays } from "lucide-react";
 
+import { SeaHeading } from "../ocean/Ocean";
+
 import { NewsDetailModal } from "./NewsDetailModal";
-import {
-  CARD,
-  CARD_HOVER,
-  FOCUS_RING,
-  INNER,
-  SECTION,
-  SectionHeading,
-} from "./landingUi";
+import { CARD, CARD_HOVER, FOCUS_RING, INNER, SECTION } from "./landingUi";
 
 import { News } from "@/shared/api/news/types";
 import { useNews } from "@/shared/services/news/useNews";
@@ -34,7 +29,7 @@ function NewsCard({ news, onOpen }: { news: News; onOpen: (n: News) => void }) {
         CARD,
         CARD_HOVER,
         FOCUS_RING,
-        "group flex h-full flex-col overflow-hidden text-left",
+        "group flex h-full flex-col overflow-hidden text-left shadow-[0_26px_48px_-26px_rgba(2,24,70,0.85)]",
       )}
       type="button"
       onClick={() => onOpen(news)}
@@ -96,7 +91,7 @@ export function NewsSection() {
   return (
     <section className={cn(SECTION, "scroll-mt-24")} id="news">
       <div className={INNER}>
-        <SectionHeading
+        <SeaHeading
           eyebrow={t("landing.nav.news")}
           subtitle={t("landing.news.subtitle")}
           title={t("landing.news.title")}

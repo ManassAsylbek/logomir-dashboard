@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="cp-c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA8B8"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="cp-y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD27A"/><stop offset="1" stop-color="#F49A2A"/></linearGradient>
+    <linearGradient id="cp-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+    <linearGradient id="cp-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7B5FF"/><stop offset="1" stop-color="#6D44E0"/></linearGradient>
+    <linearGradient id="cp-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+    <linearGradient id="cp-h" gradientUnits="userSpaceOnUse" x1="0" y1="50" x2="0" y2="69"><stop offset="0" stop-color="#A6EBBD"/><stop offset="1" stop-color="#4CBF78"/></linearGradient>
+    <g id="cp-f"><path d="M0-8C5-8 7-4 7 1C7 6 4 8 4 12C4 16 2 18-1 18C-4 18-6 16-6 12C-6 8-6 5-6 0C-6-5-4-8 0-8Z"/><circle cx="-3.6" cy="-12.5" r="3"/><circle cx="1.6" cy="-14" r="2.3"/><circle cx="5.6" cy="-12.2" r="2"/><circle cx="8.4" cy="-9" r="1.6"/><ellipse cx="-1.8" cy="-1" rx="1.7" ry="3.6" fill="#fff" opacity=".5"/></g>
+  </defs>
+  <g transform="translate(4.8 5) scale(.92)">
+    <ellipse cx="90" cy="68" rx="24" ry="3.2" fill="#0B3B2E" opacity=".1"/>
+    <path d="M68 65C72 54 81 50 90 50C99 50 108 54 112 65C106 67.5 98 68.5 90 68.5C82 68.5 74 67.5 68 65Z" fill="url(#cp-h)"/>
+    <path d="M93 53V16" stroke="#6B7A99" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M94.5 16C100 13.5 106 19 113 16L108 26.5L113 37C106 40 100 34.5 94.5 37Z" fill="url(#cp-g)" stroke="url(#cp-g)" stroke-width="2" stroke-linejoin="round"/>
+    <path transform="translate(102.5 26.5) scale(.9)" d="M0-6L1.8-2 6-1.8 2.8 1 3.7 5.4 0 3.1-3.7 5.4-2.8 1-6-1.8-1.8-2Z" fill="#fff" stroke="#fff" stroke-width="1" stroke-linejoin="round"/>
+    <use href="#cp-f" transform="translate(17 95.5) rotate(42) scale(-.95 .95)" fill="url(#cp-c)"/>
+    <use href="#cp-f" transform="translate(43 86.5) rotate(42) scale(.95)" fill="url(#cp-y)"/>
+    <use href="#cp-f" transform="translate(49 59.5) rotate(42) scale(-.95 .95)" fill="url(#cp-b)"/>
+    <use href="#cp-f" transform="translate(73.5 52) rotate(42) scale(.95)" fill="url(#cp-p)"/>
+  </g>
+  <path transform="translate(66 18) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(18 30) scale(.85)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(100 92) scale(.75)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

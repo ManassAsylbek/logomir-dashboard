@@ -14,6 +14,10 @@ import { FormatsSection } from "./components/FormatsSection";
 import { LandingFooter } from "./components/LandingFooter";
 import { BookingModal } from "./components/BookingModal";
 import { BookingPreset, TariffModal } from "./components/TariffModal";
+import { DepthGauge } from "./ocean/DepthGauge";
+import { Ocean } from "./ocean/Ocean";
+import { SpeechWarmup } from "./ocean/SpeechWarmup";
+import "./ocean/ocean.css";
 
 export default function LandingPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -33,7 +37,7 @@ export default function LandingPage() {
     // reducedMotion="user": framer drops transform animations (keeps fades)
     // for visitors with prefers-reduced-motion.
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen overflow-x-clip font-sans text-gray-800 bg-canvas">
+      <div className="min-h-screen overflow-x-clip font-sans text-gray-800 bg-[#071d4a]">
         <LoginModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
@@ -54,11 +58,12 @@ export default function LandingPage() {
           onOpenModal={() => setIsModalOpen(true)}
         />
         <HeroSection onBook={() => openBooking(null)} />
-        {/* The page covers the bottom of the sea with rounded corners. */}
-        <div className="relative z-10 -mt-9 rounded-t-[36px] bg-canvas md:-mt-12 md:rounded-t-[48px]">
+        {/* Under the hero the page is one sea, down to the sand. */}
+        <Ocean>
           <WhyUsSection />
 
           <AboutSection />
+          <SpeechWarmup />
           <HowLessonsGoSection />
 
           <HowItWorksSection onOpenModal={() => openBooking(null)} />
@@ -70,7 +75,8 @@ export default function LandingPage() {
             onOpenTariff={setTariffNumber}
           />
           <LandingFooter />
-        </div>
+        </Ocean>
+        <DepthGauge />
       </div>
     </MotionConfig>
   );

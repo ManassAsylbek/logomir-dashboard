@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="delay-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+    <linearGradient id="delay-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+    <linearGradient id="delay-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C2E5FF"/><stop offset="1" stop-color="#6AAAE6"/></linearGradient>
+    <radialGradient id="delay-s" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#FFEFA8"/><stop offset="1" stop-color="#FFB627"/></radialGradient>
+  </defs>
+  <ellipse cx="60" cy="109" rx="28" ry="4" fill="#0B3B2E" opacity=".1"/>
+  <path d="M60 74C60 62 58 54 60 46" fill="none" stroke="#38A764" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M59.5 48C57 36 46 30 32 33C35 45 47 52 59.5 48Z" fill="url(#delay-l)"/>
+  <path d="M56 45C50 41 44 38 37 36" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M60.5 46C63 31 76 23 92 26C89 40 76 49 60.5 46Z" fill="url(#delay-l)"/>
+  <path d="M64.5 41.5C70 36.5 78 32 86.5 29.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M60 46C57 40 58 34 61.5 30C64 35 64 41 60 46Z" fill="#A6EBBD"/>
+  <path d="M39 80H81L77.5 99Q76 107 68 107H52Q44 107 42.5 99Z" fill="url(#delay-p)"/>
+  <rect x="34" y="70" width="52" height="12" rx="6" fill="url(#delay-r)"/>
+  <rect x="39" y="72.5" width="16" height="3" rx="1.5" fill="#fff" opacity=".55"/>
+  <path transform="translate(39 63.6) scale(.35)" d="M60 97C49 90 44 84.5 44 79C44 74 47.8 71 52 71C55.6 71 58.3 73.2 60 75.8C61.7 73.2 64.4 71 68 71C72.2 71 76 74 76 79C76 84.5 71 90 60 97Z" fill="#fff" opacity=".9"/>
+  <g stroke="#FFC94D" stroke-width="2.4" stroke-linecap="round"><path d="M19 6.5V9.5M19 28.5V31.5M6.5 19H9.5M28.5 19H31.5M10.2 10.2L12.3 12.3M25.7 25.7L27.8 27.8M10.2 27.8L12.3 25.7M27.8 10.2L25.7 12.3"/></g>
+  <circle cx="19" cy="19" r="6.5" fill="url(#delay-s)"/>
+  <path transform="translate(102 52) scale(.85)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(100 12) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

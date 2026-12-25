@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 140">
+  <defs>
+    <linearGradient id="turtle-shell" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+    <linearGradient id="turtle-skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D8F5A2"/><stop offset="1" stop-color="#86C95A"/></linearGradient>
+    <linearGradient id="turtle-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9DC7E"/><stop offset="1" stop-color="#5FA845"/></linearGradient>
+    <linearGradient id="turtle-rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8"/><stop offset="1" stop-color="#F4B740"/></linearGradient>
+    <linearGradient id="turtle-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FC27C"/><stop offset="1" stop-color="#23824A"/></linearGradient>
+  </defs>
+  <path d="M126 40C138 26 156 18 172 18C178 18 179 24 174 27C160 34 150 42 142 52Z" fill="url(#turtle-far)"/>
+  <path d="M60 52C52 42 42 36 30 36C25 36 24 41 28 43C38 48 46 56 52 64Z" fill="url(#turtle-far)"/>
+  <path d="M42 80L22 84Q18 86 22 89L42 92Z" fill="url(#turtle-skin)"/>
+  <path d="M60 88C54 99 44 106 32 108C26 109 26 103 30 101C38 97 43 92 46 85Z" fill="url(#turtle-skin)"/>
+  <path d="M146 64C152 56 160 52 168 52L172 84C162 86 154 86 146 84Z" fill="url(#turtle-skin)"/>
+  <ellipse cx="172" cy="66" rx="20" ry="18" fill="url(#turtle-skin)"/>
+  <path d="M46 84C52 98 72 102 97 102C122 102 142 98 148 84Z" fill="url(#turtle-rim)"/>
+  <path d="M40 84C40 46 66 26 98 26C130 26 154 46 154 84Z" fill="url(#turtle-shell)"/>
+  <g fill="#B9F2CB" stroke="#B9F2CB" stroke-width="4" stroke-linejoin="round" opacity=".9">
+    <path d="M110 52L103.5 63.3L90.5 63.3L84 52L90.5 40.7L103.5 40.7Z"/>
+    <path d="M81 64L75.5 73.5L64.5 73.5L59 64L64.5 54.5L75.5 54.5Z"/>
+    <path d="M135 64L129.5 73.5L118.5 73.5L113 64L118.5 54.5L129.5 54.5Z"/>
+    <path d="M86 40L82 46.9L74 46.9L70 40L74 33.1L82 33.1Z"/>
+    <path d="M124 40L120 46.9L112 46.9L108 40L112 33.1L120 33.1Z"/>
+  </g>
+  <path d="M56 46C64 37 74 32 84 30" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/>
+  <path d="M37 84C37 79 41 77 46 79C70 86 124 86 148 79C153 77 157 79 157 84C157 89 153 92 148 92C124 95 70 95 46 92C41 92 37 89 37 84Z" fill="url(#turtle-edge)"/>
+  <path d="M50 85C62 88 74 89 84 89" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M146 88C140 104 128 118 110 126C104 129 101 123 105 120C117 111 125 99 129 88Z" fill="url(#turtle-skin)"/>
+  <ellipse cx="164" cy="57" rx="7" ry="4" transform="rotate(-25 164 57)" fill="#fff" opacity=".5"/>
+  <ellipse cx="170" cy="74" rx="4.5" ry="2.8" fill="#FF7A95" opacity=".5"/>
+  <circle cx="178" cy="62" r="4" fill="#12304d"/><circle cx="176.6" cy="60.6" r="1.4" fill="#fff"/>
+  <path d="M176 73Q182 77 188 71" fill="none" stroke="#12304d" stroke-width="2.6" stroke-linecap="round"/>
+  <g fill="#fff" opacity=".55"><circle cx="194" cy="46" r="3.2"/><circle cx="187" cy="35" r="2.2"/><circle cx="195" cy="27" r="1.5"/></g>
+</svg>

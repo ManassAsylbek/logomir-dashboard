@@ -1,0 +1,415 @@
+/*
+ * Motion of the landing's sea: rising bubbles, rolling waves, light rays,
+ * swimming fish, swaying seaweed. Transforms and opacity only, so it stays
+ * on the compositor. Everything stops for visitors who asked for less motion.
+ */
+
+@keyframes ocean-rise {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.7);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(var(--dx, 18px), -55vh, 0) scale(1);
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(var(--dx, 18px) * -0.6), -112vh, 0) scale(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes ocean-roll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(var(--p, 600) * -1px), 0, 0);
+  }
+}
+
+@keyframes ocean-ray {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: skewX(var(--skew, -18deg)) translateX(0);
+  }
+  50% {
+    opacity: 0.75;
+    transform: skewX(var(--skew, -18deg)) translateX(24px);
+  }
+}
+
+@keyframes ocean-swim {
+  from {
+    transform: translate3d(-30vw, 0, 0);
+  }
+  to {
+    transform: translate3d(130vw, 0, 0);
+  }
+}
+
+@keyframes ocean-swim-back {
+  from {
+    transform: translate3d(130vw, 0, 0) scaleX(-1);
+  }
+  to {
+    transform: translate3d(-30vw, 0, 0) scaleX(-1);
+  }
+}
+
+@keyframes ocean-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(var(--r, 0deg));
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--r, 0deg) * -1));
+  }
+}
+
+@keyframes ocean-sway {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes ocean-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ocean-plankton {
+  from {
+    background-position:
+      0 0,
+      40px 60px;
+  }
+  to {
+    background-position:
+      -90px -180px,
+      -20px -300px;
+  }
+}
+
+@keyframes ocean-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes ocean-pop {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 0px), -70px, 0) scale(1);
+    opacity: 0;
+  }
+}
+
+.ocean-bubble {
+  position: absolute;
+  bottom: -40px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 32% 30%,
+    rgb(255 255 255 / 0.95) 0 14%,
+    rgb(255 255 255 / 0.28) 16% 55%,
+    rgb(255 255 255 / 0.12) 70%
+  );
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+  animation: ocean-rise var(--t, 12s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.ocean-roll {
+  animation: ocean-roll var(--t, 14s) linear infinite;
+  will-change: transform;
+}
+
+.ocean-ray {
+  animation: ocean-ray var(--t, 9s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.ocean-swim {
+  animation: ocean-swim var(--t, 40s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+
+.ocean-swim-back {
+  animation: ocean-swim-back var(--t, 46s) linear var(--delay, 0s) infinite;
+  will-change: transform;
+}
+
+.ocean-float {
+  animation: ocean-float var(--t, 6s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.ocean-sway {
+  transform-origin: 50% 100%;
+  animation: ocean-sway var(--t, 7s) ease-in-out var(--delay, 0s) infinite;
+}
+
+.ocean-spin {
+  animation: ocean-spin var(--t, 80s) linear infinite;
+}
+
+.ocean-glow {
+  animation: ocean-glow var(--t, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+
+/* Floating specks of plankton in the deep part. */
+.ocean-plankton {
+  background-image:
+    radial-gradient(circle, rgb(255 255 255 / 0.5) 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(170 225 255 / 0.4) 1.2px, transparent 2px);
+  background-size:
+    90px 90px,
+    150px 150px;
+  animation: ocean-plankton 60s linear infinite;
+}
+
+/* Little bubbles that pop out of a button on hover. */
+.ocean-pop {
+  animation: ocean-pop 1.4s ease-out var(--delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-bubble,
+  .ocean-roll,
+  .ocean-ray,
+  .ocean-swim,
+  .ocean-swim-back,
+  .ocean-float,
+  .ocean-sway,
+  .ocean-spin,
+  .ocean-glow,
+  .ocean-plankton,
+  .ocean-pop {
+    animation: none;
+  }
+
+  .ocean-bubble,
+  .ocean-swim,
+  .ocean-swim-back,
+  .ocean-pop {
+    display: none;
+  }
+}
+
+/* ─── Interactive sea ─────────────────────────────────────────────────── */
+
+/* Sunlight on the water: a tile of light that drifts by exactly one tile. */
+@keyframes ocean-caustic {
+  to {
+    transform: translate3d(var(--cx, 420px), var(--cy, 420px), 0);
+  }
+}
+
+.ocean-caustic {
+  animation: ocean-caustic var(--t, 40s) linear infinite;
+  will-change: transform;
+}
+
+/* A soft squash and stretch, like jelly, for icons on hover. */
+@keyframes ocean-jelly {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  25% {
+    transform: scale(1.12, 0.88);
+  }
+  50% {
+    transform: scale(0.92, 1.08);
+  }
+  75% {
+    transform: scale(1.04, 0.97);
+  }
+}
+
+.group:hover .ocean-jelly,
+.ocean-jelly:hover {
+  animation: ocean-jelly 0.7s ease-in-out;
+}
+
+/* Bubbles of the speech warm-up game rise through the tank. */
+@keyframes ocean-game-rise {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  25% {
+    transform: translate3d(var(--dx, 14px), -25cqh, 0);
+  }
+  50% {
+    transform: translate3d(0, -50cqh, 0);
+  }
+  75% {
+    transform: translate3d(calc(var(--dx, 14px) * -1), -75cqh, 0);
+  }
+  to {
+    transform: translate3d(0, calc(-100cqh - 130px), 0);
+  }
+}
+
+.ocean-game-bubble {
+  animation: ocean-game-rise var(--t, 9s) linear var(--delay, 0s) infinite;
+}
+
+.ocean-paused .ocean-game-bubble {
+  animation-play-state: paused;
+}
+
+/* A popped bubble: a ring and a few drops. */
+@keyframes ocean-ring {
+  from {
+    transform: translate(-50%, -50%) scale(0.5);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1.9);
+    opacity: 0;
+  }
+}
+
+.ocean-ring {
+  animation: ocean-ring 0.55s ease-out forwards;
+}
+
+@keyframes ocean-drop {
+  from {
+    transform: translate(-50%, -50%);
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)));
+    opacity: 0;
+  }
+}
+
+.ocean-drop {
+  animation: ocean-drop 0.6s ease-out forwards;
+}
+
+/* Bubbles the dolphin blows out while the child breathes out. */
+@keyframes ocean-blow {
+  from {
+    transform: translate(0, 0) scale(0.4);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx, 160px), var(--dy, -120px)) scale(1);
+    opacity: 0;
+  }
+}
+
+.ocean-blow {
+  animation: ocean-blow var(--t, 1.8s) ease-out var(--delay, 0s) infinite;
+}
+
+/* Coins and pearls from the treasure chest. */
+@keyframes ocean-treasure {
+  0% {
+    transform: translate(-50%, 0) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    transform: translate(calc(-50% + var(--dx)), var(--dy)) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(calc(-50% + var(--dx)), calc(var(--dy) + 40px))
+      scale(0.9);
+    opacity: 0;
+  }
+}
+
+.ocean-treasure {
+  animation: ocean-treasure 1.3s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes ocean-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-12deg);
+  }
+  40% {
+    transform: rotate(10deg);
+  }
+  60% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(4deg);
+  }
+}
+
+.ocean-wiggle {
+  animation: ocean-wiggle 0.7s ease-in-out;
+}
+
+@keyframes ocean-twirl {
+  to {
+    transform: rotate(372deg);
+  }
+}
+
+.ocean-twirl {
+  animation: ocean-twirl 0.9s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ocean-caustic,
+  .ocean-game-bubble,
+  .ocean-blow,
+  .ocean-treasure,
+  .ocean-wiggle,
+  .ocean-twirl,
+  .ocean-ring,
+  .ocean-drop,
+  .group:hover .ocean-jelly,
+  .ocean-jelly:hover {
+    animation: none;
+  }
+
+  .ocean-blow,
+  .ocean-ring,
+  .ocean-drop {
+    display: none;
+  }
+}
+
+/* Without motion the game bubbles wait at fixed heights in the tank. */
+@media (prefers-reduced-motion: reduce) {
+  .ocean-game-bubble {
+    transform: translate3d(0, calc(var(--sy, 50) * -1cqh - 120px), 0);
+  }
+}

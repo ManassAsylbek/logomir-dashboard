@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 130">
+  <defs>
+    <radialGradient id="chest-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".85"/><stop offset="1" stop-color="#FFD15C" stop-opacity="0"/></radialGradient>
+    <linearGradient id="chest-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D08E4C"/><stop offset="1" stop-color="#8E5226"/></linearGradient>
+    <linearGradient id="chest-lid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DDA05E"/><stop offset="1" stop-color="#A0612E"/></linearGradient>
+    <linearGradient id="chest-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient>
+    <radialGradient id="chest-pearl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#F1E9FF"/><stop offset="1" stop-color="#C3B4EC"/></radialGradient>
+  </defs>
+  <ellipse cx="80" cy="56" rx="72" ry="34" fill="url(#chest-glow)"/>
+  <path d="M28 70L36 46H124L132 70Z" fill="#5A2E14"/>
+  <g fill="url(#chest-gold)"><circle cx="50" cy="62" r="8"/><circle cx="66" cy="56" r="8"/><circle cx="84" cy="58" r="8"/><circle cx="110" cy="62" r="8"/><circle cx="76" cy="64" r="8"/><circle cx="98" cy="64" r="7"/></g>
+  <g fill="#FFF1C2" opacity=".8"><circle cx="64" cy="53.5" r="2.4"/><circle cx="82" cy="55.5" r="2.4"/><circle cx="48" cy="59.5" r="2.2"/><circle cx="108" cy="59.5" r="2.2"/><circle cx="74" cy="61.5" r="2.2"/></g>
+  <circle cx="98" cy="52" r="8" fill="url(#chest-pearl)"/>
+  <g transform="rotate(-7 28 44)">
+    <path d="M26 46C26 22 44 12 80 12C116 12 134 22 134 46Z" fill="url(#chest-lid)"/>
+    <rect x="22" y="40" width="116" height="10" rx="5" fill="url(#chest-gold)"/>
+    <rect x="42" y="13" width="9" height="30" rx="2" fill="url(#chest-gold)"/><rect x="109" y="13" width="9" height="30" rx="2" fill="url(#chest-gold)"/>
+    <path d="M36 32C42 23 54 19 66 18" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+  <rect x="22" y="66" width="116" height="54" rx="9" fill="url(#chest-wood)"/>
+  <g fill="#6E3A18" opacity=".35"><rect x="24" y="84" width="112" height="2.6"/><rect x="24" y="102" width="112" height="2.6"/></g>
+  <rect x="38" y="66" width="10" height="54" fill="url(#chest-gold)"/><rect x="112" y="66" width="10" height="54" fill="url(#chest-gold)"/>
+  <rect x="20" y="64" width="120" height="10" rx="5" fill="url(#chest-gold)"/>
+  <rect x="28" y="66" width="34" height="3" rx="1.5" fill="#fff" opacity=".55"/>
+  <rect x="70" y="72" width="20" height="24" rx="6" fill="url(#chest-gold)"/>
+  <path d="M80 79a3.4 3.4 0 0 0-1.8 6.3L77 91h6l-1.2-5.7A3.4 3.4 0 0 0 80 79Z" fill="#6E3A18"/>
+  <ellipse cx="148" cy="122" rx="9" ry="4.5" fill="url(#chest-gold)"/><ellipse cx="146" cy="121" rx="3.6" ry="1.4" fill="#FFF1C2" opacity=".8"/>
+  <ellipse cx="95" cy="48.5" rx="2.6" ry="1.8" fill="#fff" opacity=".9"/>
+  <path transform="translate(14 46) scale(.9)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(146 42) scale(.75)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(128 8) scale(.6)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

@@ -1,14 +1,22 @@
+import type { CSSProperties } from "react";
+
 import { useState } from "react";
 import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
-import { INNER, SECTION, SectionHeading, btn } from "./landingUi";
+import { Reveal, SeaHeading } from "../ocean/Ocean";
+
+import { INNER, SECTION, btn } from "./landingUi";
 
 const INITIAL_VISIBLE = 6;
 
 // Порядок показа: первые 6 (вертикальные кадры) — в свёрнутом виде,
 // горизонтальные (5, 6, 9) открываются по кнопке.
 const photos = [1, 2, 3, 4, 7, 8, 11, 5, 6, 9];
+
+/** Each photo is a polaroid taped at a slight angle. */
+const TILTS = [-3, 2.5, -1.5, 3, -2.5, 1.5, -2, 2.5, -1, 2];
+const TAPES = ["#ffe08a", "#ffb3c6", "#a8e6c1", "#c7b5ff", "#9bd3ff"];
 
 export function WeAndChildrenSection() {
   const { t } = useTranslation();
@@ -19,33 +27,46 @@ export function WeAndChildrenSection() {
   return (
     <section className={cn(SECTION, "scroll-mt-24")} id="we-and-children">
       <div className={INNER}>
-        <SectionHeading
+        <SeaHeading
           eyebrow={t("landing.weAndChildren.eyebrow", "Галерея")}
           subtitle={t("landing.weAndChildren.subtitle")}
           title={t("landing.weAndChildren.title")}
         />
 
-        <div className="relative">
-          <div className="columns-2 gap-3 sm:gap-4 md:columns-3 [&>*]:mb-3 sm:[&>*]:mb-4">
-            {visiblePhotos.map((n) => (
-              <div
-                key={n}
-                className="group relative break-inside-avoid overflow-hidden rounded-[28px] bg-brand-100 transition-[transform,box-shadow] duration-300 hover:shadow-card-hover motion-safe:hover:-translate-y-1 motion-reduce:transition-none"
+        <div
+          className={cn(
+            "columns-2 gap-4 px-1 sm:gap-6 md:columns-3 [&>*]:mb-6 sm:[&>*]:mb-8",
+            !expanded &&
+              "[mask-image:linear-gradient(to_bottom,#000_70%,transparent)]",
+          )}
+        >
+          {visiblePhotos.map((n, i) => (
+            <Reveal
+              key={n}
+              className="break-inside-avoid"
+              delay={(i % 3) * 0.08}
+            >
+              <figure
+                className="group relative rounded-[10px] bg-white p-2 pb-8 shadow-[0_22px_40px_-20px_rgba(2,16,50,0.9)] transition-transform duration-500 ease-out [transform:rotate(var(--tilt))] hover:z-10 hover:[transform:rotate(0deg)_scale(1.04)] motion-reduce:transition-none sm:p-3 sm:pb-10"
+                style={
+                  { "--tilt": `${TILTS[i % TILTS.length]}deg` } as CSSProperties
+                }
               >
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-3 left-1/2 h-6 w-16 -translate-x-1/2 rotate-[-4deg] rounded-sm opacity-85 shadow-sm"
+                  style={{ background: TAPES[i % TAPES.length] }}
+                />
                 <img
                   alt={t("landing.weAndChildren.title")}
-                  className="w-full h-auto object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.05] motion-reduce:transition-none"
+                  className="h-auto w-full rounded-[4px] object-cover"
                   decoding="async"
                   loading="lazy"
                   src={`/we_and_child/${n}.webp`}
                 />
-              </div>
-            ))}
-          </div>
-
-          {!expanded && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/80 to-transparent" />
-          )}
+              </figure>
+            </Reveal>
+          ))}
         </div>
 
         <div className="mt-8 flex justify-center">

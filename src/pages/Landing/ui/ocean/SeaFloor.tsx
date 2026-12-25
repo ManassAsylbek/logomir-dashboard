@@ -1,0 +1,187 @@
+import type { CSSProperties } from "react";
+
+import { useEffect, useState } from "react";
+import { cn } from "@heroui/theme";
+import { AnimatePresence, motion } from "framer-motion";
+import { useTranslation } from "react-i18next";
+
+/*
+ * The bottom of the sea under the footer. Three things on it answer a tap:
+ * the chest opens and throws out golden letters (the best treasure is a
+ * child's first words), the starfish spins, the shell rocks.
+ */
+
+const SEA = "/illustrations/sea";
+
+type Vars = CSSProperties & Record<`--${string}`, string | number>;
+
+/** What flies out of the chest: coins with letters and pearls. */
+const TREASURE = [
+  { dx: -90, dy: -120, letter: "А" },
+  { dx: -40, dy: -165, letter: "" },
+  { dx: 10, dy: -190, letter: "Б" },
+  { dx: 60, dy: -150, letter: "" },
+  { dx: 105, dy: -110, letter: "В" },
+  { dx: -125, dy: -70, letter: "" },
+  { dx: 135, dy: -60, letter: "Р" },
+  { dx: -15, dy: -120, letter: "Л" },
+];
+
+const DECOR = "pointer-events-none absolute select-none";
+
+export function SeaFloor() {
+  const { t } = useTranslation();
+  const [chest, setChest] = useState(0);
+  const [star, setStar] = useState(0);
+  const [shell, setShell] = useState(0);
+  const [toast, setToast] = useState(false);
+
+  useEffect(() => {
+    if (!chest) return;
+    setToast(true);
+    const id = window.setTimeout(() => setToast(false), 3200);
+
+    return () => window.clearTimeout(id);
+  }, [chest]);
+
+  return (
+    <div className="relative h-56 md:h-72">
+      <img
+        alt=""
+        className={cn(
+          DECOR,
+          "ocean-sway bottom-[34%] left-[3%] w-12 md:left-[6%] md:w-20",
+        )}
+        src={`${SEA}/seaweed.svg`}
+        style={{ "--t": "7s" } as Vars}
+      />
+      <img
+        alt=""
+        className={cn(DECOR, "ocean-sway bottom-[36%] left-[13%] w-14 md:w-20")}
+        src={`${SEA}/seaweed-2.svg`}
+        style={{ "--t": "6s", "--delay": "-2s" } as Vars}
+      />
+      <img
+        alt=""
+        className={cn(DECOR, "bottom-[38%] left-[24%] hidden w-28 md:block")}
+        src={`${SEA}/coral.svg`}
+      />
+      <img
+        alt=""
+        className={cn(DECOR, "bottom-[36%] right-[24%] hidden w-28 md:block")}
+        src={`${SEA}/coral-2.svg`}
+      />
+      <img
+        alt=""
+        className={cn(
+          DECOR,
+          "ocean-sway bottom-[34%] right-[12%] w-12 md:w-16",
+        )}
+        src={`${SEA}/seaweed.svg`}
+        style={{ "--t": "8s", "--delay": "-3s" } as Vars}
+      />
+      <img
+        alt=""
+        className={cn(
+          DECOR,
+          "ocean-sway bottom-[35%] right-[3%] w-16 md:right-[5%] md:w-20",
+        )}
+        src={`${SEA}/seaweed-2.svg`}
+        style={{ "--t": "6.5s", "--delay": "-1s" } as Vars}
+      />
+
+      {/* Treasure chest */}
+      <div className="absolute bottom-[34%] left-[44%] w-24 -translate-x-1/2 md:left-1/2 md:w-36">
+        <AnimatePresence>
+          {toast && (
+            <motion.p
+              key={chest}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              aria-live="polite"
+              className="absolute bottom-[115%] left-1/2 z-10 w-max max-w-[15rem] -translate-x-1/2 rounded-2xl bg-white px-4 py-2.5 text-center text-sm font-extrabold leading-snug text-ink shadow-pop after:absolute after:-bottom-1.5 after:left-1/2 after:h-3 after:w-3 after:-translate-x-1/2 after:rotate-45 after:bg-white md:max-w-xs md:text-base"
+              exit={{ opacity: 0, y: 6 }}
+              initial={{ opacity: 0, y: 14, scale: 0.8 }}
+              transition={{ type: "spring", stiffness: 380, damping: 22 }}
+            >
+              ✨ {t("landing.ocean.treasure")}
+            </motion.p>
+          )}
+        </AnimatePresence>
+        {chest > 0 &&
+          TREASURE.map((item, n) => (
+            <span
+              key={`${chest}-${n}`}
+              aria-hidden="true"
+              className={cn(
+                "ocean-treasure pointer-events-none absolute left-1/2 top-[30%] flex items-center justify-center rounded-full text-[11px] font-black text-[#8a5200] md:text-xs",
+                item.letter
+                  ? "h-6 w-6 bg-[radial-gradient(circle_at_35%_30%,#fff3b0,#ffc94d_55%,#e09a1f)] shadow-[0_0_10px_rgba(255,201,77,0.8)] md:h-7 md:w-7"
+                  : "h-3.5 w-3.5 bg-[radial-gradient(circle_at_35%_30%,#fff,#e8e4ff)] shadow-[0_0_8px_rgba(255,255,255,0.9)]",
+              )}
+              style={
+                {
+                  "--dx": `${item.dx}px`,
+                  "--dy": `${item.dy}px`,
+                  animationDelay: `${n * 0.04}s`,
+                } as Vars
+              }
+            >
+              {item.letter}
+            </span>
+          ))}
+        <button
+          aria-label={t("landing.ocean.chest")}
+          className="relative block w-full cursor-pointer rounded-3xl outline-none focus-visible:ring-4 focus-visible:ring-white/80"
+          type="button"
+          onClick={() => setChest((n) => n + 1)}
+        >
+          <img
+            key={chest}
+            alt=""
+            className={cn(
+              "w-full transition-transform duration-300 hover:-translate-y-1",
+              chest > 0 && "ocean-wiggle",
+            )}
+            draggable={false}
+            src={`${SEA}/chest.svg`}
+          />
+        </button>
+      </div>
+
+      <img
+        alt=""
+        className={cn(DECOR, "inset-x-0 bottom-0 h-[45%] w-full")}
+        src={`${SEA}/floor.svg`}
+      />
+
+      <button
+        aria-label={t("landing.ocean.starfish")}
+        className="absolute bottom-[14%] left-[8%] w-10 cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:left-[30%] md:w-14"
+        type="button"
+        onClick={() => setStar((n) => n + 1)}
+      >
+        <img
+          key={star}
+          alt=""
+          className={cn("w-full rotate-12", star > 0 && "ocean-twirl")}
+          draggable={false}
+          src={`${SEA}/starfish.svg`}
+        />
+      </button>
+      <button
+        aria-label={t("landing.ocean.shell")}
+        className="absolute bottom-[10%] right-[8%] w-10 cursor-pointer rounded-full outline-none focus-visible:ring-4 focus-visible:ring-white/80 md:right-[30%] md:w-12"
+        type="button"
+        onClick={() => setShell((n) => n + 1)}
+      >
+        <img
+          key={shell}
+          alt=""
+          className={cn("w-full origin-bottom", shell > 0 && "ocean-wiggle")}
+          draggable={false}
+          src={`${SEA}/shell.svg`}
+        />
+      </button>
+    </div>
+  );
+}
