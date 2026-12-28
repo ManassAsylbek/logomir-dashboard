@@ -25,6 +25,9 @@ i18n
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],
+      // A Russian browser says "ru-RU", which passes as supported and stays
+      // as it is; the voice files and the RU button know only "ru".
+      convertDetectedLanguage: (lng) => lng.split("-")[0],
     },
     interpolation: {
       escapeValue: false,
