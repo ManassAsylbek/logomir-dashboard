@@ -357,8 +357,13 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
 
   const renderLogin = () => (
     <>
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#CFF2E8] ring-1 ring-black/5">
-        <img alt="" aria-hidden="true" className="h-12 w-12" src="/logo-dolphin.png" />
+      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-[22px] bg-pastel-cyan">
+        <img
+          alt=""
+          aria-hidden="true"
+          className="h-12 w-12"
+          src="/logo-dolphin.png"
+        />
       </div>
       <ModalHeader
         id={`${uid}-title`}
@@ -411,7 +416,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                   : t("landing.login.showPassword", "Показать пароль")
               }
               aria-pressed={showPassword}
-              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-gray-400 transition-colors outline-none hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-[#15803d]"
+              className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-gray-400 transition-colors outline-none hover:bg-gray-100 hover:text-gray-600 focus-visible:ring-2 focus-visible:ring-brand-500"
               type="button"
               onClick={() => setShowPassword(!showPassword)}
             >
@@ -593,7 +598,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
                       OPTION,
                       "h-12 text-center text-sm font-semibold",
                       selected
-                        ? cn(OPTION_SELECTED, "text-[#15803d]")
+                        ? cn(OPTION_SELECTED, "text-brand-500")
                         : cn(
                             OPTION_IDLE,
                             "text-gray-700",
@@ -656,7 +661,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
         }}
       >
         {purpose === "verify" && (
-          <p className="rounded-2xl bg-[#f0fdf4] px-4 py-3 text-sm leading-relaxed text-[#166534]">
+          <p className="rounded-2xl bg-brand-50 px-4 py-3 text-sm leading-relaxed text-brand-600">
             {t(
               "landing.google.verifyHint",
               "Этот номер уже использовали. Уже регистрировались с ним через Google или Apple? Войдите тем же способом",
@@ -693,7 +698,7 @@ export function LoginModal({ isOpen, onClose }: LoginModalProps) {
           )}
         </div>
         <button
-          className="self-start text-sm font-medium text-[#15803d] underline-offset-4 outline-none hover:underline focus-visible:underline disabled:text-gray-400 disabled:no-underline"
+          className="self-start text-sm font-medium text-brand-500 underline-offset-4 outline-none hover:underline focus-visible:underline disabled:text-gray-400 disabled:no-underline"
           disabled={busy || resendIn > 0}
           type="button"
           onClick={() => sendCode(purpose)}

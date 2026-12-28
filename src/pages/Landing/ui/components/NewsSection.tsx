@@ -39,7 +39,7 @@ function NewsCard({ news, onOpen }: { news: News; onOpen: (n: News) => void }) {
       type="button"
       onClick={() => onOpen(news)}
     >
-      <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-gray-100">
+      <div className="flex aspect-[16/10] w-full items-center justify-center overflow-hidden bg-pastel-mint text-deep-mint">
         {news.image ? (
           <img
             alt={news.name}
@@ -49,7 +49,7 @@ function NewsCard({ news, onOpen }: { news: News; onOpen: (n: News) => void }) {
             src={news.image}
           />
         ) : (
-          <Newspaper aria-hidden="true" className="text-gray-300" size={48} />
+          <Newspaper aria-hidden="true" size={48} />
         )}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-5 md:p-6">
@@ -63,11 +63,11 @@ function NewsCard({ news, onOpen }: { news: News; onOpen: (n: News) => void }) {
           {news.name}
         </h3>
         {news.decription && (
-          <p className="line-clamp-3 text-sm leading-relaxed text-gray-500">
+          <p className="line-clamp-3 text-sm leading-relaxed text-gray-600">
             {news.decription}
           </p>
         )}
-        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-semibold text-[#15803d]">
+        <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-bold text-brand-600">
           {t("landing.news.readMore")}
           <ArrowRight
             aria-hidden="true"

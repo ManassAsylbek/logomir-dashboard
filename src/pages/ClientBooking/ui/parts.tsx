@@ -21,7 +21,7 @@ export const StepIndicator = ({
 }) => (
   <ol
     aria-label={label}
-    className="flex items-start rounded-2xl border border-black/[0.06] bg-white px-3 py-4 shadow-card sm:px-6"
+    className="flex items-start rounded-3xl bg-white px-3 py-4 shadow-card sm:px-6"
   >
     {steps.map((label, i) => {
       const done = i < current;
@@ -47,7 +47,7 @@ export const StepIndicator = ({
             className={cn(
               "relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-all",
               done && "bg-brand-500 text-white",
-              active && "bg-ink text-white ring-4 ring-brand-100",
+              active && "bg-pastel-sky text-deep-sky ring-4 ring-pastel-sky/40",
               !done && !active && "bg-gray-100 text-gray-400",
             )}
           >
@@ -143,14 +143,14 @@ export const ChoiceGroup = ({
 
 /** Muted one-line note inside a group ("Сначала выберите…", "Нет слотов"). */
 export const GroupNote = ({ children }: { children: ReactNode }) => (
-  <p className="rounded-xl border border-dashed border-black/10 bg-gray-50/60 px-4 py-3 text-sm text-gray-500">
+  <p className="rounded-xl bg-canvas px-4 py-3 text-sm text-gray-500">
     {children}
   </p>
 );
 
 /** Footer bar glued to the bottom of a (non-flush) Panel. */
 export const PanelFooter = ({ children }: { children: ReactNode }) => (
-  <div className="-mx-5 -mb-5 mt-6 flex flex-col-reverse gap-3 border-t border-black/[0.06] bg-gray-50/50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+  <div className="-mx-5 -mb-5 mt-6 flex flex-col-reverse gap-3 border-t border-black/[0.05] bg-canvas/60 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
     {children}
   </div>
 );

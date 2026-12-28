@@ -18,12 +18,12 @@ const SIZES = {
 
 // Stable pleasant colour per person so the same client is always recognisable.
 const PALETTE = [
-  "bg-emerald-500",
-  "bg-sky-500",
-  "bg-violet-500",
-  "bg-amber-500",
-  "bg-rose-500",
-  "bg-teal-500",
+  "bg-pastel-sky text-deep-sky",
+  "bg-pastel-peri text-deep-peri",
+  "bg-pastel-yellow text-deep-yellow",
+  "bg-pastel-mint text-deep-mint",
+  "bg-pastel-peach text-deep-peach",
+  "bg-pastel-cyan text-deep-cyan",
 ];
 
 const colorFor = (name: string) => {
@@ -59,7 +59,7 @@ export const UserAvatar = ({
   return (
     <div
       aria-hidden
-      className={`${base} ${colorFor(name ?? "")} text-white font-semibold flex items-center justify-center`}
+      className={`${base} ${colorFor(name ?? "")} font-bold flex items-center justify-center`}
     >
       {getInitials(name)}
     </div>

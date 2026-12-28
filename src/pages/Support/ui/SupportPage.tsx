@@ -86,7 +86,7 @@ export default function SupportPage() {
 
   return (
     // Full height of the content area: the list and the chat scroll inside.
-    <div className="flex h-[calc(100dvh-5.5rem)] min-h-[420px] flex-col gap-4 md:h-[calc(100dvh-6.5rem)] md:gap-6 lg:h-[calc(100dvh-4rem)]">
+    <div className="flex h-[calc(100dvh-5.5rem)] min-h-[420px] flex-col gap-6 md:h-[calc(100dvh-6.5rem)] lg:h-[calc(100dvh-4rem)]">
       <div className={cn(selectedId && "hidden md:block")}>{header}</div>
       <section
         className={cn(

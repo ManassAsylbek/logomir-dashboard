@@ -97,7 +97,7 @@ export const GameMediaField = ({
           {kind === "image" ? (
             <img
               alt=""
-              className="h-16 w-16 shrink-0 rounded-xl bg-gray-50 object-cover"
+              className="h-16 w-16 shrink-0 rounded-xl bg-canvas object-cover"
               src={src}
             />
           ) : (

@@ -6,7 +6,7 @@ export const getGivenUsers = (game?: Game | null): GameUser[] | null =>
   Array.isArray(game?.allowed_users_info) ? game.allowed_users_info : null;
 
 const STATUS: Record<string, { tone: Tone; label: string }> = {
-  completed: { tone: "brand", label: "games.homework.done" },
+  completed: { tone: "green", label: "games.homework.done" },
   in_progress: { tone: "amber", label: "games.homework.started" },
   not_started: { tone: "gray", label: "games.homework.notStarted" },
 };

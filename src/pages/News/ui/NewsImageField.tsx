@@ -68,7 +68,7 @@ export const NewsImageField = ({
       {preview ? (
         <div
           className={cn(
-            "relative aspect-video overflow-hidden rounded-2xl border bg-gray-50",
+            "relative aspect-video overflow-hidden rounded-2xl border bg-canvas",
             isDragging ? "border-brand-400" : "border-black/[0.06]",
           )}
           {...dropHandlers}
@@ -102,7 +102,7 @@ export const NewsImageField = ({
             "flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 text-center transition-colors",
             isDragging
               ? "border-brand-400 bg-brand-50/60"
-              : "border-black/10 bg-gray-50/60 hover:border-brand-300 hover:bg-brand-50/40",
+              : "border-brand-200 bg-canvas hover:border-brand-300 hover:bg-brand-50/40",
           )}
           type="button"
           onClick={() => inputRef.current?.click()}

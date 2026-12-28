@@ -15,7 +15,6 @@ import {
   PlayCircle,
   UserRound,
   Video,
-  Wallet,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -23,6 +22,7 @@ import { LandingNavbar } from "../../Landing/ui/components/LandingNavbar";
 import { LandingFooter } from "../../Landing/ui/components/LandingFooter";
 import { BookingModal } from "../../Landing/ui/components/BookingModal";
 import {
+  Band,
   CARD,
   CARD_HOVER,
   Eyebrow,
@@ -30,10 +30,12 @@ import {
   btn,
 } from "../../Landing/ui/components/landingUi";
 import { useLessons } from "../../../shared/services/lessons/useLessons";
+import { useKidTheme } from "../lib/useKidTheme";
 
 import useUser from "@/shared/services/user/useUser";
 import { useUserTariffs } from "@/shared/services/userTariffs/useUserTariffs";
 import { getDateLocale } from "@/shared/lib/date";
+import { Dolphin } from "@/shared/ui/brand";
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -81,12 +83,12 @@ function getDateLabel(
 // ─── badge component ─────────────────────────────────────────────────────────
 
 const BADGE =
-  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide";
+  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold";
 
 function LessonBadge({ label, type }: { label: string; type: LabelType }) {
   if (type === "today") {
     return (
-      <span className={cn(BADGE, "bg-[#15803d] text-white")}>
+      <span className={cn(BADGE, "bg-brand-500 text-white")}>
         <span
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-white motion-safe:animate-pulse"
@@ -97,10 +99,10 @@ function LessonBadge({ label, type }: { label: string; type: LabelType }) {
   }
   if (type === "tomorrow") {
     return (
-      <span className={cn(BADGE, "bg-amber-100 text-amber-800")}>
+      <span className={cn(BADGE, "bg-pastel-yellow text-deep-yellow")}>
         <span
           aria-hidden="true"
-          className="h-1.5 w-1.5 rounded-full bg-amber-500"
+          className="h-1.5 w-1.5 rounded-full bg-current"
         />
         {label}
       </span>
@@ -108,7 +110,7 @@ function LessonBadge({ label, type }: { label: string; type: LabelType }) {
   }
 
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600 first-letter:uppercase">
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-gray-600 first-letter:uppercase">
       <CalendarDays aria-hidden="true" size={13} />
       {label}
     </span>
@@ -123,7 +125,7 @@ function LessonCard({ lesson, isPast }: { lesson: Lesson; isPast?: boolean }) {
 
   const timeRange =
     lesson.start_time && lesson.end_time
-      ? `${t("landing.lessonsPage.timeFrom")} ${formatTime(lesson.start_time)} ${t("landing.lessonsPage.timeTo")} ${formatTime(lesson.end_time)}`
+      ? `${formatTime(lesson.start_time)}–${formatTime(lesson.end_time)}`
       : "—";
 
   const displayName =
@@ -138,15 +140,15 @@ function LessonCard({ lesson, isPast }: { lesson: Lesson; isPast?: boolean }) {
   return (
     <article
       className={cn(
-        "flex flex-col gap-5 rounded-3xl p-5 ring-1 ring-black/5 md:p-6",
+        "flex flex-col gap-5 rounded-[28px] p-5 md:p-6",
         isPast ? "bg-white/70" : cn("bg-white shadow-card", CARD_HOVER),
-        type === "today" && !isPast && "ring-2 ring-[#15803d]/25",
+        type === "today" && !isPast && "ring-2 ring-brand-300",
       )}
     >
       {/* Top row: date + time */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <LessonBadge label={label} type={type} />
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-gray-500 tabular-nums">
+        <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-600 tabular-nums">
           <Clock aria-hidden="true" size={14} />
           {timeRange}
         </span>
@@ -157,12 +159,12 @@ function LessonCard({ lesson, isPast }: { lesson: Lesson; isPast?: boolean }) {
         <span
           className={cn(
             ICON_TILE,
-            "h-12 w-12",
+            "h-14 w-14",
             isPast
-              ? "bg-gray-100 text-gray-400"
+              ? "bg-gray-100 text-gray-500"
               : isOnline
-                ? "bg-violet-50 text-violet-600"
-                : "bg-orange-50 text-orange-600",
+                ? "bg-pastel-cyan text-deep-cyan"
+                : "bg-pastel-peach text-deep-peach",
           )}
         >
           {isOnline ? (
@@ -175,7 +177,7 @@ function LessonCard({ lesson, isPast }: { lesson: Lesson; isPast?: boolean }) {
           <p className="mb-0.5 text-sm text-gray-500">{branchLabel}</p>
           <h3
             className={cn(
-              "text-lg font-bold leading-snug tracking-tight md:text-xl",
+              "text-lg font-extrabold leading-snug tracking-tight md:text-xl",
               isPast ? "text-gray-600" : "text-ink",
             )}
           >
@@ -225,7 +227,7 @@ function LessonCard({ lesson, isPast }: { lesson: Lesson; isPast?: boolean }) {
               />
             </a>
           ) : isPast ? (
-            <span className="text-sm text-gray-400">
+            <span className="text-sm text-gray-500">
               {t("landing.lessonsPage.recordUnavailable")}
             </span>
           ) : null}
@@ -254,11 +256,11 @@ function LessonsSection({
   return (
     <section className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
-        <h2 className="text-xl font-bold tracking-tight text-ink md:text-2xl">
+        <h2 className="text-2xl font-extrabold tracking-tight text-ink md:text-3xl">
           {title}
         </h2>
         {lessons.length > 0 && (
-          <span className="rounded-full bg-white px-2.5 py-0.5 text-sm font-semibold text-gray-600 tabular-nums ring-1 ring-black/5">
+          <span className="rounded-full bg-pastel-sky px-2.5 py-0.5 text-sm font-bold text-deep-sky tabular-nums">
             {lessons.length}
           </span>
         )}
@@ -302,6 +304,7 @@ export default function LessonsPage() {
   const { t } = useTranslation();
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const { data: user } = useUser();
+  const isGirl = useKidTheme(user?.gender);
   const { data: tariffs } = useUserTariffs(user?.id);
   const { data, isLoading, isError } = useLessons();
 
@@ -323,12 +326,16 @@ export default function LessonsPage() {
     (sum, ut) => sum + (Number(ut.lessons_left) || 0),
     0,
   );
+  const lessonsTotal = (tariffs ?? []).reduce(
+    (sum, ut) => sum + (Number(ut.lessons_total) || 0),
+    0,
+  );
   const hasLessons = upcoming.length + past.length > 0;
   const openBooking = () => setIsBookingOpen(true);
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen font-sans text-gray-800 bg-gradient-to-b from-[#CFF2E8] via-[#FFFDF8] via-[420px] to-[#FFFDF8] flex flex-col">
+      <div className="min-h-screen overflow-x-clip bg-canvas font-sans text-gray-800 flex flex-col">
         <BookingModal
           isOpen={isBookingOpen}
           onClose={() => setIsBookingOpen(false)}
@@ -338,53 +345,59 @@ export default function LessonsPage() {
         <LandingNavbar onOpenModal={openBooking} />
 
         {/* Content */}
-        <main className="max-w-6xl mx-auto w-full px-5 sm:px-8 md:px-16 pt-28 pb-20 md:pt-32 flex-1 flex flex-col gap-10">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-            <div className="flex flex-col items-start gap-4">
-              <Eyebrow>{t("landing.lessonsPage.breadcrumb")}</Eyebrow>
-              <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-ink text-balance md:text-5xl">
-                {user?.full_name
-                  ? t("landing.lessonsPage.greeting", {
-                      name: user.full_name.split(" ")[0],
-                    })
-                  : t("landing.lessonsPage.title")}
-              </h1>
-            </div>
-            <div className="flex flex-wrap items-stretch gap-3">
-              {tariffs && tariffs.length > 0 && (
-                <div
-                  className={cn(CARD, "flex items-center gap-4 py-3 pl-3 pr-6")}
-                >
-                  <span
-                    className={cn(
-                      ICON_TILE,
-                      "h-12 w-12 bg-[#f0fdf4] text-[#15803d]",
-                    )}
+        <main className="max-w-6xl mx-auto w-full px-5 sm:px-8 md:px-16 pb-16 flex-1 flex flex-col gap-10">
+          <Band
+            className="-mb-2 pb-12 pt-28 md:pb-16 md:pt-32"
+            edges="bottom"
+            tone="cyan"
+          >
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div className="flex flex-col items-start gap-4">
+                <Eyebrow className="bg-white text-current">
+                  {t("landing.lessonsPage.breadcrumb")}
+                </Eyebrow>
+                <h1 className="text-[34px] font-black leading-[1.1] tracking-tight text-ink text-balance md:text-5xl">
+                  {user?.full_name
+                    ? t("landing.lessonsPage.greeting", {
+                        name: user.full_name.split(" ")[0],
+                      })
+                    : t("landing.lessonsPage.title")}
+                </h1>
+                {hasLessons && (
+                  <button
+                    className={btn("primary", "md")}
+                    type="button"
+                    onClick={openBooking}
                   >
-                    <Wallet aria-hidden="true" size={22} />
-                  </span>
-                  <div>
-                    <div className="text-2xl font-bold leading-none tracking-tight text-ink tabular-nums">
+                    <CalendarPlus aria-hidden="true" size={18} />
+                    {t("landing.lessonsPage.book")}
+                  </button>
+                )}
+              </div>
+              {tariffs && tariffs.length > 0 && (
+                <div className={cn(CARD, "w-full p-5 md:w-80")}>
+                  <div className="flex items-baseline gap-2 text-gray-600">
+                    <span className="text-4xl font-black leading-none tracking-tight text-ink tabular-nums">
                       {lessonsLeft}
-                    </div>
-                    <div className="mt-1 text-sm text-gray-500">
+                    </span>
+                    <span className="text-[15px] font-medium">
                       {t("landing.lessonsPage.lessonsLeft")}
-                    </div>
+                    </span>
                   </div>
+                  {lessonsTotal > 0 && (
+                    <div className="mt-4 h-3 overflow-hidden rounded-full bg-gray-100">
+                      <div
+                        className="stripes h-full rounded-full bg-brand-500"
+                        style={{
+                          width: `${Math.min(100, (lessonsLeft / lessonsTotal) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  )}
                 </div>
               )}
-              {hasLessons && (
-                <button
-                  className={btn("secondary", "md", "self-center shadow-sm")}
-                  type="button"
-                  onClick={openBooking}
-                >
-                  <CalendarPlus aria-hidden="true" size={18} />
-                  {t("landing.lessonsPage.book")}
-                </button>
-              )}
             </div>
-          </div>
+          </Band>
 
           {isLoading && (
             <div
@@ -401,17 +414,11 @@ export default function LessonsPage() {
 
           {isError && (
             <div
-              className={cn(
-                CARD,
-                "flex items-center gap-4 p-5 text-rose-700 ring-rose-200/70",
-              )}
+              className={cn(CARD, "flex items-center gap-4 p-5 text-rose-700")}
               role="alert"
             >
               <span
-                className={cn(
-                  ICON_TILE,
-                  "h-11 w-11 bg-rose-50 text-rose-600 ring-rose-100",
-                )}
+                className={cn(ICON_TILE, "h-11 w-11 bg-rose-100 text-rose-700")}
               >
                 <AlertCircle aria-hidden="true" size={20} />
               </span>
@@ -422,30 +429,20 @@ export default function LessonsPage() {
           )}
 
           {!isLoading && !isError && !hasLessons && (
-            <div
-              className={cn(
-                CARD,
-                "flex flex-col items-center gap-5 px-6 py-14 text-center md:py-20",
-              )}
-            >
-              <span
-                className={cn(
-                  ICON_TILE,
-                  "h-16 w-16 bg-[#f0fdf4] text-[#15803d]",
-                )}
-              >
-                <CalendarDays aria-hidden="true" size={28} />
-              </span>
-              <p className="max-w-sm text-base text-gray-500 md:text-lg">
+            <div className="dots flex flex-col items-center gap-5 rounded-[32px] bg-pastel-cyan px-6 py-10 text-center text-deep-cyan md:py-14">
+              <Dolphin
+                accessory={isGirl ? "bow" : "cap"}
+                className="w-40 motion-safe:animate-bob md:w-52"
+              />
+              <p className="max-w-sm text-lg font-bold leading-snug md:text-xl">
                 {t("landing.lessonsPage.empty")}
               </p>
               <button
-                className={btn("primary", "md")}
+                className={btn("primary", "lg", "w-full max-w-sm")}
                 type="button"
                 onClick={openBooking}
               >
                 {t("landing.lessonsPage.book")}
-                <ArrowRight aria-hidden="true" size={18} />
               </button>
             </div>
           )}
@@ -460,7 +457,7 @@ export default function LessonsPage() {
                       "flex flex-col items-start gap-4 p-5 sm:flex-row sm:items-center sm:justify-between md:p-6",
                     )}
                   >
-                    <p className="text-[15px] text-gray-500">
+                    <p className="text-[15px] font-medium text-gray-600">
                       {t(
                         "landing.lessonsPage.noUpcoming",
                         "Ближайших занятий пока нет.",

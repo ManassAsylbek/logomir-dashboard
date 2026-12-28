@@ -51,6 +51,10 @@ export const ChatList = ({
         <SearchInput
           aria-label={t("support.search")}
           className="sm:max-w-none"
+          classNames={{
+            inputWrapper:
+              "border border-transparent bg-canvas shadow-none group-data-[focus=true]:border-brand-500",
+          }}
           placeholder={t("support.search")}
           value={search}
           onClear={() => onSearch("")}
@@ -79,7 +83,7 @@ export const ChatList = ({
                     aria-current={active ? "true" : undefined}
                     className={cn(
                       "flex w-full items-center gap-3 px-4 py-3 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500",
-                      active ? "bg-brand-50" : "hover:bg-gray-50",
+                      active ? "bg-brand-50" : "hover:bg-canvas",
                     )}
                     type="button"
                     onClick={() => onSelect(chat.id)}

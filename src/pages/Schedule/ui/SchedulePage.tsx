@@ -155,6 +155,9 @@ export default function SchedulePage() {
                   disallowEmptySelection
                   aria-label={t("schedule.therapist")}
                   className="w-full sm:w-64"
+                  classNames={{
+                    trigger: "border border-transparent bg-white shadow-card",
+                  }}
                   isLoading={specialists.isLoading}
                   placeholder={t("schedule.therapist")}
                   selectedKeys={current ? [String(current.id)] : []}
@@ -208,7 +211,7 @@ export default function SchedulePage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <StatusBadge className="tabular-nums" tone="brand">
+              <StatusBadge className="tabular-nums" tone="green">
                 {t("schedule.free")}: {rows.length - booked}
               </StatusBadge>
               <StatusBadge className="tabular-nums" tone="sky">

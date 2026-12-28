@@ -36,10 +36,10 @@ function SlotCard({
   return (
     <button
       className={cn(
-        "flex min-w-0 flex-col rounded-xl border px-2 py-1.5 text-left transition-colors",
+        "flex min-w-0 flex-col rounded-2xl px-2.5 py-2 text-left transition-colors",
         slot.is_booked
-          ? "border-sky-200 bg-sky-50 text-sky-900 hover:border-sky-400"
-          : "border-brand-200 bg-brand-50 text-brand-800 hover:border-brand-500",
+          ? "bg-pastel-cyan/60 text-deep-cyan hover:bg-pastel-cyan"
+          : "bg-pastel-green/60 text-deep-green hover:bg-pastel-green",
         isPast && "opacity-55",
       )}
       type="button"

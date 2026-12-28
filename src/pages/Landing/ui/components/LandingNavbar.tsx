@@ -45,16 +45,16 @@ function LanguageSwitch({ className }: { className?: string }) {
   const { i18n } = useTranslation();
 
   return (
-    <div className={cn("flex rounded-full bg-gray-100 p-0.5", className)}>
+    <div className={cn("flex rounded-[14px] bg-canvas p-1", className)}>
       {LANGS.map((lang) => (
         <button
           key={lang}
           aria-pressed={i18n.language === lang}
           className={cn(
-            "h-8 min-w-9 rounded-full px-2.5 text-xs font-semibold transition-colors",
+            "h-8 min-w-9 rounded-[10px] px-2.5 text-xs font-bold transition-colors",
             FOCUS_RING,
             i18n.language === lang
-              ? "bg-ink text-white shadow-sm"
+              ? "bg-pastel-sky text-deep-sky"
               : "text-ink/70 hover:text-ink",
           )}
           type="button"
@@ -246,7 +246,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
         classNames={{
           base: "shadow-none bg-transparent backdrop-blur-none backdrop-saturate-100",
           wrapper:
-            "bg-white/95 backdrop-blur-md rounded-2xl ring-1 ring-black/5 shadow-[0_10px_30px_-12px_rgba(16,24,40,0.28)] px-3 sm:px-4 md:px-5 mx-3 sm:mx-4 md:mx-auto max-w-6xl h-14 gap-2",
+            "bg-white rounded-[22px] shadow-[0_12px_32px_-14px_rgba(0,62,113,0.45)] px-3 sm:px-4 md:px-5 mx-3 sm:mx-4 md:mx-auto max-w-6xl h-16 gap-2",
         }}
         maxWidth="xl"
         position="sticky"
@@ -263,11 +263,11 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                 : t("landing.nav.openMenu")
             }
             className={cn(
-              "-ml-1 flex h-10 w-10 items-center justify-center rounded-full text-ink transition-colors",
+              "-ml-1 flex h-10 w-10 items-center justify-center rounded-[14px] text-ink transition-colors",
               FOCUS_RING,
               isMenuOpen
-                ? "bg-ink text-white"
-                : "bg-gray-100 hover:bg-gray-200",
+                ? "bg-pastel-sky text-deep-sky"
+                : "bg-canvas hover:bg-brand-100",
             )}
             type="button"
             onClick={() => setIsMenuOpen((v) => !v)}
@@ -278,10 +278,14 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
 
         <NavbarBrand>
           <a
-            className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]"
+            className="rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             href="/"
           >
-            <img alt="Logomir" className="h-14 w-auto" src="/logo-dolphin.png" />
+            <img
+              alt="Logomir"
+              className="h-14 w-auto"
+              src="/logo-dolphin.png"
+            />
           </a>
         </NavbarBrand>
 
@@ -294,7 +298,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
           {menuItems.map((item) => (
             <NavbarItem key={item.href}>
               <Link
-                className="rounded-full px-3 py-2 text-[15px] font-medium text-ink/80 transition-colors outline-none hover:bg-[#f0fdf4] hover:text-[#15803d] focus-visible:ring-2 focus-visible:ring-[#15803d] lg:text-base"
+                className="rounded-[14px] px-3 py-2 text-[15px] font-semibold text-ink/80 transition-colors outline-none hover:bg-pastel-sky/50 hover:text-deep-sky focus-visible:ring-2 focus-visible:ring-brand-500 lg:text-base"
                 to={item.href}
                 onClick={(e) => handleNavClick(e, item.href)}
               >
@@ -343,7 +347,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                 <button
                   aria-label={t("landing.nav.logout")}
                   className={cn(
-                    "flex h-10 w-10 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-100 hover:text-ink",
+                    "flex h-10 w-10 items-center justify-center rounded-[14px] text-gray-500 transition-colors hover:bg-canvas hover:text-ink",
                     FOCUS_RING,
                   )}
                   title={t("landing.nav.logout")}
@@ -392,7 +396,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
               key="menu-backdrop"
               animate={{ opacity: 1 }}
               aria-hidden="true"
-              className="fixed inset-0 z-30 bg-ink/25 backdrop-blur-[2px] lg:hidden"
+              className="fixed inset-0 z-30 bg-deep-sky/35 backdrop-blur-[2px] lg:hidden"
               exit={{ opacity: 0 }}
               initial={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
@@ -402,21 +406,21 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
               key="menu-panel"
               ref={panelRef}
               {...panelMotion}
-              className="fixed inset-x-3 top-[76px] z-40 max-h-[calc(100dvh-88px)] origin-top overflow-y-auto rounded-3xl bg-white p-2 shadow-[0_24px_48px_-16px_rgba(16,24,40,0.35)] ring-1 ring-black/5 sm:inset-x-4 lg:hidden"
+              className="fixed inset-x-3 top-[84px] z-40 max-h-[calc(100dvh-96px)] origin-top overflow-y-auto rounded-[28px] bg-white p-2 shadow-[0_24px_48px_-16px_rgba(0,62,113,0.45)] sm:inset-x-4 lg:hidden"
               id={menuId}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
               {isStaff && (
                 <Link
                   className={cn(
-                    "group mb-1 flex items-center gap-3 rounded-2xl bg-ink p-3 text-white transition-colors hover:bg-ink-soft",
+                    "group mb-1 flex items-center gap-3 rounded-[22px] bg-pastel-sky p-3 text-deep-sky transition-opacity hover:opacity-90",
                     FOCUS_RING,
                     "focus-visible:ring-offset-0",
                   )}
                   to={adminHref}
                   onClick={() => closeMenu(false)}
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#4ade80]">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-white">
                     <LayoutDashboard
                       aria-hidden="true"
                       size={19}
@@ -424,16 +428,16 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-semibold">
+                    <span className="block text-[16px] font-bold text-ink">
                       {t("landing.nav.admin", "Админ-панель")}
                     </span>
-                    <span className="block truncate text-xs text-white/60">
+                    <span className="block truncate text-xs font-medium">
                       {staffLine}
                     </span>
                   </span>
                   <ArrowRight
                     aria-hidden="true"
-                    className="shrink-0 text-white/70 transition-transform group-hover:translate-x-0.5"
+                    className="shrink-0 transition-transform group-hover:translate-x-0.5"
                     size={18}
                   />
                 </Link>
@@ -450,7 +454,7 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                     >
                       <a
                         className={cn(
-                          "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[17px] font-semibold text-ink transition-colors hover:bg-[#f0fdf4] active:bg-[#dcfce7]",
+                          "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[17px] font-semibold text-ink transition-colors hover:bg-brand-50 active:bg-brand-100",
                           FOCUS_RING,
                           "focus-visible:ring-offset-0",
                         )}
@@ -460,13 +464,13 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                           handleNavClick(e, href);
                         }}
                       >
-                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f0fdf4] text-[#15803d] ring-1 ring-inset ring-[#15803d]/10 transition-colors group-hover:bg-white">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-pastel-sky/45 text-deep-sky transition-colors group-hover:bg-pastel-sky">
                           <Icon aria-hidden="true" size={19} strokeWidth={2} />
                         </span>
                         <span className="min-w-0 flex-1 truncate">{label}</span>
                         <ChevronRight
                           aria-hidden="true"
-                          className="shrink-0 text-gray-300 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-[#15803d]"
+                          className="shrink-0 text-gray-300 transition-[color,transform] group-hover:translate-x-0.5 group-hover:text-brand-500"
                           size={18}
                         />
                       </a>
@@ -475,15 +479,15 @@ export function LandingNavbar({ onOpenModal, onBook }: LandingNavbarProps) {
                 </ul>
               </nav>
 
-              <div className="mx-1 mt-2 flex items-center gap-2 rounded-2xl bg-gray-50 p-2">
-                <LanguageSwitch className="shrink-0 bg-white ring-1 ring-inset ring-black/5" />
+              <div className="mx-1 mt-2 flex items-center gap-2 rounded-[22px] bg-canvas p-2">
+                <LanguageSwitch className="shrink-0 bg-white" />
                 {isLoggedIn ? (
                   <Button
                     disableRipple
                     className={btn(
                       "ghost",
                       "sm",
-                      "ml-auto h-10 min-w-0 bg-white text-gray-700 ring-1 ring-inset ring-black/5 hover:bg-gray-100 data-[hover=true]:opacity-100",
+                      "ml-auto h-10 min-w-0 bg-white text-gray-700 hover:bg-brand-100 data-[hover=true]:opacity-100",
                     )}
                     endContent={<LogOut size={16} />}
                     onPress={() => {

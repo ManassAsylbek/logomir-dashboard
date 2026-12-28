@@ -98,7 +98,7 @@ function StepIndicator({
   return (
     <div className="mb-5">
       <div className="mb-2 flex items-center justify-between gap-3 text-xs font-semibold">
-        <span className="uppercase tracking-wider text-[#15803d]">
+        <span className="uppercase tracking-wider text-brand-500">
           {t("landing.booking.stepOf", {
             current: index + 1,
             total: steps.length,
@@ -115,7 +115,7 @@ function StepIndicator({
             key={s}
             className={cn(
               "h-1.5 flex-1 rounded-full transition-colors duration-300",
-              i <= index ? "bg-[#15803d]" : "bg-gray-200",
+              i <= index ? "bg-brand-500" : "bg-gray-200",
             )}
           />
         ))}
@@ -311,11 +311,11 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
             />
 
             {preset && (
-              <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-[#f0fdf4] px-4 py-3 ring-1 ring-[#15803d]/15">
+              <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-brand-50 px-4 py-3 ring-1 ring-brand-500/15">
                 <p className="min-w-0 text-sm font-semibold text-ink">
                   {preset.tariffLabel} · {preset.planLabel}
                 </p>
-                <p className="shrink-0 text-sm font-bold text-[#15803d] tabular-nums">
+                <p className="shrink-0 text-sm font-bold text-brand-500 tabular-nums">
                   {preset.price}
                 </p>
               </div>
@@ -336,7 +336,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                       OPTION,
                       "flex flex-col items-center gap-3 px-3 py-5 text-center text-base font-semibold",
                       selected
-                        ? cn(OPTION_SELECTED, "text-[#15803d]")
+                        ? cn(OPTION_SELECTED, "text-brand-500")
                         : cn(OPTION_IDLE, "text-gray-700"),
                     )}
                     type="button"
@@ -346,8 +346,8 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                       className={cn(
                         "flex h-12 w-12 items-center justify-center rounded-2xl transition-colors",
                         selected
-                          ? "bg-[#15803d] text-white"
-                          : "bg-gray-100 text-gray-500",
+                          ? "bg-brand-500 text-white"
+                          : "bg-white text-gray-600",
                       )}
                     >
                       <opt.Icon aria-hidden="true" size={22} />
@@ -356,7 +356,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                     {selected && (
                       <Check
                         aria-hidden="true"
-                        className="absolute right-3 top-3 text-[#15803d]"
+                        className="absolute right-3 top-3 text-brand-500"
                         size={18}
                         strokeWidth={2.5}
                       />
@@ -433,8 +433,8 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                         className={cn(
                           "mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors",
                           selected
-                            ? "bg-[#15803d] text-white"
-                            : "bg-gray-100 text-gray-500",
+                            ? "bg-brand-500 text-white"
+                            : "bg-white text-gray-600",
                         )}
                       >
                         {selected ? (
@@ -769,8 +769,8 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
             transition={{ duration: 0.25 }}
             variants={slideVariants}
           >
-            <div className="mb-6 rounded-3xl bg-gradient-to-b from-[#CFF2E8] to-[#f0fdf4] px-6 py-8 ring-1 ring-[#15803d]/10">
-              <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#15803d] text-white shadow-[0_10px_24px_-8px_rgba(21,128,61,0.6)]">
+            <div className="mb-6 dots rounded-[28px] bg-pastel-cyan px-6 py-8">
+              <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-deep-cyan">
                 <PartyPopper aria-hidden="true" size={28} />
               </span>
               <h2
@@ -781,7 +781,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                 <br />
                 Мы свяжемся с вами для подтверждения
               </h2>
-              <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-gray-600">
+              <p className="mx-auto mt-3 max-w-xs text-sm font-medium leading-relaxed text-deep-cyan">
                 Сохраните наш номер, мы перезвоним в ближайшее время
               </p>
             </div>

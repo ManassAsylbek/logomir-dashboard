@@ -174,7 +174,7 @@ export default function StaffPage() {
         </StatusBadge>
       ),
       statusBadge: m.is_active ? (
-        <StatusBadge tone="brand">{t("staff.active")}</StatusBadge>
+        <StatusBadge tone="green">{t("staff.active")}</StatusBadge>
       ) : (
         <StatusBadge tone="rose">{t("staff.blocked")}</StatusBadge>
       ),

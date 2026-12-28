@@ -80,31 +80,26 @@ export default function MainPage() {
   const isInitialLoading = dashboardLoading || (seesAll && paymentsLoading);
 
   const revenueHero = (
-    <section className="relative overflow-hidden rounded-2xl bg-ink p-5 text-white shadow-card sm:p-6 lg:col-span-2">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-500/20 blur-3xl"
-      />
+    <section className="dots relative overflow-hidden rounded-3xl bg-pastel-blue p-5 text-deep-blue sm:p-6 lg:col-span-2">
       <div className="relative flex h-full flex-col gap-6">
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-brand-300">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-500">
               <Wallet size={18} />
             </span>
             <div className="min-w-0">
-              <h2 className="truncate text-[15px] font-semibold">
+              <h2 className="truncate text-base font-bold text-ink">
                 {t("dashboard.revenueCard")}
               </h2>
-              <p className="truncate text-xs text-white/50">
+              <p className="truncate text-xs font-medium">
                 {t("dashboard.revenueSubtitle")}
               </p>
             </div>
           </div>
           <Btn
-            className="shrink-0 border border-white/15 bg-white/10 text-white data-[hover=true]:bg-white/20"
+            className="shrink-0"
             endContent={<ArrowUpRight size={14} />}
             size="sm"
-            tone="ghost"
             onPress={() => setRevenueOpen(true)}
           >
             {t("dashboard.details")}
@@ -113,27 +108,27 @@ export default function MainPage() {
 
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0">
-            <div className="text-4xl font-bold leading-none tracking-tight tabular-nums sm:text-5xl">
+            <div className="text-4xl font-extrabold leading-none tracking-tight text-ink tabular-nums sm:text-5xl">
               ${formatRu(payments?.totals.total_usd ?? 0)}
             </div>
-            <div className="mt-2 text-sm text-white/50 tabular-nums">
+            <div className="mt-2 text-sm font-medium tabular-nums">
               {formatRu(payments?.totals.total_som ?? 0)} сом
             </div>
           </div>
           <dl className="flex gap-6">
             <div>
-              <dt className="text-xs text-white/50">
+              <dt className="text-xs font-medium">
                 {t("dashboard.revenueModal.transactions")}
               </dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums">
+              <dd className="mt-0.5 text-lg font-bold text-ink tabular-nums">
                 {formatRu(payments?.totals.transactions_count ?? 0)}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-white/50">
+              <dt className="text-xs font-medium">
                 {t("dashboard.revenueModal.avgPayment")}
               </dt>
-              <dd className="mt-0.5 text-lg font-semibold tabular-nums">
+              <dd className="mt-0.5 text-lg font-bold text-ink tabular-nums">
                 {formatRu(payments?.totals.avg_payment_som ?? 0)} с
               </dd>
             </div>
@@ -148,8 +143,8 @@ export default function MainPage() {
                 className={cn(
                   "flex-1 rounded-t-md transition-colors",
                   i === monthly.length - 1
-                    ? "bg-brand-400"
-                    : "bg-white/15 hover:bg-white/25",
+                    ? "stripes bg-brand-500"
+                    : "bg-white/55 hover:bg-white/80",
                 )}
                 style={{
                   height: `${Math.max((d.som / maxMonthlySom) * 100, 4)}%`,
@@ -163,7 +158,7 @@ export default function MainPage() {
               {monthly.map((d) => (
                 <span
                   key={d.month}
-                  className="flex-1 truncate text-center text-[11px] text-white/40"
+                  className="flex-1 truncate text-center text-[11px] font-medium"
                 >
                   {monthLabel(d.month)}
                 </span>
@@ -218,7 +213,7 @@ export default function MainPage() {
           {upcoming.map((lesson) => (
             <li
               key={lesson.id}
-              className="flex items-center gap-3 border-t border-black/[0.05] px-5 py-3.5 transition-colors first:border-t-0 hover:bg-gray-50/60"
+              className="flex items-center gap-3 border-t border-black/[0.05] px-5 py-3.5 transition-colors first:border-t-0 hover:bg-brand-50/50"
             >
               <UserAvatar name={lesson.student_name} size="sm" />
               <div className="min-w-0 flex-1">
@@ -278,7 +273,9 @@ export default function MainPage() {
               <div
                 className={cn(
                   "w-full max-w-10 rounded-lg transition-colors",
-                  isPeak ? "bg-brand-500" : "bg-brand-100 hover:bg-brand-200",
+                  isPeak
+                    ? "stripes bg-brand-500"
+                    : "bg-pastel-sky/60 hover:bg-pastel-sky",
                 )}
                 style={{
                   height: `${Math.max((d.lessons_count / maxWeekly) * 82, 4)}%`,

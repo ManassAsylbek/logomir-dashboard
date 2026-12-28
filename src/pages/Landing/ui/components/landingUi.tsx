@@ -6,76 +6,76 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { PASTEL_BG, PASTEL_TEXT, type PastelTone } from "@/shared/ui/brand";
+
 /*
  * Small design primitives shared by the public landing and the student
- * cabinet. The admin has its own kit (src/shared/ui/kit); the landing keeps a
- * softer, friendlier look but follows the same idea: one style per role.
- *
- * Green text/CTA colour is #15803d (5:1 on white) — the lighter brand greens
- * (#3cb96a, #22bb79) are used only for decoration, never for text on white.
+ * cabinet, in the look of the mobile app: pastel blocks with deep text of the
+ * same hue, white cards without borders, keys with a hard lower edge.
+ * The admin has its own kit (src/shared/ui/kit) with the same colours.
  */
 
 /* ─── Layout & typography ──────────────────────────────────────────────── */
 
 /** Every landing section: same max-width, side gutters and vertical rhythm. */
 export const SECTION =
-  "relative mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 md:px-16 md:py-24";
+  "relative mx-auto w-full max-w-6xl px-5 py-14 sm:px-8 md:px-16 md:py-20";
 
 /** Inner column that keeps long lines readable inside a section. */
 export const INNER = "mx-auto w-full max-w-5xl";
 
-/** White rounded "sheet" floating on the page gradient. */
+/** White rounded "sheet" on the pale page. */
 export const SHEET = "bg-white rounded-[32px] md:rounded-[48px]";
 
 /** Section title — the only h2 style on the landing. */
 export const TITLE =
-  "text-3xl md:text-5xl font-bold tracking-tight text-ink leading-[1.12] text-balance";
+  "text-[32px] md:text-5xl font-extrabold tracking-tight text-ink leading-[1.12] text-balance";
 
 /** Second-level heading inside a section. */
 export const SUBHEADING =
-  "text-2xl md:text-3xl font-bold tracking-tight text-ink leading-tight text-balance";
+  "text-2xl md:text-4xl font-extrabold tracking-tight text-ink leading-tight text-balance";
 
 /** Section subtitle / lead paragraph. */
 export const SUBTITLE =
-  "text-base md:text-xl text-gray-500 leading-relaxed text-pretty";
+  "text-base md:text-lg text-gray-600 leading-relaxed text-pretty";
 
-/** Accessible green for text on white and light surfaces. */
-export const ACCENT_TEXT = "text-[#15803d]";
+/** Accent for text on white and light surfaces. */
+export const ACCENT_TEXT = "text-brand-600";
 
 /* ─── Surfaces ─────────────────────────────────────────────────────────── */
 
-export const CARD = "rounded-3xl bg-white ring-1 ring-black/5 shadow-card";
+export const CARD = "rounded-[28px] bg-white shadow-card";
 
 export const CARD_HOVER =
   "transition-[transform,box-shadow] duration-300 ease-out hover:shadow-card-hover motion-safe:hover:-translate-y-1 motion-reduce:transition-none";
 
 export const ICON_TILE =
-  "flex shrink-0 items-center justify-center rounded-2xl ring-1 ring-black/5";
+  "flex shrink-0 items-center justify-center rounded-[20px]";
 
 /** Keyboard focus ring for custom clickable surfaces. */
 export const FOCUS_RING =
-  "outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2";
+  "outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2";
 
 /* ─── Buttons ──────────────────────────────────────────────────────────── */
 
 const BTN_BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full font-semibold text-center select-none cursor-pointer transition-[background-color,color,box-shadow,transform] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 motion-safe:active:scale-[0.98]";
+  "inline-flex items-center justify-center gap-2 font-bold text-center select-none cursor-pointer transition-[background-color,color,box-shadow,transform] duration-150 outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-50";
 
 const BTN_VARIANT = {
-  /** The one main action: white on #15803d (5:1). */
+  /** The one main action: a blue key that goes down when pressed. */
   primary:
-    "bg-[#15803d] text-white shadow-[0_8px_20px_-8px_rgba(21,128,61,0.55)] hover:bg-[#166534] hover:shadow-[0_12px_24px_-8px_rgba(21,128,61,0.6)]",
-  /** Secondary: white pill with green text and a soft ring. */
+    "bg-brand-500 text-white shadow-key hover:bg-brand-600 active:translate-y-[3px] active:shadow-key-down",
+  /** Secondary: a white key. */
   secondary:
-    "bg-white text-[#15803d] ring-1 ring-inset ring-[#15803d]/25 hover:bg-[#f0fdf4] hover:ring-[#15803d]/45",
+    "bg-white text-ink ring-1 ring-inset ring-brand-100 shadow-key-light hover:bg-brand-50 active:translate-y-[2px] active:shadow-key-light-down",
   /** Tertiary (Back, Cancel). */
-  ghost: "text-gray-600 hover:bg-gray-100 hover:text-ink",
+  ghost: "text-gray-600 hover:bg-brand-50 hover:text-ink",
 } as const;
 
 const BTN_SIZE = {
-  sm: "min-h-10 px-4 text-sm",
-  md: "min-h-12 px-6 text-base",
-  lg: "min-h-14 px-8 text-lg md:min-h-16 md:px-10 md:text-xl",
+  sm: "min-h-10 rounded-xl px-4 text-sm",
+  md: "min-h-12 rounded-2xl px-6 text-base",
+  lg: "min-h-14 rounded-[20px] px-8 text-lg md:min-h-16 md:px-10 md:text-xl",
 } as const;
 
 export type BtnVariant = keyof typeof BTN_VARIANT;
@@ -87,6 +87,37 @@ export const btn = (
   size: BtnSize = "md",
   className?: string,
 ) => cn(BTN_BASE, BTN_VARIANT[variant], BTN_SIZE[size], className);
+
+/* ─── Coloured band ────────────────────────────────────────────────────── */
+
+interface BandProps {
+  tone: PastelTone;
+  children: ReactNode;
+  /** "bottom" — for a band that starts at the very top of the page. */
+  edges?: "both" | "bottom";
+  className?: string;
+}
+
+/**
+ * Dotted pastel strip with torn edges across the whole window, like the
+ * headers of the app. Works inside any column: the page cuts what sticks out
+ * (overflow-x-clip on its root).
+ */
+export function Band({ tone, children, edges = "both", className }: BandProps) {
+  return (
+    <div className={cn("relative isolate", PASTEL_TEXT[tone], className)}>
+      <div
+        aria-hidden="true"
+        className={cn(
+          "dots absolute -inset-x-[100vw] inset-y-0 -z-10",
+          edges === "both" ? "zigzag-y" : "zigzag-b",
+          PASTEL_BG[tone],
+        )}
+      />
+      {children}
+    </div>
+  );
+}
 
 /* ─── Section heading ──────────────────────────────────────────────────── */
 
@@ -100,14 +131,10 @@ export function Eyebrow({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#127546] shadow-sm ring-1 ring-[#3cb96a]/25",
+        "inline-flex items-center rounded-full bg-pastel-sky/55 px-4 py-1.5 text-sm font-bold text-deep-sky",
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="h-1.5 w-1.5 rounded-full bg-[#22bb79]"
-      />
       {children}
     </span>
   );
@@ -118,6 +145,8 @@ interface SectionHeadingProps {
   eyebrow?: ReactNode;
   subtitle?: ReactNode;
   align?: "center" | "start";
+  /** "band" — on a coloured strip: white chip, text in the strip's colour. */
+  tone?: "page" | "band";
   className?: string;
 }
 
@@ -126,9 +155,11 @@ export function SectionHeading({
   eyebrow,
   subtitle,
   align = "center",
+  tone = "page",
   className,
 }: SectionHeadingProps) {
   const centered = align === "center";
+  const onBand = tone === "band";
 
   return (
     <div
@@ -140,10 +171,22 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      {eyebrow && (
+        <Eyebrow className={cn(onBand && "bg-white text-current")}>
+          {eyebrow}
+        </Eyebrow>
+      )}
       <h2 className={TITLE}>{title}</h2>
       {subtitle && (
-        <p className={cn(SUBTITLE, centered && "max-w-2xl")}>{subtitle}</p>
+        <p
+          className={cn(
+            SUBTITLE,
+            centered && "max-w-2xl",
+            onBand && "font-medium text-current",
+          )}
+        >
+          {subtitle}
+        </p>
       )}
     </div>
   );
@@ -153,9 +196,9 @@ export function SectionHeading({
 
 export const FIELD_LABEL = "mb-1.5 block text-sm font-medium text-gray-700";
 
-/** 48px tall, 16px text (no iOS zoom), brand-green focus ring. */
+/** 48px tall, 16px text (no iOS zoom), brand focus ring. */
 export const INPUT =
-  "block h-12 w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 text-base text-ink placeholder:text-gray-400 outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-gray-300 focus:border-[#15803d] focus:bg-white focus:ring-4 focus:ring-[#15803d]/15";
+  "block h-12 w-full rounded-2xl border border-transparent bg-canvas px-4 text-base text-ink placeholder:text-gray-400 outline-none transition-[border-color,background-color,box-shadow] duration-150 hover:border-brand-200 focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/15";
 
 export const INPUT_INVALID =
   "border-rose-300 bg-rose-50/60 hover:border-rose-400 focus:border-rose-500 focus:ring-rose-500/15";
@@ -164,12 +207,12 @@ export const FIELD_ERROR = "mt-1.5 text-xs font-medium text-rose-600";
 
 /** Selectable option tile (booking format / branch, tariff plan). */
 export const OPTION =
-  "relative rounded-2xl border-2 bg-white text-left transition-[border-color,background-color,box-shadow] duration-150 outline-none focus-visible:ring-4 focus-visible:ring-[#15803d]/20";
+  "relative rounded-2xl border-2 bg-white text-left transition-[border-color,background-color,box-shadow] duration-150 outline-none focus-visible:ring-4 focus-visible:ring-brand-500/20";
 
-export const OPTION_IDLE = "border-gray-200 hover:border-gray-300";
+export const OPTION_IDLE =
+  "border-transparent bg-canvas hover:border-brand-200";
 
-export const OPTION_SELECTED =
-  "border-[#15803d] bg-[#f0fdf4] shadow-[0_6px_16px_-10px_rgba(21,128,61,0.6)]";
+export const OPTION_SELECTED = "border-brand-500 bg-pastel-sky/45";
 
 /* ─── Modal ────────────────────────────────────────────────────────────── */
 
@@ -287,7 +330,7 @@ export function LandingModal({
         >
           <div
             aria-hidden="true"
-            className="fixed inset-0 bg-ink/55 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-deep-sky/45 backdrop-blur-[2px]"
             onClick={onClose}
           />
           <div className="pointer-events-none relative flex min-h-full items-center justify-center p-3 sm:p-6">
@@ -297,7 +340,7 @@ export function LandingModal({
               aria-labelledby={labelledBy}
               aria-modal="true"
               className={cn(
-                "pointer-events-auto relative w-full overflow-hidden rounded-3xl bg-white shadow-pop ring-1 ring-black/5 outline-none",
+                "pointer-events-auto relative w-full overflow-hidden rounded-[32px] bg-white shadow-pop outline-none",
                 !flush && "p-6 sm:p-8",
                 MODAL_SIZE[size],
                 className,
@@ -321,10 +364,10 @@ export function LandingModal({
                   defaultValue: t("landing.news.close"),
                 })}
                 className={cn(
-                  "absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[#15803d] focus-visible:ring-offset-2",
+                  "absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-2xl transition-colors outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2",
                   closeTone === "overlay"
                     ? "bg-white/90 text-gray-700 shadow-sm backdrop-blur hover:bg-white"
-                    : "bg-gray-100 text-gray-500 hover:bg-gray-200 hover:text-ink",
+                    : "bg-canvas text-gray-600 hover:bg-brand-100 hover:text-ink",
                 )}
                 type="button"
                 onClick={onClose}
@@ -365,20 +408,20 @@ export function ModalHeader({
         <div
           className={cn(
             ICON_TILE,
-            "mb-4 h-12 w-12 bg-[#f0fdf4] text-[#15803d]",
+            "mb-4 h-14 w-14 bg-pastel-sky text-deep-sky",
           )}
         >
           {icon}
         </div>
       )}
       <h2
-        className="text-2xl font-bold tracking-tight text-ink leading-tight text-balance"
+        className="text-2xl font-extrabold tracking-tight text-ink leading-tight text-balance"
         id={id}
       >
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-1.5 text-[15px] text-gray-500 leading-relaxed text-pretty">
+        <p className="mt-1.5 text-[15px] text-gray-600 leading-relaxed text-pretty">
           {subtitle}
         </p>
       )}

@@ -38,7 +38,7 @@ export function WeekdayPicker({
               className={cn(
                 "h-10 min-w-10 rounded-xl border px-2 text-sm font-medium capitalize transition-colors",
                 active
-                  ? "border-brand-500 bg-brand-50 text-brand-700"
+                  ? "border-transparent bg-pastel-sky font-bold text-deep-sky"
                   : "border-black/10 bg-white text-gray-600 hover:border-black/25",
               )}
               type="button"

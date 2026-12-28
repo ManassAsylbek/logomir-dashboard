@@ -58,21 +58,98 @@ body {
     "Segoe UI",
     Roboto,
     sans-serif;
-  color: #1c1d1f;
+  color: #17191c;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: #c6eedb;
-  color: #0a5130;
+  background: #a6d3ff;
+  color: #003e71;
+}
+
+/* Pink theme of the app, for a girl's cabinet. Everything not listed here
+   (white cards, ink text, the green "done" colour) is shared. */
+html[data-kid="girl"] {
+  --canvas: #fff1f8;
+  --brand-50: #fff0f7;
+  --brand-100: #ffdcec;
+  --brand-200: #ffb9d8;
+  --brand-300: #ff8cbe;
+  --brand-400: #ff5ca5;
+  --brand-500: #e0207a;
+  --brand-600: #c8146a;
+  --brand-700: #a80d57;
+  --brand-800: #860a45;
+  --brand-900: #701143;
+  --pastel-sky: #ffa7d0;
+  --pastel-cyan: #e9a9fa;
+  --pastel-peri: #ffb3a6;
+  --pastel-blue: #ff8cbe;
+  --pastel-mint: #caafff;
+  --deep-sky: #701143;
+  --deep-cyan: #56106e;
+  --deep-peri: #781a11;
+  --deep-blue: #6c0436;
+  --deep-mint: #3a1784;
+}
+
+/* Quiet dots over a pastel block. */
+.dots {
+  background-image: radial-gradient(
+    circle,
+    rgb(0 45 95 / 0.085) 1.5px,
+    transparent 2px
+  );
+  background-size: 16px 16px;
+}
+
+/* Candy stripes on the progress bars. */
+.stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.28) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+/* Torn-paper edge of a coloured block: only the background is cut, so put the
+   class on a separate layer under the content (see <Band>). */
+.zigzag-b,
+.zigzag-y {
+  --zz-b: conic-gradient(
+      from -52.8deg at bottom,
+      #0000,
+      #000 1deg 104.6deg,
+      #0000 105.6deg
+    )
+    50% / 29px 100% repeat-x;
+  -webkit-mask: var(--zz-b);
+  mask: var(--zz-b);
+  /* The last row of pixels stays unmasked at fractional heights. */
+  clip-path: inset(0 0 1px);
+}
+
+.zigzag-y {
+  --zz-t: conic-gradient(
+      from 127.2deg at top,
+      #0000,
+      #000 1deg 104.6deg,
+      #0000 105.6deg
+    )
+    50% / 29px 100% repeat-x;
+  -webkit-mask: var(--zz-b), var(--zz-t);
+  -webkit-mask-composite: source-in;
+  mask: var(--zz-b), var(--zz-t);
+  mask-composite: intersect;
+  clip-path: inset(1px 0);
 }
 
 /* Thin, quiet scrollbars inside the admin panels. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(28, 29, 31, 0.18) transparent;
+  scrollbar-color: rgba(0, 62, 113, 0.22) transparent;
 }
 
 /* Numbers in tables and KPIs line up. */
@@ -93,6 +170,6 @@ body {
    on click. Text fields are left to HeroUI: it marks the focused field on its
    wrapper and keeps the inner <input> outline transparent on purpose. */
 :focus-visible:not(input, textarea, select, [contenteditable], [data-slot="segment"]) {
-  outline: 2px solid #22bb79;
+  outline: 2px solid var(--brand-500, #1570ea);
   outline-offset: 2px;
 }

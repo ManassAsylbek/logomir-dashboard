@@ -33,7 +33,7 @@ export default function LandingPage() {
     // reducedMotion="user": framer drops transform animations (keeps fades)
     // for visitors with prefers-reduced-motion.
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen font-sans text-gray-800 bg-white">
+      <div className="min-h-screen overflow-x-clip font-sans text-gray-800 bg-canvas">
         <LoginModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
@@ -54,7 +54,8 @@ export default function LandingPage() {
           onOpenModal={() => setIsModalOpen(true)}
         />
         <HeroSection onBook={() => openBooking(null)} />
-        <div className="bg-gradient-to-b from-[#CFF2E8] via-white via-55% to-[#FFFDF8]">
+        {/* The page covers the bottom of the sea with rounded corners. */}
+        <div className="relative z-10 -mt-9 rounded-t-[36px] bg-canvas md:-mt-12 md:rounded-t-[48px]">
           <WhyUsSection />
 
           <AboutSection />

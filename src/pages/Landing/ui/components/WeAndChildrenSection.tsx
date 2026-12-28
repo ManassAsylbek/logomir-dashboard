@@ -30,7 +30,7 @@ export function WeAndChildrenSection() {
             {visiblePhotos.map((n) => (
               <div
                 key={n}
-                className="group relative break-inside-avoid overflow-hidden rounded-3xl bg-gray-100 shadow-card ring-1 ring-black/5 transition-[transform,box-shadow] duration-300 hover:shadow-xl hover:shadow-[#3cb96a]/15 hover:ring-[#3cb96a]/20 motion-safe:hover:-translate-y-1 motion-reduce:transition-none"
+                className="group relative break-inside-avoid overflow-hidden rounded-[28px] bg-brand-100 transition-[transform,box-shadow] duration-300 hover:shadow-card-hover motion-safe:hover:-translate-y-1 motion-reduce:transition-none"
               >
                 <img
                   alt={t("landing.weAndChildren.title")}
@@ -39,20 +39,19 @@ export function WeAndChildrenSection() {
                   loading="lazy"
                   src={`/we_and_child/${n}.webp`}
                 />
-                <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-t from-black/30 via-black/0 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
               </div>
             ))}
           </div>
 
           {!expanded && (
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#FFFDF8] via-[#FFFDF8]/80 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-canvas via-canvas/80 to-transparent" />
           )}
         </div>
 
         <div className="mt-8 flex justify-center">
           <button
             aria-expanded={expanded}
-            className={btn("secondary", "md", "shadow-sm")}
+            className={btn("secondary", "md")}
             type="button"
             onClick={() => setExpanded((v) => !v)}
           >

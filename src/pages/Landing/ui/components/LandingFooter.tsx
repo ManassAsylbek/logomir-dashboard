@@ -4,9 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { displayPhone } from "@/shared/lib/phone";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/shared/config/stores";
+import { Fish, Wave } from "@/shared/ui/brand";
 
 const FOOTER_LINK =
-  "-mx-2 rounded-lg px-2 py-1 text-green-50 transition-colors outline-none hover:text-white hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-white/70";
+  "-mx-2 rounded-lg px-2 py-1 text-white/90 transition-colors outline-none hover:text-white hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-white/70";
 
 const STORE_BADGE =
   "block h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
@@ -21,14 +22,42 @@ export function LandingFooter() {
   );
 
   return (
-    <footer className="mx-auto w-full max-w-6xl rounded-t-[32px] bg-[#3a7d44] px-5 pt-12 pb-7 text-white sm:px-8 md:rounded-t-[48px] md:px-16 md:pt-16">
-      <div className="mx-auto max-w-6xl">
+    <footer className="relative isolate overflow-hidden pt-28 text-white md:pt-40">
+      {/* The sea of the app's start screen; the text stands on its dark part. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10">
+        <Wave className="h-full" color="#80dcfb" crest={30} period={620} />
+        <Wave
+          className="h-[calc(100%-1.75rem)]"
+          color="#45c6f6"
+          crest={36}
+          period={480}
+        />
+        <Wave
+          className="h-[calc(100%-3.5rem)] md:h-[calc(100%-4.5rem)]"
+          color="#1391e6"
+          crest={32}
+          period={700}
+        />
+        <Wave
+          className="h-[calc(100%-5.5rem)] md:h-[calc(100%-7.5rem)]"
+          color="#0b5fb8"
+          crest={28}
+          period={560}
+        />
+        <Fish className="absolute right-[12%] top-14 w-14 motion-safe:animate-drift md:top-20 md:w-20" />
+        <Fish
+          className="absolute left-[9%] top-20 w-10 -scale-x-100 motion-safe:animate-drift md:top-28 md:w-14"
+          color="#ff5c9a"
+          fin="#e22f77"
+        />
+      </div>
+      <div className="mx-auto max-w-6xl px-5 pb-7 sm:px-8 md:px-16">
         <div className="mb-10 flex flex-col justify-between gap-10 md:flex-row">
           <div className="max-w-sm">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#CFF2E8] shadow-sm ring-1 ring-black/5">
+            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-[26px] bg-white">
               <img
                 alt="Logomir"
-                className="h-15 w-auto"
+                className="h-16 w-auto"
                 decoding="async"
                 loading="lazy"
                 src="/logo-dolphin.png"
@@ -81,8 +110,8 @@ export function LandingFooter() {
               </a>
             </nav>
             {branches.length > 0 && (
-              <div className="flex max-w-xs flex-col gap-4 text-green-50">
-                <span className="text-sm font-semibold uppercase tracking-wider text-white">
+              <div className="flex max-w-xs flex-col gap-4 text-white/90">
+                <span className="text-lg font-bold text-white">
                   {t("landing.footer.contacts")}
                 </span>
                 {branches.map((b) => (
@@ -119,8 +148,8 @@ export function LandingFooter() {
             )}
           </div>
         </div>
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/15 pt-6 md:flex-row">
-          <span className="text-xs text-green-50">
+        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/20 pt-6 md:flex-row">
+          <span className="text-xs text-white/90">
             {t("landing.footer.copyright")}
           </span>
         </div>

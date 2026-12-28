@@ -83,7 +83,7 @@ export const StudentPicker = ({
           {withProgress.map((student) => (
             <li
               key={student.id}
-              className="flex items-center gap-2 rounded-xl border border-black/[0.06] bg-white py-2 pl-3 pr-2"
+              className="flex items-center gap-2 rounded-xl bg-white py-2 pl-3 pr-2"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-ink">
@@ -110,7 +110,7 @@ export const StudentPicker = ({
           {chips.map((student) => (
             <li
               key={student.id}
-              className="inline-flex max-w-full items-center gap-1 rounded-full bg-sky-100 py-1 pl-3 pr-1 text-sm font-medium text-sky-800"
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-pastel-sky py-1 pl-3 pr-1 text-sm font-medium text-deep-sky"
             >
               <span className="truncate">{student.name}</span>
               {removeButton(student, "hover:bg-white/70")}
@@ -127,7 +127,7 @@ export const StudentPicker = ({
         onValueChange={setQuery}
       />
 
-      <div className="max-h-72 overflow-y-auto rounded-xl border border-black/[0.06] bg-white p-1.5">
+      <div className="max-h-72 overflow-y-auto rounded-2xl bg-white p-1.5 shadow-card">
         {isLoading ? (
           <div className="flex justify-center py-8">
             <Spinner color="primary" size="sm" />

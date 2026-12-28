@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 
 import { Spinner } from "@heroui/spinner";
-import { AlertCircle, Inbox, RotateCcw } from "lucide-react";
+import { AlertCircle, RotateCcw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { Dolphin } from "@/shared/ui/brand";
 import { Btn, IconTile } from "@/shared/ui/kit";
 
 interface QueryStateProps {
@@ -14,6 +15,7 @@ interface QueryStateProps {
   emptyTitle?: ReactNode;
   emptyText?: ReactNode;
   emptyAction?: ReactNode;
+  /** Section icon in the corner of the dolphin picture. */
   emptyIcon?: ReactNode;
   children: ReactNode;
 }
@@ -72,14 +74,16 @@ export const QueryState = ({
   if (isEmpty) {
     return (
       <div className="flex flex-col items-center gap-3 px-4 py-16 text-center">
-        <div className="relative">
-          <div className="absolute inset-0 -m-3 rounded-full bg-brand-50/70 blur-md" />
-          <IconTile className="relative" size="lg" tone="brand">
-            {emptyIcon ?? <Inbox size={22} />}
-          </IconTile>
+        <div className="relative flex h-32 w-32 items-center justify-center rounded-[36px] bg-pastel-cyan">
+          <Dolphin className="w-24" />
+          {emptyIcon && (
+            <span className="absolute -bottom-2 -right-2 flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-deep-cyan shadow-pop">
+              {emptyIcon}
+            </span>
+          )}
         </div>
         <div className="max-w-sm">
-          <p className="font-semibold text-ink">
+          <p className="text-lg font-bold text-ink">
             {emptyTitle ?? t("common.emptyTitle")}
           </p>
           {emptyText && (

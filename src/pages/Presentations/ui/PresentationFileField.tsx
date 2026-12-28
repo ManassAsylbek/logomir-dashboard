@@ -57,7 +57,7 @@ export const PresentationFileField = ({
         }}
       />
       {fileName ? (
-        <div className="flex items-center gap-3 rounded-2xl border border-black/[0.06] bg-gray-50/70 p-3">
+        <div className="flex items-center gap-3 rounded-2xl bg-canvas p-3">
           <IconTile tone="sky">
             <FileText size={20} />
           </IconTile>
@@ -81,7 +81,7 @@ export const PresentationFileField = ({
             "flex w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-4 py-8 text-center transition-colors",
             isDragging
               ? "border-brand-400 bg-brand-50/60"
-              : "border-black/10 bg-gray-50/60 hover:border-brand-300 hover:bg-brand-50/40",
+              : "border-brand-200 bg-canvas hover:border-brand-300 hover:bg-brand-50/40",
           )}
           type="button"
           onClick={() => inputRef.current?.click()}

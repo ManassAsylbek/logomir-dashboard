@@ -142,12 +142,12 @@ export const AssignGameModal = ({
         onRetry={() => refetch()}
       >
         {given === null ? (
-          <p className="rounded-2xl bg-orange-50 p-4 text-sm text-orange-700">
+          <p className="rounded-2xl bg-pastel-peach p-4 text-sm text-deep-peach">
             {t("games.homework.unknownGiven")}
           </p>
         ) : (
           <div className="flex flex-col gap-3">
-            <div className="rounded-2xl border border-black/[0.06] bg-gray-50/70 p-3 sm:p-4">
+            <div className="rounded-3xl bg-canvas p-3 sm:p-4">
               <StudentPicker
                 progress={progress}
                 value={value}
@@ -156,7 +156,7 @@ export const AssignGameModal = ({
             </div>
             {removed.length > 0 && (
               <p
-                className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-700"
+                className="rounded-2xl bg-pastel-yellow px-4 py-3 text-sm text-deep-yellow"
                 role="status"
               >
                 {t("games.homework.removeWarning", {

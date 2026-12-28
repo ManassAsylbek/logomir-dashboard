@@ -9,10 +9,10 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 /** Segment colours as tokens: `stroke` for the ring, `fill` for legend dots/bars. */
 const PALETTE = [
   { stroke: "stroke-brand-500", fill: "bg-brand-500" },
-  { stroke: "stroke-ink", fill: "bg-ink" },
-  { stroke: "stroke-brand-200", fill: "bg-brand-200" },
-  { stroke: "stroke-sky-400", fill: "bg-sky-400" },
-  { stroke: "stroke-amber-400", fill: "bg-amber-400" },
+  { stroke: "stroke-pastel-cyan", fill: "bg-pastel-cyan" },
+  { stroke: "stroke-pastel-yellow", fill: "bg-pastel-yellow" },
+  { stroke: "stroke-pastel-peri", fill: "bg-pastel-peri" },
+  { stroke: "stroke-pastel-peach", fill: "bg-pastel-peach" },
 ];
 
 const colorAt = (i: number) => PALETTE[i % PALETTE.length];

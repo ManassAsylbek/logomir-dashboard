@@ -20,7 +20,7 @@ export function StepperHeader({ current }: { current: StepIndex }) {
                 <div
                   className={[
                     "absolute left-0 right-1/2 top-3.5 h-0.5 -z-10 rounded-full",
-                    idx <= current ? "bg-green-600" : "bg-gray-300",
+                    idx <= current ? "bg-brand-500" : "bg-gray-300",
                   ].join(" ")}
                 />
               )}
@@ -29,7 +29,7 @@ export function StepperHeader({ current }: { current: StepIndex }) {
                 className={[
                   "flex h-8 w-8 items-center justify-center rounded-full border-2 text-[13px] font-medium",
                   isCompleted || isActive
-                    ? "border-green-600 bg-green-600 text-white"
+                    ? "border-brand-500 bg-brand-500 text-white"
                     : "border-gray-300 text-gray-500 bg-white",
                 ].join(" ")}
               >
@@ -40,7 +40,7 @@ export function StepperHeader({ current }: { current: StepIndex }) {
                 <div
                   className={[
                     "absolute left-1/2 right-0 top-3.5 h-0.5 -z-10 rounded-full",
-                    i < current ? "bg-green-600" : "bg-gray-300",
+                    i < current ? "bg-brand-500" : "bg-gray-300",
                   ].join(" ")}
                 />
               )}
@@ -49,7 +49,7 @@ export function StepperHeader({ current }: { current: StepIndex }) {
                 className={[
                   "mt-2 text-center",
                   isActive || isCompleted
-                    ? "text-green-700 font-bold"
+                    ? "text-brand-700 font-bold"
                     : "text-gray-500 font-medium",
                 ].join(" ")}
               >

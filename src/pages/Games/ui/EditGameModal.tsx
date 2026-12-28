@@ -301,11 +301,11 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
         {fields.map((field, index) => (
           <section
             key={field.id}
-            className="flex flex-col gap-4 rounded-2xl border border-black/[0.06] bg-gray-50/70 p-4 sm:p-5"
+            className="flex flex-col gap-4 rounded-3xl bg-canvas p-4 sm:p-5"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white tabular-nums">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-pastel-sky text-xs font-bold text-deep-sky tabular-nums">
                   {index + 1}
                 </span>
                 <h3 className="text-[15px] font-semibold text-ink">
@@ -368,6 +368,7 @@ export function EditGameModal({ isOpen, onClose, game }: EditGameModalProps) {
               render={({ field: fieldProps }) => (
                 <Textarea
                   {...fieldProps}
+                  classNames={{ inputWrapper: "bg-white" }}
                   errorMessage={errors.questions?.[index]?.question?.message}
                   isInvalid={!!errors.questions?.[index]?.question}
                   label={
