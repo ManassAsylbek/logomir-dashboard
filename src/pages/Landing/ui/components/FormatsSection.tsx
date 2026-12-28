@@ -2,9 +2,12 @@ import { cn } from "@heroui/theme";
 import { Clock } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { Band, SECTION, SectionHeading, TITLE, btn } from "./landingUi";
+import { Reveal, SeaHeading, Squiggle } from "../ocean/Ocean";
 
-import { PASTEL } from "@/shared/ui/brand";
+import { SECTION, btn } from "./landingUi";
+
+import { Dolphin, PASTEL } from "@/shared/ui/brand";
+import { Balloon } from "@/shared/ui/brand/Scenery";
 
 interface FormatsSectionProps {
   onOpenModal: () => void;
@@ -46,11 +49,14 @@ export function FormatsSection({
 
   return (
     <section className={cn(SECTION, "scroll-mt-20 pb-0 md:pb-0")} id="formats">
-      <Band className="mx-auto max-w-5xl py-16 md:py-24" tone="sky">
-        <SectionHeading
+      <div className="relative mx-auto max-w-5xl">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-[10%] top-1/3 -z-10 h-2/3 bg-[radial-gradient(closest-side,rgb(111_208_255_/_0.22),transparent)]"
+        />
+        <SeaHeading
           eyebrow={t("landing.nav.tariffs")}
           title={t("landing.formats.title")}
-          tone="band"
         />
         <div className="grid grid-cols-2 auto-rows-fr gap-3 sm:gap-4 md:grid-cols-4 md:gap-5">
           {FORMATS.map((item, i) => {
@@ -59,22 +65,22 @@ export function FormatsSection({
             return (
               <button
                 key={item.labelKey}
-                className="group relative flex h-full cursor-pointer flex-col rounded-[28px] bg-white p-1.5 text-left transition-[transform,box-shadow] duration-300 outline-none hover:shadow-card-hover focus-visible:ring-4 focus-visible:ring-brand-500 motion-safe:hover:-translate-y-1 motion-reduce:transition-none"
+                className="group relative flex h-full cursor-pointer flex-col rounded-[28px] bg-white p-1.5 text-left shadow-[0_26px_48px_-24px_rgba(2,16,50,0.95)] transition-[transform,box-shadow] duration-300 outline-none hover:shadow-[0_30px_60px_-20px_rgba(111,208,255,0.55)] focus-visible:ring-4 focus-visible:ring-white motion-safe:hover:-translate-y-2 motion-reduce:transition-none"
                 type="button"
                 onClick={() => onOpenTariff(i + 1)}
               >
                 {/* Illustration stage */}
                 <span
                   className={cn(
-                    "dots block rounded-[22px] px-4 py-5 md:py-7",
+                    "dots ocean-scallop block rounded-t-[22px] px-4 pb-8 pt-5 md:pb-10 md:pt-7",
                     PASTEL[item.tone],
                   )}
                 >
-                  <span className="mx-auto flex h-24 w-24 items-center justify-center rounded-[28px] bg-white transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
+                  <span className="relative mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[radial-gradient(circle_at_34%_28%,#ffffff_45%,#efeaff_75%,#cfd9ff)] shadow-[0_10px_20px_-8px_rgba(2,24,70,0.4)] transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
                     <img
                       alt=""
                       aria-hidden="true"
-                      className="h-[4.5rem] w-[4.5rem] object-contain md:h-[5.5rem] md:w-[5.5rem]"
+                      className="ocean-jelly h-16 w-16 object-contain md:h-[4.75rem] md:w-[4.75rem]"
                       decoding="async"
                       loading="lazy"
                       src={item.icon}
@@ -92,7 +98,7 @@ export function FormatsSection({
                     {t(`${base}Time`)}
                   </span>
                   {/* spans only: headings are not allowed inside <button> */}
-                  <span className="mt-2.5 block text-base font-bold leading-snug text-ink text-balance md:text-lg">
+                  <span className="ocean-title mt-2.5 block text-base leading-snug text-ink text-balance md:text-lg">
                     {t(`landing.formats.${item.labelKey}`)}
                   </span>
                   <span className="mt-1.5 block text-xs leading-snug text-gray-600 md:text-sm">
@@ -129,13 +135,14 @@ export function FormatsSection({
             );
           })}
         </div>
-      </Band>
+      </div>
 
-      {/* Closing CTA */}
-      <div className="mx-auto max-w-4xl pt-14 text-center md:pt-20">
-        <h2 className={cn(TITLE, "mx-auto max-w-3xl")}>
+      {/* Closing CTA: the dolphin waits near the sand */}
+      <Reveal className="mx-auto max-w-4xl pt-24 text-center md:pt-32">
+        <h2 className="mx-auto max-w-3xl text-[30px] font-black leading-[1.1] tracking-tight text-white text-balance md:text-5xl">
           {t("landing.formats.ctaTitle")}
         </h2>
+        <Squiggle className="mx-auto mt-4" />
         <button
           className={btn("primary", "lg", "mt-8 md:mt-10")}
           type="button"
@@ -143,16 +150,14 @@ export function FormatsSection({
         >
           {t("landing.formats.ctaBtn")}
         </button>
-        <div className="flex justify-center">
-          <img
-            alt="Запись на консультацию"
-            className="w-full max-w-3xl object-contain"
-            decoding="async"
-            loading="lazy"
-            src="/format/online.webp"
-          />
+        <div aria-hidden="true" className="relative mx-auto mt-14 w-44 md:w-56">
+          <span className="absolute inset-[5%] rounded-full bg-[#6fd0ff]/30 blur-3xl" />
+          <div className="relative motion-safe:animate-bob">
+            <Dolphin className="w-full" />
+            <Balloon className="absolute left-[80%] top-[-27%] w-[36%] origin-bottom motion-safe:animate-sway" />
+          </div>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 }

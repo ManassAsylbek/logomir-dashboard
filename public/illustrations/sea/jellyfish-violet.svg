@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">
+  <defs>
+    <radialGradient id="jellyfish-violet-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#E6DCFF" stop-opacity=".9"/><stop offset=".5" stop-color="#A98BFF" stop-opacity=".42"/><stop offset="1" stop-color="#A98BFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jellyfish-violet-dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6C8FF"/><stop offset="1" stop-color="#6D44E0"/></linearGradient>
+    <linearGradient id="jellyfish-violet-arm" gradientUnits="userSpaceOnUse" x1="0" y1="66" x2="0" y2="156"><stop offset="0" stop-color="#8A66EC"/><stop offset="1" stop-color="#D9CCFF" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="jellyfish-violet-frill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D3C4FF" stop-opacity=".95"/><stop offset="1" stop-color="#9C7FF5" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="56" rx="60" ry="56" fill="url(#jellyfish-violet-glow)"/>
+  <path d="M51 68C45 82 58 90 51 104C46 116 57 124 53 140C61 130 66 122 62 110C70 118 72 108 67 100C73 88 62 82 69 68Z" fill="url(#jellyfish-violet-frill)"/>
+  <g fill="none" stroke="url(#jellyfish-violet-arm)" stroke-linecap="round" stroke-width="4.5">
+    <path d="M32 68C26 86 40 98 34 116C30 128 38 138 33 148C30 154 24 152 26 147"/>
+    <path d="M44 70C44 90 34 104 42 122C46 134 38 144 41 154"/>
+    <path d="M76 70C76 90 86 104 78 122C74 134 82 144 79 154"/>
+    <path d="M88 68C94 86 80 98 86 116C90 128 82 138 87 148C90 154 96 152 94 147"/>
+  </g>
+  <path d="M20 64C18 34 36 14 60 14C84 14 102 34 100 64C100 71 93 73 88 69C84 75 76 75 72 69C68 75 52 75 48 69C44 75 36 75 32 69C27 73 20 71 20 64Z" fill="url(#jellyfish-violet-dome)"/>
+  <path d="M26 62C36 66 84 66 94 62" fill="none" stroke="#E6DCFF" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="39" cy="32" rx="10" ry="5.5" transform="rotate(-38 39 32)" fill="#fff" opacity=".55"/>
+  <circle cx="52" cy="22" r="3" fill="#fff" opacity=".5"/>
+  <g fill="#F1EBFF" opacity=".45"><circle cx="78" cy="28" r="4"/><circle cx="89" cy="42" r="2.6"/><circle cx="68" cy="22" r="2.2"/><circle cx="30" cy="48" r="2.2"/></g>
+  <ellipse cx="39" cy="53" rx="5.5" ry="3.2" fill="#FF6FB0" opacity=".5"/><ellipse cx="81" cy="53" rx="5.5" ry="3.2" fill="#FF6FB0" opacity=".5"/>
+  <circle cx="48" cy="46" r="4" fill="#12304d"/><circle cx="72" cy="46" r="4" fill="#12304d"/>
+  <circle cx="46.6" cy="44.6" r="1.4" fill="#fff"/><circle cx="70.6" cy="44.6" r="1.4" fill="#fff"/>
+  <path d="M55 53Q60 58 65 53" fill="none" stroke="#12304d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

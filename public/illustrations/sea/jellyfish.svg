@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 160">
+  <defs>
+    <radialGradient id="jellyfish-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD6E0" stop-opacity=".9"/><stop offset=".5" stop-color="#FF8FAB" stop-opacity=".42"/><stop offset="1" stop-color="#FF8FAB" stop-opacity="0"/></radialGradient>
+    <linearGradient id="jellyfish-dome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB8C6"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="jellyfish-arm" gradientUnits="userSpaceOnUse" x1="0" y1="66" x2="0" y2="156"><stop offset="0" stop-color="#F06B8E"/><stop offset="1" stop-color="#FFC2D0" stop-opacity=".35"/></linearGradient>
+  </defs>
+  <ellipse cx="60" cy="56" rx="60" ry="56" fill="url(#jellyfish-glow)"/>
+  <g fill="none" stroke="url(#jellyfish-arm)" stroke-linecap="round">
+    <path d="M30 68C24 84 36 96 30 112C25 124 32 134 28 144" stroke-width="4"/>
+    <path d="M45 70C41 88 51 102 45 120C41 132 47 142 45 150" stroke-width="5"/>
+    <path d="M60 70C66 88 54 104 60 122C64 134 58 146 60 155" stroke-width="5.5"/>
+    <path d="M75 70C79 88 69 102 75 120C79 132 73 142 75 150" stroke-width="5"/>
+    <path d="M90 68C96 84 84 96 90 112C95 124 88 134 92 144" stroke-width="4"/>
+  </g>
+  <path d="M16 62C16 30 35 12 60 12C85 12 104 30 104 62C104 69 98 72 92 68C88 74 80 74 76 68C72 74 64 74 60 68C56 74 48 74 44 68C40 74 32 74 28 68C22 72 16 69 16 62Z" fill="url(#jellyfish-dome)"/>
+  <path d="M24 60C34 64 86 64 96 60" fill="none" stroke="#FFD3DD" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="37" cy="31" rx="10" ry="5.5" transform="rotate(-35 37 31)" fill="#fff" opacity=".55"/>
+  <circle cx="51" cy="21" r="3" fill="#fff" opacity=".5"/>
+  <g fill="#fff" opacity=".3"><circle cx="80" cy="26" r="3.5"/><circle cx="90" cy="38" r="2.4"/><circle cx="70" cy="20" r="2"/></g>
+  <ellipse cx="38" cy="51" rx="5.5" ry="3.2" fill="#FF4F7E" opacity=".45"/><ellipse cx="82" cy="51" rx="5.5" ry="3.2" fill="#FF4F7E" opacity=".45"/>
+  <circle cx="47" cy="44" r="4" fill="#12304d"/><circle cx="73" cy="44" r="4" fill="#12304d"/>
+  <circle cx="45.6" cy="42.6" r="1.4" fill="#fff"/><circle cx="71.6" cy="42.6" r="1.4" fill="#fff"/>
+  <path d="M54 51Q60 57 66 51" fill="none" stroke="#12304d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

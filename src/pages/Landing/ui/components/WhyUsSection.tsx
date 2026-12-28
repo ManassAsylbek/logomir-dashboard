@@ -1,88 +1,76 @@
 import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
-import {
-  CARD_HOVER,
-  ICON_TILE,
-  INNER,
-  SECTION,
-  SectionHeading,
-} from "./landingUi";
+import { Reveal, SeaHeading } from "../ocean/Ocean";
+import { ShellCard } from "../ocean/SeaCards";
 
-import { PASTEL } from "@/shared/ui/brand";
+import { INNER, SECTION } from "./landingUi";
 
 const REASONS = [
   {
     icon: "/illustrations/why-us/plan.svg",
     tone: "pink",
+    tilt: -2,
     titleKey: "reason1Title",
     descKey: "reason1Desc",
   },
   {
     icon: "/illustrations/why-us/play.svg",
     tone: "yellow",
+    tilt: 1.5,
     titleKey: "reason2Title",
     descKey: "reason2Desc",
   },
   {
     icon: "/illustrations/why-us/team.svg",
     tone: "sky",
+    tilt: -1,
     titleKey: "reason3Title",
     descKey: "reason3Desc",
   },
   {
     icon: "/illustrations/why-us/family.svg",
     tone: "mint",
+    tilt: 2,
     titleKey: "reason4Title",
     descKey: "reason4Desc",
   },
 ] as const;
 
+/** Four scallop shells, each with a pearl. */
 export function WhyUsSection() {
   const { t } = useTranslation();
 
   return (
-    <section className={cn(SECTION, "scroll-mt-24")} id="why">
+    <section className={cn(SECTION, "scroll-mt-24 pt-20 md:pt-28")} id="why">
       <div className={INNER}>
-        <SectionHeading
+        <SeaHeading
           eyebrow={t("landing.nav.whyUs")}
           subtitle={t("landing.whyUs.subtitle")}
           title={t("landing.whyUs.title")}
         />
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-          {REASONS.map((item) => (
-            <li
+        <ul className="grid grid-cols-1 gap-x-5 gap-y-16 pt-12 sm:grid-cols-2 lg:grid-cols-4 lg:pb-10">
+          {REASONS.map((item, i) => (
+            <Reveal
               key={item.titleKey}
-              className={cn(
-                "dots flex flex-col gap-4 rounded-[28px] p-6 sm:flex-row sm:gap-5 md:p-8",
-                PASTEL[item.tone],
-                CARD_HOVER,
-              )}
+              as="li"
+              className={cn(i % 2 === 1 && "lg:translate-y-10")}
+              delay={i * 0.08}
             >
-              <span
-                className={cn(
-                  ICON_TILE,
-                  "h-16 w-16 bg-white md:h-[72px] md:w-[72px]",
-                )}
+              <ShellCard
+                icon={item.icon}
+                index={i}
+                tilt={item.tilt}
+                tone={item.tone}
               >
-                <img
-                  alt=""
-                  aria-hidden="true"
-                  className="h-10 w-10 object-contain md:h-12 md:w-12"
-                  decoding="async"
-                  loading="lazy"
-                  src={item.icon}
-                />
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-xl font-extrabold leading-snug text-ink md:text-2xl">
+                <h3 className="text-xl leading-tight text-ink text-balance">
                   {t(`landing.whyUs.${item.titleKey}`)}
                 </h3>
-                <p className="mt-2 text-[15px] font-medium leading-relaxed md:text-base">
+                <p className="mt-2 text-[15px] font-medium leading-snug text-ink-soft text-pretty">
                   {t(`landing.whyUs.${item.descKey}`)}
                 </p>
-              </div>
-            </li>
+              </ShellCard>
+            </Reveal>
           ))}
         </ul>
       </div>

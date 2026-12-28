@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="lessons-feedback-w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F4A62A"/></linearGradient>
+    <linearGradient id="lessons-feedback-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7B5FF"/><stop offset="1" stop-color="#6D44E0"/></linearGradient>
+    <linearGradient id="lessons-feedback-p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F9FF"/><stop offset="1" stop-color="#BAD4F0"/></linearGradient>
+    <linearGradient id="lessons-feedback-k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C4E4FF"/><stop offset="1" stop-color="#7DB4E6"/></linearGradient>
+    <linearGradient id="lessons-feedback-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BD3FF"/><stop offset="1" stop-color="#3B82C4"/></linearGradient>
+  </defs>
+  <ellipse cx="75" cy="108" rx="34" ry="3.6" fill="#0B3B2E" opacity=".1"/>
+  <rect x="91" y="42" width="9" height="18" rx="2.5" fill="#5A35C9"/>
+  <rect x="48" y="62" width="54" height="44" rx="8" fill="url(#lessons-feedback-w)"/>
+  <path d="M42 68 L75 40 L108 68 Z" fill="url(#lessons-feedback-r)" stroke="url(#lessons-feedback-r)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M53 63 L72 47" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="75" cy="57" r="5" fill="url(#lessons-feedback-p)"/>
+  <path d="M75 95.1 C67.3 90.2 63.8 86.4 63.8 82.5 C63.8 79 66.5 76.9 69.4 76.9 C71.9 76.9 73.8 78.4 75 80.3 C76.2 78.4 78.1 76.9 80.6 76.9 C83.5 76.9 86.2 79 86.2 82.5 C86.2 86.4 82.7 90.2 75 95.1 Z" fill="#FF6B8B"/>
+  <ellipse cx="69.6" cy="81" rx="2.2" ry="1.5" transform="rotate(-30 69.6 81)" fill="#fff" opacity=".75"/>
+  <path d="M7 68 C4 52 8 37 16 31" fill="none" stroke="#9AA8C7" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1 6"/>
+  <g transform="translate(32 30) rotate(16) scale(1.15)" stroke-width="1.6" stroke-linejoin="round">
+    <path d="M26 0 L-4 3 L-11 15 Z" fill="url(#lessons-feedback-k)" stroke="#9CC8EE"/>
+    <path d="M26 0 L-16-16 L-4 3 Z" fill="url(#lessons-feedback-p)" stroke="#fff"/>
+    <path d="M26 0 L-4 3 L1 11 Z" fill="url(#lessons-feedback-b)" stroke="#4F90CF"/>
+  </g>
+  <path transform="translate(24 86) scale(.7)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+  <path transform="translate(108 30) scale(.85)" d="M0-6C.9-.9.9-.9 6 0 .9.9.9.9 0 6-.9.9-.9.9-6 0-.9-.9-.9-.9 0-6Z" fill="#FFC94D"/>
+</svg>

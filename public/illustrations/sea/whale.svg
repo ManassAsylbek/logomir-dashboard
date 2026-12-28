@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200">
+  <defs>
+    <linearGradient id="whale-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FA8FF"/><stop offset="1" stop-color="#4A5FD6"/></linearGradient>
+    <linearGradient id="whale-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6F9FF"/><stop offset="1" stop-color="#C9D8FF"/></linearGradient>
+    <clipPath id="whale-clip"><path d="M286 118C286 60 236 40 180 40C126 40 92 66 74 96C64 110 50 112 38 102C52 150 100 182 176 182C246 182 286 160 286 118Z"/></clipPath>
+  </defs>
+  <path d="M50 112C30 112 6 96 4 66C4 58 12 56 18 62C26 70 34 74 44 74C42 62 44 48 54 38C60 32 68 36 68 44C68 70 74 86 66 104Z" fill="#4A5FD6"/>
+  <path d="M286 118C286 60 236 40 180 40C126 40 92 66 74 96C64 110 50 112 38 102C52 150 100 182 176 182C246 182 286 160 286 118Z" fill="url(#whale-body)"/>
+  <g clip-path="url(#whale-clip)"><path d="M96 168C140 140 210 150 296 124V200H96Z" fill="url(#whale-belly)"/>
+  <g fill="none" stroke="#9DB2F2" stroke-width="4" stroke-linecap="round"><path d="M150 158Q210 158 270 144M160 170Q212 172 262 160"/></g></g>
+  <path d="M118 78C138 60 168 54 196 56" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="232" cy="104" r="9" fill="#1b2450"/><circle cx="235" cy="100" r="3.2" fill="#fff"/>
+  <ellipse cx="214" cy="122" rx="11" ry="7" fill="#FF8FA8" opacity=".55"/>
+  <path d="M246 122Q258 132 272 122" fill="none" stroke="#1b2450" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M160 142C150 166 132 178 116 180C108 180 108 172 114 168C126 160 132 150 134 138Z" fill="#4A5FD6"/>
+  <g fill="none" stroke="#BFE9FF" stroke-width="6" stroke-linecap="round"><path d="M196 32V18M196 18Q196 4 180 6M196 18Q196 4 212 6"/></g>
+</svg>

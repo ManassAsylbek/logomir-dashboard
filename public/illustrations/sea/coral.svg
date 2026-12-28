@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 140">
+  <defs>
+    <linearGradient id="coral-branch" gradientUnits="userSpaceOnUse" x1="0" y1="14" x2="0" y2="140"><stop offset="0" stop-color="#FFB8C6"/><stop offset="1" stop-color="#E8577A"/></linearGradient>
+    <linearGradient id="coral-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F27C99"/><stop offset="1" stop-color="#D4466B"/></linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#coral-branch)" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 128C80 118 78 108 80 98C80 82 86 68 82 50C80 40 82 30 80 18" stroke-width="16"/>
+    <path d="M80 112C64 104 52 92 48 72C46 58 48 46 44 32" stroke-width="13"/>
+    <path d="M80 108C96 100 108 88 112 70C114 56 112 44 116 30" stroke-width="13"/>
+    <path d="M54 90C40 86 30 76 28 60" stroke-width="11"/>
+    <path d="M106 88C120 86 132 76 134 60" stroke-width="11"/>
+    <path d="M30 70C22 66 16 58 16 46" stroke-width="9"/>
+    <path d="M132 68C140 62 145 54 145 44" stroke-width="9"/>
+    <path d="M83 60C92 54 96 46 96 36" stroke-width="9"/>
+    <path d="M80 74C70 68 64 60 64 50" stroke-width="9"/>
+  </g>
+  <path d="M60 140C70 134 72 124 72 112H88C88 124 90 134 100 140Z" fill="url(#coral-base)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round">
+    <path d="M76 118C75 110 75 104 76 98"/><path d="M76 40C75 34 75 28 76 24"/><path d="M42 58C41 50 41 44 40 38"/><path d="M24 62C21 58 19 54 18 50"/>
+  </g>
+  <g fill="#fff" opacity=".4"><circle cx="86" cy="86" r="2"/><circle cx="58" cy="98" r="1.8"/><circle cx="104" cy="96" r="1.8"/><circle cx="118" cy="56" r="1.8"/><circle cx="50" cy="66" r="1.8"/><circle cx="84" cy="34" r="1.6"/><circle cx="136" cy="72" r="1.6"/></g>
+</svg>

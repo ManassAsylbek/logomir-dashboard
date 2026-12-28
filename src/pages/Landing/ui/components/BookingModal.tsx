@@ -373,7 +373,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                 type="button"
                 onClick={goNextFromFormat}
               >
-                Далее 🐻
+                Далее
               </button>
             </div>
           </motion.div>
@@ -489,7 +489,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                 type="button"
                 onClick={goNextFromBranch}
               >
-                Далее 🐻
+                Далее
               </button>
             </div>
           </motion.div>
@@ -544,7 +544,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                 type="button"
                 onClick={goNextFromDatetime}
               >
-                Далее 🐻
+                Далее
               </button>
             </div>
           </motion.div>
@@ -751,7 +751,7 @@ export function BookingModal({ isOpen, onClose, preset }: BookingModalProps) {
                   disabled={create.isPending}
                   type="submit"
                 >
-                  {create.isPending ? "Отправляем…" : "Записаться 🐻"}
+                  {create.isPending ? "Отправляем…" : "Записаться"}
                 </button>
               </div>
             </form>

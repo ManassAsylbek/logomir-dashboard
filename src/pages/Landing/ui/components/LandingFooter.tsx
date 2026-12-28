@@ -1,16 +1,18 @@
 import { MapPin, Phone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
+import { FooterShip } from "../ocean/FooterShip";
+import { SeaFloor } from "../ocean/SeaFloor";
+
 import { useBranches } from "@/shared/services/branches/useBranches";
 import { displayPhone } from "@/shared/lib/phone";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "@/shared/config/stores";
-import { Fish, Wave } from "@/shared/ui/brand";
 
 const FOOTER_LINK =
-  "-mx-2 rounded-lg px-2 py-1 text-white/90 transition-colors outline-none hover:text-white hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-white/70";
+  "-mx-2 rounded-lg px-2 py-1 font-semibold text-ink transition-colors outline-none hover:text-primary hover:underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-primary/60";
 
 const STORE_BADGE =
-  "block h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-white/70 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
+  "block h-10 cursor-pointer transition-transform duration-200 outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-lg motion-safe:hover:-translate-y-0.5 motion-safe:active:scale-95";
 
 export function LandingFooter() {
   const { t } = useTranslation();
@@ -22,48 +24,12 @@ export function LandingFooter() {
   );
 
   return (
-    <footer className="relative isolate overflow-hidden pt-28 text-white md:pt-40">
-      {/* The sea of the app's start screen; the text stands on its dark part. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10">
-        <Wave className="h-full" color="#80dcfb" crest={30} period={620} />
-        <Wave
-          className="h-[calc(100%-1.75rem)]"
-          color="#45c6f6"
-          crest={36}
-          period={480}
-        />
-        <Wave
-          className="h-[calc(100%-3.5rem)] md:h-[calc(100%-4.5rem)]"
-          color="#1391e6"
-          crest={32}
-          period={700}
-        />
-        <Wave
-          className="h-[calc(100%-5.5rem)] md:h-[calc(100%-7.5rem)]"
-          color="#0b5fb8"
-          crest={28}
-          period={560}
-        />
-        <Fish className="absolute right-[12%] top-14 w-14 motion-safe:animate-drift md:top-20 md:w-20" />
-        <Fish
-          className="absolute left-[9%] top-20 w-10 -scale-x-100 motion-safe:animate-drift md:top-28 md:w-14"
-          color="#ff5c9a"
-          fin="#e22f77"
-        />
-      </div>
-      <div className="mx-auto max-w-6xl px-5 pb-7 sm:px-8 md:px-16">
-        <div className="mb-10 flex flex-col justify-between gap-10 md:flex-row">
+    <footer className="relative isolate overflow-hidden pt-8 text-white">
+      {/* The footer is written on the hull of a ship */}
+      <FooterShip>
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:gap-10">
           <div className="max-w-sm">
-            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-[26px] bg-white">
-              <img
-                alt="Logomir"
-                className="h-16 w-auto"
-                decoding="async"
-                loading="lazy"
-                src="/logo-dolphin.png"
-              />
-            </div>
-            <p className="mb-5 text-base leading-relaxed text-white">
+            <p className="mb-5 text-base font-semibold leading-relaxed text-ink md:text-lg">
               {t("landing.footer.desc")}
             </p>
             <div className="flex gap-3">
@@ -97,62 +63,63 @@ export function LandingFooter() {
               </a>
             </div>
           </div>
-          <div className="flex flex-col gap-10 text-base sm:flex-row sm:gap-16">
-            <nav className="flex flex-col gap-1">
-              <a className={FOOTER_LINK} href="#app">
-                {t("landing.footer.appMobile")}
-              </a>
-              <a className={FOOTER_LINK} href="#formats">
-                {t("landing.footer.tariffs")}
-              </a>
-              <a className={FOOTER_LINK} href="#why">
-                {t("landing.footer.whyUs")}
-              </a>
-            </nav>
-            {branches.length > 0 && (
-              <div className="flex max-w-xs flex-col gap-4 text-white/90">
-                <span className="text-lg font-bold text-white">
-                  {t("landing.footer.contacts")}
-                </span>
-                {branches.map((b) => (
-                  <div key={b.id} className="flex flex-col gap-1.5 text-sm">
-                    {b.name && (
-                      <span className="font-semibold text-white">{b.name}</span>
-                    )}
-                    {b.address && (
-                      <span className="inline-flex items-start gap-2">
-                        <MapPin
-                          aria-hidden="true"
-                          className="mt-0.5 shrink-0"
-                          size={14}
-                        />
-                        {[b.city, b.address].filter(Boolean).join(", ")}
-                      </span>
-                    )}
-                    {b.phone_number && (
-                      <a
-                        className="inline-flex items-center gap-2 rounded transition-colors outline-none hover:text-white focus-visible:ring-2 focus-visible:ring-white/70 -my-1 py-1.5"
-                        href={`tel:${b.phone_number.replace(/[^\d+]/g, "")}`}
-                      >
-                        <Phone
-                          aria-hidden="true"
-                          className="shrink-0"
-                          size={14}
-                        />
-                        {displayPhone(b.phone_number)}
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+          <nav className="flex shrink-0 flex-col gap-1 text-base">
+            <a className={FOOTER_LINK} href="#app">
+              {t("landing.footer.appMobile")}
+            </a>
+            <a className={FOOTER_LINK} href="#formats">
+              {t("landing.footer.tariffs")}
+            </a>
+            <a className={FOOTER_LINK} href="#why">
+              {t("landing.footer.whyUs")}
+            </a>
+          </nav>
+        </div>
+        {branches.length > 0 && (
+          <div className="mt-8 border-t-2 border-dashed border-primary/25 pt-6">
+            <span className="text-lg font-bold text-primary">
+              {t("landing.footer.contacts")}
+            </span>
+            <div className="mt-3 grid gap-5 md:grid-cols-3">
+              {branches.map((b) => (
+                <div key={b.id} className="flex flex-col gap-1.5 text-sm">
+                  {b.name && <span className="font-bold">{b.name}</span>}
+                  {b.address && (
+                    <span className="inline-flex items-start gap-2">
+                      <MapPin
+                        aria-hidden="true"
+                        className="mt-0.5 shrink-0 text-primary"
+                        size={14}
+                      />
+                      {[b.city, b.address].filter(Boolean).join(", ")}
+                    </span>
+                  )}
+                  {b.phone_number && (
+                    <a
+                      className="-my-1 inline-flex items-center gap-2 rounded py-1.5 font-semibold transition-colors outline-none hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60"
+                      href={`tel:${b.phone_number.replace(/[^\d+]/g, "")}`}
+                    >
+                      <Phone
+                        aria-hidden="true"
+                        className="shrink-0 text-primary"
+                        size={14}
+                      />
+                      {displayPhone(b.phone_number)}
+                    </a>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-        <div className="flex flex-col items-start justify-between gap-4 border-t border-white/20 pt-6 md:flex-row">
-          <span className="text-xs text-white/90">
-            {t("landing.footer.copyright")}
-          </span>
-        </div>
+        )}
+      </FooterShip>
+
+      {/* The sea floor: the chest, the starfish and the shell answer a tap */}
+      <SeaFloor className="-mt-[11.75rem] md:-mt-[15.25rem]" />
+      <div className="pointer-events-none relative -mt-12 px-5 pb-5 text-center sm:px-8 md:-mt-14 md:px-16">
+        <span className="text-xs font-semibold text-[#7a4b00]">
+          {t("landing.footer.copyright")}
+        </span>
       </div>
     </footer>
   );

@@ -1,20 +1,16 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "@heroui/theme";
 import { useTranslation } from "react-i18next";
 
-import { AppSection } from "./AppSection";
-import {
-  CARD,
-  CARD_HOVER,
-  Eyebrow,
-  INNER,
-  SECTION,
-  SHEET,
-  SUBHEADING,
-  SectionHeading,
-  TITLE,
-} from "./landingUi";
+import { Reveal, SeaHeading, Squiggle } from "../ocean/Ocean";
+import { KeyScroll, Porthole, SubmarineCard } from "../ocean/SeaCards";
+import { TalkingDolphin } from "../ocean/TalkingDolphin";
 
-import { Dolphin, PASTEL } from "@/shared/ui/brand";
+import { AppSection } from "./AppSection";
+import { INNER, SECTION } from "./landingUi";
+
+import { Dolphin } from "@/shared/ui/brand";
 
 const splitLines = (text: string) =>
   text
@@ -28,9 +24,10 @@ const splitStat = (line: string) => {
   return { value: value.trim(), label: label.trim() };
 };
 
-const TILE_TONES = ["pink", "yellow", "sky", "peri", "mint"] as const;
+type Vars = CSSProperties & Record<`--${string}`, string | number>;
 
-const STAT_TONES = ["sky", "yellow", "mint"] as const;
+/** Same order as landing.about.conditions. */
+const CONDITION_ICONS = ["autism", "down", "cp", "delay", "speech"];
 
 const MAIN_DIRECTIONS_META = [
   { tone: "cyan", icon: "/illustrations/specialists/speech.svg" },
@@ -48,186 +45,238 @@ export function AboutSection() {
   const mainDirections = splitLines(t("landing.about.mainDirections")).map(
     splitStat,
   );
+  const [missionLead, ...missionRest] = splitLines(
+    t("landing.about.missionText"),
+  );
 
   return (
     <section className={cn(SECTION, "scroll-mt-24")} id="about">
-      <div className={cn(INNER, "grid grid-cols-1 gap-16 md:gap-24")}>
-        {/* Story + stats */}
-        <div className="grid gap-4 md:gap-5">
-          <div className={cn(CARD, "p-7 sm:p-10 md:p-14")}>
-            <div className="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
-              <Eyebrow>{t("landing.about.storyEyebrow")}</Eyebrow>
-              <h2 className={TITLE}>{t("landing.about.storyTitle")}</h2>
-            </div>
-            <div className="mx-auto mt-6 max-w-3xl space-y-4 text-center text-base leading-relaxed text-gray-600 text-pretty md:mt-8 md:text-lg">
-              <p>{t("landing.about.storyPara1")}</p>
-              <p>{t("landing.about.storyPara2")}</p>
-              <p>{t("landing.about.storyPara3")}</p>
-            </div>
-          </div>
-
-          {/* Stats: a row on sm+, stacked rows on phones (no overflow at 375px) */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-5">
-            {stats.map((s, i) => (
-              <div
-                key={s.label}
-                className={cn(
-                  "dots flex min-w-0 items-center gap-4 rounded-[28px] px-6 py-5 sm:flex-col sm:justify-center sm:gap-2 sm:px-4 sm:py-8 sm:text-center",
-                  PASTEL[STAT_TONES[i % STAT_TONES.length]],
-                )}
-              >
-                <p className="w-24 shrink-0 text-4xl font-black leading-none tracking-tight text-ink tabular-nums sm:w-auto md:text-5xl lg:text-6xl">
-                  {s.value}
-                </p>
-                <p className="min-w-0 text-sm font-semibold leading-snug md:text-base">
-                  {s.label}
-                </p>
+      <div className={cn(INNER, "grid grid-cols-1 gap-24 md:gap-36")}>
+        {/* Story: a letter with the dolphin peeking over it, then bubbles */}
+        <div className="grid gap-12 md:gap-16">
+          <Reveal className="relative mt-16 md:mt-20">
+            <Dolphin
+              aria-hidden="true"
+              className="absolute -top-[5.5rem] right-6 w-28 -rotate-6 motion-safe:animate-bob md:-top-32 md:right-14 md:w-40"
+            />
+            <div className="relative overflow-hidden rounded-[36px] bg-white px-6 pb-10 pt-12 text-center shadow-[0_30px_60px_-30px_rgba(2,24,70,0.8)] sm:px-10 md:rounded-[48px] md:px-16 md:pb-14 md:pt-16">
+              {/* Paper lines */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[repeating-linear-gradient(to_bottom,transparent_0_35px,rgb(11_111_208_/_0.06)_35px_36px)]"
+              />
+              <span className="relative inline-flex items-center rounded-full bg-pastel-sky/55 px-4 py-1.5 text-sm font-bold text-deep-sky">
+                {t("landing.about.storyEyebrow")}
+              </span>
+              <h2 className="relative mx-auto mt-4 max-w-3xl text-[32px] font-black leading-[1.08] tracking-tight text-ink text-balance md:text-5xl">
+                {t("landing.about.storyTitle")}
+              </h2>
+              <Squiggle className="relative mx-auto mt-3" />
+              <div className="relative mx-auto mt-6 max-w-3xl space-y-4 text-base leading-relaxed text-gray-600 text-pretty md:mt-8 md:text-lg">
+                <p>{t("landing.about.storyPara1")}</p>
+                <p>{t("landing.about.storyPara2")}</p>
+                <p>{t("landing.about.storyPara3")}</p>
               </div>
+            </div>
+          </Reveal>
+
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6 md:gap-10">
+            {stats.map((s, i) => (
+              <Reveal
+                key={s.label}
+                as="li"
+                className="flex items-center gap-4 sm:flex-col sm:gap-0"
+                delay={i * 0.1}
+              >
+                <span
+                  className="ocean-float relative flex aspect-square w-28 shrink-0 flex-col items-center justify-center rounded-full bg-[radial-gradient(circle_at_32%_28%,rgb(255_255_255_/_0.55),rgb(255_255_255_/_0.14)_42%,rgb(255_255_255_/_0.06)_70%)] ring-2 ring-inset ring-white/45 backdrop-blur-[2px] sm:w-full sm:max-w-[13rem]"
+                  style={
+                    { "--t": `${7 + i}s`, "--delay": `${-i * 1.5}s` } as Vars
+                  }
+                >
+                  <span className="absolute left-[18%] top-[14%] h-[16%] w-[10%] rotate-[35deg] rounded-full bg-white/80" />
+                  <span className="ocean-title text-[28px] leading-none text-white tabular-nums sm:text-5xl md:text-6xl">
+                    {s.value}
+                  </span>
+                  <span className="mt-2 hidden max-w-[75%] text-center text-sm font-bold leading-snug text-white sm:block md:text-base">
+                    {s.label}
+                  </span>
+                </span>
+                <span className="text-lg font-bold leading-snug text-white sm:hidden">
+                  {s.label}
+                </span>
+              </Reveal>
             ))}
-          </div>
+          </ul>
         </div>
 
         <AppSection />
 
-        {/* Conditions */}
-        <div className={cn(SHEET, "px-5 py-10 sm:px-8 md:p-14")}>
-          <SectionHeading title={t("landing.about.conditionsTitle")} />
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-5 md:gap-5">
-            {conditions.map((c, i) => {
-              const tone = PASTEL[TILE_TONES[i % TILE_TONES.length]];
-
-              return (
-                <li
-                  key={c}
-                  className={cn(
-                    tone,
-                    "flex h-full flex-col overflow-hidden rounded-[28px]",
-                    CARD_HOVER,
-                  )}
-                >
-                  <div className="m-1.5 overflow-hidden rounded-[22px] bg-white">
-                    <img
-                      alt=""
-                      aria-hidden="true"
-                      className="aspect-square w-full object-contain"
-                      decoding="async"
-                      loading="lazy"
-                      src={`/whom_we_help/${i + 1}.png`}
-                    />
-                  </div>
-                  <div className="flex flex-1 items-center justify-center p-3 sm:p-4">
-                    <p className="text-center text-sm font-bold leading-snug sm:text-base md:text-lg">
-                      {c}
-                    </p>
-                  </div>
-                </li>
-              );
-            })}
+        {/* Conditions: portholes */}
+        <div>
+          <SeaHeading title={t("landing.about.conditionsTitle")} />
+          <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:grid-cols-5 md:gap-x-7">
+            {conditions.map((c, i) => (
+              <Reveal
+                key={c}
+                as="li"
+                className={cn(
+                  "group flex flex-col items-center gap-4 text-center",
+                  i === conditions.length - 1 &&
+                    conditions.length % 2 === 1 &&
+                    "col-span-2 mx-auto w-1/2 sm:col-span-1 sm:w-auto",
+                )}
+                delay={i * 0.07}
+              >
+                <Porthole
+                  className="w-full"
+                  src={`/illustrations/conditions/${CONDITION_ICONS[i] ?? "speech"}.svg`}
+                />
+                <p className="text-base font-bold leading-snug text-white md:text-lg">
+                  {c}
+                </p>
+              </Reveal>
+            ))}
           </ul>
-          <p className="mx-auto mt-8 max-w-2xl text-center text-base leading-relaxed text-gray-600 md:mt-10 md:text-lg">
-            {t("landing.about.conditionsClosing")}
-          </p>
+          <Reveal className="mx-auto mt-14 max-w-3xl md:mt-20">
+            <KeyScroll text={t("landing.about.conditionsClosing")} />
+          </Reveal>
         </div>
 
-        {/* Mission */}
-        <div className="dots flex flex-col items-center gap-6 rounded-[32px] bg-pastel-cyan px-6 py-10 text-center text-deep-cyan md:flex-row md:gap-12 md:rounded-[48px] md:p-14 md:text-left">
-          <Dolphin className="w-40 shrink-0 motion-safe:animate-bob md:w-64" />
-          <p className="whitespace-pre-line text-lg font-semibold leading-relaxed text-pretty md:text-2xl">
-            {t("landing.about.missionText")}
-          </p>
-        </div>
+        {/* Mission: the dolphin says it */}
+        <Reveal className="relative flex flex-col items-center gap-8 text-center md:flex-row md:gap-14 md:text-left">
+          <div className="relative shrink-0">
+            <span
+              aria-hidden="true"
+              className="absolute inset-[8%] rounded-full bg-[#7fd3ff]/30 blur-3xl"
+            />
+            <TalkingDolphin
+              className="w-44 md:w-72"
+              clip="mission"
+              label={t("landing.ocean.mission")}
+            />
+            {[
+              { l: 62, b: 92, s: 14, d: 0 },
+              { l: 72, b: 104, s: 9, d: -1.2 },
+              { l: 80, b: 112, s: 6, d: -2.1 },
+            ].map((b) => (
+              <span
+                key={b.l}
+                aria-hidden="true"
+                className="ocean-float absolute rounded-full bg-white/70 ring-1 ring-white"
+                style={
+                  {
+                    left: `${b.l}%`,
+                    bottom: `${b.b}%`,
+                    width: b.s,
+                    height: b.s,
+                    "--t": "4s",
+                    "--delay": `${b.d}s`,
+                  } as Vars
+                }
+              />
+            ))}
+          </div>
+          <blockquote className="relative">
+            <span
+              aria-hidden="true"
+              className="absolute -left-2 -top-14 font-serif text-[120px] leading-none text-[#FFC94D] md:-left-10 md:-top-16 md:text-[160px]"
+            >
+              “
+            </span>
+            <p className="ocean-title relative text-[28px] leading-tight text-white text-balance md:text-[44px]">
+              {missionLead}
+            </p>
+            {missionRest.length > 0 && (
+              <p className="relative mt-4 text-lg font-semibold leading-relaxed text-white text-pretty md:text-2xl">
+                {missionRest.join(" ")}
+              </p>
+            )}
+          </blockquote>
+        </Reveal>
 
         {/* Main directions */}
         <div>
-          <SectionHeading
+          <SeaHeading
             eyebrow={t("landing.about.mainDirectionsEyebrow")}
             subtitle={t("landing.about.mainDirectionsSubtitle")}
             title={t("landing.about.mainDirectionsTitle")}
           />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+          <div className="grid grid-cols-1 gap-x-8 gap-y-8 lg:grid-cols-2 lg:gap-y-12">
             {mainDirections.map((d, i) => {
               const meta = MAIN_DIRECTIONS_META[i];
 
               if (!meta) return null;
 
               return (
-                <div
-                  key={d.value}
-                  className={cn(
-                    "dots group relative flex flex-col gap-5 overflow-hidden rounded-[28px] p-6 sm:flex-row sm:items-center sm:gap-6 md:p-8",
-                    PASTEL[meta.tone],
-                    CARD_HOVER,
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -top-16 -right-16 h-44 w-44 rounded-full bg-white/35 blur-2xl"
-                  />
-                  <span className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-[26px] bg-white shadow-[0_10px_24px_rgba(16,42,30,0.08)] transition-transform duration-500 ease-out motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:-rotate-3 motion-safe:group-hover:scale-105 motion-reduce:transition-none md:h-28 md:w-28">
-                    <img
-                      alt=""
-                      aria-hidden="true"
-                      className="h-16 w-16 object-contain md:h-20 md:w-20"
-                      decoding="async"
-                      loading="lazy"
-                      src={meta.icon}
-                    />
-                  </span>
-                  <div className="relative">
-                    <h3 className="text-xl font-extrabold leading-snug text-ink md:text-2xl">
+                <Reveal key={d.value} delay={(i % 2) * 0.08}>
+                  <SubmarineCard icon={meta.icon} index={i} tone={meta.tone}>
+                    <h3 className="text-xl leading-tight text-ink md:text-2xl">
                       {d.value}
                     </h3>
-                    <p className="mt-2 text-[15px] font-medium leading-relaxed md:text-base">
+                    <p className="mt-1.5 text-[15px] font-medium leading-snug text-ink-soft">
                       {d.label}
                     </p>
-                  </div>
-                </div>
+                  </SubmarineCard>
+                </Reveal>
               );
             })}
           </div>
         </div>
 
-        {/* Services */}
+        {/* Services: bubbles */}
         <div>
-          <h2 className={cn(SUBHEADING, "mb-8 text-center md:mb-10")}>
-            {t("landing.about.servicesTitle")}
-          </h2>
-          <ul className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
-            {services.map((s, i) => {
-              const tone = PASTEL[TILE_TONES[i % TILE_TONES.length]];
-
-              return (
-                <li
-                  key={s}
-                  className={cn(
-                    tone,
-                    "flex flex-col items-center gap-4 rounded-[28px] p-5 text-center",
-                    CARD_HOVER,
-                  )}
+          <SeaHeading title={t("landing.about.servicesTitle")} />
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+            {services.map((s, i) => (
+              <Reveal
+                key={s}
+                as="li"
+                className={cn(
+                  "group flex flex-col items-center gap-4 text-center",
+                  i === services.length - 1 &&
+                    services.length % 2 === 1 &&
+                    "col-span-2 sm:col-span-1",
+                )}
+                delay={i * 0.07}
+              >
+                <span
+                  className="ocean-float relative flex h-32 w-32 items-center justify-center rounded-full bg-[radial-gradient(circle_at_50%_45%,#ffffff_55%,#dff1ff)] shadow-[0_18px_34px_-16px_rgba(2,24,70,0.85),inset_0_-8px_18px_rgba(11,111,208,0.12)] md:h-36 md:w-36"
+                  style={
+                    {
+                      "--t": `${5 + (i % 3)}s`,
+                      "--delay": `${-i * 0.8}s`,
+                    } as Vars
+                  }
                 >
-                  <span className="flex h-24 w-24 items-center justify-center rounded-[26px] bg-white md:h-28 md:w-28">
-                    <img
-                      alt=""
-                      aria-hidden="true"
-                      className="h-16 w-16 object-contain md:h-20 md:w-20"
-                      decoding="async"
-                      loading="lazy"
-                      src={`/illustrations/directions/${i + 1}.svg`}
-                    />
-                  </span>
-                  <p className="text-sm font-bold leading-snug md:text-base">
-                    {s}
-                  </p>
-                </li>
-              );
-            })}
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-[16%] top-[12%] h-[18%] w-[11%] rotate-[35deg] rounded-full bg-[#cfe9ff]"
+                  />
+                  <img
+                    alt=""
+                    aria-hidden="true"
+                    className="ocean-jelly h-20 w-20 object-contain transition-transform duration-500 group-hover:scale-110 md:h-24 md:w-24"
+                    decoding="async"
+                    loading="lazy"
+                    src={`/illustrations/directions/${i + 1}.svg`}
+                  />
+                </span>
+                <p className="max-w-[12rem] text-base font-bold leading-snug text-white md:text-lg">
+                  {s}
+                </p>
+              </Reveal>
+            ))}
           </ul>
         </div>
 
         {/* Closing */}
-        <p className="mx-auto max-w-3xl text-center text-xl font-extrabold leading-snug text-ink text-balance md:text-3xl">
-          {t("landing.about.closingTag")}
-        </p>
+        <Reveal className="mx-auto max-w-3xl text-center">
+          <p className="ocean-title text-2xl leading-snug text-white text-balance md:text-4xl">
+            {t("landing.about.closingTag")}
+          </p>
+          <Squiggle className="mx-auto mt-4" />
+        </Reveal>
       </div>
     </section>
   );

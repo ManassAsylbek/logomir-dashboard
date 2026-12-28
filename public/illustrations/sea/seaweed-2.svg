@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 200">
+  <defs>
+    <linearGradient id="seaweed-2-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5CCFB8"/><stop offset="1" stop-color="#16796F"/></linearGradient>
+    <linearGradient id="seaweed-2-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5EFD6"/><stop offset="1" stop-color="#2E9E7E"/></linearGradient>
+    <linearGradient id="seaweed-2-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8BE3A8"/><stop offset="1" stop-color="#2E9E5B"/></linearGradient>
+  </defs>
+  <g fill="url(#seaweed-2-back)">
+    <path d="M34 200C26 170 8 156 10 126C12 104 2 88 8 64C18 86 22 104 22 126C22 152 42 168 46 200Z"/>
+    <path d="M56 200C62 168 86 156 86 128C86 108 96 96 92 72C102 94 100 114 98 130C96 158 74 172 68 200Z"/>
+  </g>
+  <path d="M42 200C36 172 52 150 44 118C38 92 50 62 50 18C58 58 62 92 56 120C50 150 62 172 58 200Z" fill="url(#seaweed-2-front)"/>
+  <g fill="url(#seaweed-2-mid)">
+    <path d="M38 200C34 176 20 168 20 146C20 128 10 116 16 94C26 114 33 128 33 146C33 166 48 176 50 200Z"/>
+    <path d="M50 200C54 178 68 170 70 150C72 134 84 122 80 100C90 118 87 138 83 152C78 172 64 182 64 200Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round">
+    <path d="M50 30C51 52 52 70 49 88"/><path d="M19 106C22 118 26 128 26 140"/><path d="M80 112C79 124 77 134 75 142"/>
+  </g>
+  <g fill="#fff" opacity=".5"><circle cx="64" cy="40" r="3"/><circle cx="70" cy="26" r="2"/><circle cx="30" cy="54" r="2.2"/></g>
+</svg>
